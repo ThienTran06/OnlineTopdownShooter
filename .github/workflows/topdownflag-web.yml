@@ -34,7 +34,7 @@ jobs:
           npm run check
       - name: Cache Godot tools
         id: godot
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: |
             ~/godot-editor
@@ -79,7 +79,8 @@ jobs:
             -t topdownflag-web:ci TopdownFlag-web
           docker run -d --name topdownflag-smoke -p 127.0.0.1:3001:3001 topdownflag-web:ci
           trap 'docker logs topdownflag-smoke; docker rm -fv topdownflag-smoke' EXIT
-          curl --fail --retry 10 --retry-connrefused --retry-delay 1 --silent --show-error http://127.0.0.1:3001/api/health
+          curl --fail --retry 10 --retry-all-errors --retry-delay 1 --max-time 3 \
+            --silent --show-error http://127.0.0.1:3001/api/health
           curl --fail --silent --show-error http://127.0.0.1:3001/api/game | grep -F '"available":true'
           curl --fail --silent --show-error http://127.0.0.1:3001/register > /dev/null
           curl --fail --silent --show-error --head http://127.0.0.1:3001/game/index.wasm | grep -i 'content-type: application/wasm'
@@ -88,7 +89,7 @@ jobs:
         run: docker save topdownflag-web:ci | gzip -1 > topdownflag-image.tar.gz
       - name: Transfer image to delivery job
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: topdownflag-image
           path: topdownflag-image.tar.gz
@@ -105,7 +106,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: topdownflag-image
       - name: Publish the tested image
