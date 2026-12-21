@@ -17,7 +17,7 @@ const HIT_COLOR := Color("#ffdc87")
 @onready var center: Polygon2D = $TargetArt/Center
 @onready var health_bar: ProgressBar = $HealthBar
 
-var health := 0
+var health := 0.0
 
 
 func _ready() -> void:
@@ -30,14 +30,19 @@ func get_hit_surface() -> StringName:
 	return hit_surface if health > 0 else &"wall"
 
 
-func apply_hit(amount: int) -> void:
+func take_damage(_attack: Dictionary, amount: float, _point: Vector2) -> bool:
+	return apply_hit(amount)
+
+
+func apply_hit(amount: float) -> bool:
 	if health <= 0 or amount <= 0:
-		return
-	health = maxi(0, health - amount)
+		return false
+	health = maxf(0.0, health - amount)
 	flash.start()
-	if health == 0:
+	if health <= 0.0:
 		recovery.start(reset_delay)
 	_publish_health()
+	return true
 
 
 func _reset_health() -> void:
@@ -47,7 +52,7 @@ func _reset_health() -> void:
 
 func _publish_health() -> void:
 	_refresh_display()
-	health_changed.emit(health, max_health)
+	health_changed.emit(ceili(health), max_health)
 
 
 func _refresh_display() -> void:

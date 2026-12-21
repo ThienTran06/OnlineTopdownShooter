@@ -53,6 +53,7 @@ func _run() -> void:
 		unconfigured.queue_free()
 	await frames(1)
 	game = MAIN.instantiate() as DemoMatch
+	game.loot_mode = DemoMatch.LootMode.FIXED
 	game.countdown_seconds = 0.0
 	root.add_child(game)
 	await frames(4)
@@ -103,23 +104,23 @@ func _run() -> void:
 	pawn.aim_at(pawn.global_position + Vector2(0, 600))
 	pawn.attack(pawn.global_position + Vector2(0, 600), true, false, game.combat)
 	await frames(22)
-	check(pawn._stab_delay < 0.0 and not pawn.stab_animation.is_playing(), "knife animation and hit complete without interrupting the match")
+	check(pawn._stab_delay < 0.0 and pawn._strike_time < 0.0 and pawn.floating_weapon.visible, "knife animation and hit complete without interrupting the match")
 
 	# Concurrent pickup of the same entity may transfer its quantity only once.
 	pawn.equip(0)
 	var before := pawn.cards.total()
 	var shared := place(CARD)
 	pawn.pick_up(shared, game)
-	game.bot.pick_up(shared, game)
-	check(pawn.cards.total() == before + 1 and game.bot.cards.total() == 0, "queued deletion prevents a second pawn collecting the same drop")
+	game.bots[0].pick_up(shared, game)
+	check(pawn.cards.total() == before + 1 and game.bots[0].cards.total() == 0, "queued deletion prevents a second pawn collecting the same drop")
 	await frames(3)
-	var bot_gun := game.bot.get_gun_in_slot(0)
+	var bot_gun := game.bots[0].get_gun_in_slot(0)
 	bot_gun.magazine_ammo = 0
 	bot_gun.reserve_ammo = 0
 	var supply := place(ICE)
-	game.bot.pick_up(supply, game)
+	game.bots[0].pick_up(supply, game)
 	await frames(3)
-	check(game.bot.equipped_slot == 1 and game.bot.equipped_gun.definition == ICE, "bot switches to a stocked gun collected in its empty slot")
+	check(game.bots[0].equipped_slot == 1 and game.bots[0].equipped_gun.definition == ICE, "bot switches to a stocked gun collected in its empty slot")
 
 	# Leave one space in a full box and collect part of a stack from a natural marker.
 	pawn.cards.clear()
@@ -155,5 +156,34 @@ func _run() -> void:
 	place(CARD)
 	await interact()
 	check(pawn.cards.selected_item() == CARD and pawn.grenades.selected_item() == SMOKE, "empty wheels choose the first item again")
+	check(game.bots.size() == 5 and game.combat.pawns.size() == 6, "the demo registers five independent red bots")
+	check(is_equal_approx(pawn.health, 500.0) and is_equal_approx(pawn.max_health, 500.0), "the human player starts with 500 HP")
+	check(game.bots.all(func(bot: DemoPawn) -> bool: return is_equal_approx(bot.max_health, 100.0)), "red bots keep their own 100 HP configuration")
+	game.set_physics_process(false)
+	var carrier := game.bots[2]
+	game.flags[0].give_to(carrier)
+	carrier.global_position = game.capture_center(1)
+	for second in 4:
+		game._tick_pawn(carrier, Vector2.ZERO, pawn.global_position, true, false, null, 1.0)
+		for teammate in game.bots:
+			if teammate != carrier:
+				game._tick_pawn(teammate, Vector2.ZERO, pawn.global_position, false, false, null, 0.016)
+	check(is_equal_approx(game.capture_time[1], 4.0), "teammates do not reset the flag carrier's channel")
+	var teammate := game.bots[0]
+	var attack := HitDamage.origin(pawn, &"test")
+	teammate.spawn_protection = 0.0
+	HitDamage.apply(teammate, attack, 1000.0, teammate.global_position)
+	check(not teammate.alive and is_equal_approx(game.capture_time[1], 4.0), "a teammate's death preserves another bot's capture")
+	game._physics_process(1.0)
+	check(game.scores[1] == 1 and carrier.captures == 1, "any red bot can complete capture and score")
+	game._tick_life(teammate, 10.0)
+	check(teammate.alive and is_equal_approx(teammate.health, 100.0), "an individual red bot respawns with its own health")
+	for bot in game.bots:
+		game.drop_carried_flag(bot, true)
+	pawn.spawn_protection = 0.0
+	var enemy_attack := HitDamage.origin(carrier, &"test")
+	HitDamage.apply(pawn, enemy_attack, 1000.0, pawn.global_position)
+	game._tick_life(pawn, 10.0)
+	check(pawn.alive and is_equal_approx(pawn.health, 500.0), "the player retains 500 HP after respawn")
 	print("Pickup regression failures: ", failures)
 	quit(0 if failures == 0 else 1)

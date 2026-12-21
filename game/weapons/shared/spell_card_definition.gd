@@ -2,6 +2,8 @@
 class_name SpellCardDefinition
 extends ItemDefinition
 
+@export_range(0, 1, 0.01) var cast_speed_scale := 0.85
+
 @export_range(1, 5) var rarity_stars := 1
 @export_range(1, 3000, 1, "suffix:px") var cast_range := 650.0
 @export_range(0.05, 5, 0.05, "suffix:s") var cast_time := 0.35

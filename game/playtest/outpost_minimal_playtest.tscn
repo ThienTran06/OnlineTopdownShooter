@@ -1,23 +1,27 @@
 [gd_scene format=3 uid="uid://tkbtdivb1057"]
 
+[ext_resource type="PackedScene" path="res://game/boss/gorilla.tscn" id="boss"]
 [ext_resource type="PackedScene" uid="uid://btmym2xpcxr3r" path="res://game/arena/outpost_v4_minimal.tscn" id="arena"]
 [ext_resource type="Script" uid="uid://bo4qwuvl06mpt" path="res://game/playtest/playtest_camera.gd" id="camera"]
 [ext_resource type="Script" uid="uid://cw7gf6hgonbl4" path="res://game/weapons/effects/demo_combat.gd" id="combat"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun_type"]
 [ext_resource type="PackedScene" path="res://game/ui/demo_hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://game/playtest/random_loot.tscn" id="random"]
 [ext_resource type="PackedScene" path="res://game/playtest/demo_loot.tscn" id="loot"]
 [ext_resource type="Script" uid="uid://wmtyjuuqry01" path="res://game/playtest/demo_match.gd" id="match"]
 [ext_resource type="PackedScene" path="res://game/player/demo_pawn.tscn" id="pawn"]
 [ext_resource type="Resource" uid="uid://d4nb1k0q74iof" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="phase1"]
 [ext_resource type="Resource" uid="uid://cf1yk88bxlvpx" path="res://game/weapons/snipers/sniper_01_sand_gold.tres" id="phase2"]
-[ext_resource type="Resource" uid="uid://bkpe050tgp8aa" path="res://game/weapons/snipers/sniper_03_steel_blue.tres" id="phase3"]
+[ext_resource type="Resource" uid="uid://exq8yukhhbky" path="res://game/weapons/snipers/sniper_06_forest_green.tres" id="phase3"]
 [ext_resource type="Resource" uid="uid://bwnby3mcnthpj" path="res://game/weapons/snipers/sniper_05_heavy_graphite.tres" id="phase4"]
+[ext_resource type="Resource" uid="uid://hu0kmlbs05tx" path="res://game/player/poses/terrorist.tres" id="red_pose"]
 [ext_resource type="Resource" uid="uid://6kjdw2077qpf" path="res://game/weapons/pistols/pistol_standard.tres" id="starter"]
-[ext_resource type="Resource" path="res://game/player/poses/hero.tres" id="hero_pose"]
-[ext_resource type="Resource" path="res://game/player/poses/terrorist.tres" id="red_pose"]
 
 [node name="OutpostMinimalPlaytest" type="Node2D" unique_id=363755507]
 script = ExtResource("match")
+boss_scene = ExtResource("boss")
+countdown_seconds = 3.0
+respawn_seconds = 5.0
 respawn_guns = Array[ExtResource("gun_type")]([ExtResource("starter"), ExtResource("phase1"), ExtResource("phase2"), ExtResource("phase3"), ExtResource("phase4")])
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=337301180]
@@ -37,8 +41,8 @@ color = Color(0.05, 0.073, 0.08, 1)
 [node name="Player" parent="." unique_id=1601886766 instance=ExtResource("pawn")]
 position = Vector2(1665, 558)
 scale = Vector2(4, 4)
+max_health = 500.0
 move_speed = 550.0
-poses = ExtResource("hero_pose")
 
 [node name="PreviewCamera" type="Camera2D" parent="Player" unique_id=2100976745]
 scale = Vector2(1.0872835, 1.0811455)
@@ -56,11 +60,37 @@ scale = Vector2(4, 4)
 team_id = 1
 poses = ExtResource("red_pose")
 
+[node name="RedBot2" parent="." unique_id=2051174888 instance=ExtResource("pawn")]
+position = Vector2(16650, 2808)
+scale = Vector2(4, 4)
+team_id = 1
+poses = ExtResource("red_pose")
+
+[node name="RedBot3" parent="." unique_id=1123466625 instance=ExtResource("pawn")]
+position = Vector2(16650, 3222)
+scale = Vector2(4, 4)
+team_id = 1
+poses = ExtResource("red_pose")
+
+[node name="RedBot4" parent="." unique_id=1505772565 instance=ExtResource("pawn")]
+position = Vector2(16650, 4104)
+scale = Vector2(4, 4)
+team_id = 1
+poses = ExtResource("red_pose")
+
+[node name="RedBot5" parent="." unique_id=1645043925 instance=ExtResource("pawn")]
+position = Vector2(16650, 4536)
+scale = Vector2(4, 4)
+team_id = 1
+poses = ExtResource("red_pose")
+
 [node name="Combat" type="Node2D" parent="." unique_id=797306908]
 script = ExtResource("combat")
 
 [node name="PlayerDrops" type="Node2D" parent="." unique_id=1727510744]
 
 [node name="LootSpawns" parent="." unique_id=1620287587 instance=ExtResource("loot")]
+
+[node name="RandomLoot" parent="." instance=ExtResource("random")]
 
 [node name="HUD" parent="." unique_id=777150784 instance=ExtResource("hud")]

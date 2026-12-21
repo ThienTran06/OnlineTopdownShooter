@@ -4,17 +4,15 @@ extends Node2D
 
 @export_group("Surface Pixels")
 @export_range(1, 24, 1) var default_pixel_count := 6
-@export_range(5.0, 350.0, 1.0, "suffix:px/s") var min_speed := 95.0
-@export_range(10.0, 450.0, 1.0, "suffix:px/s") var max_speed := 215.0
-@export_range(1.0, 30.0, 0.5) var drag := 7.5
-@export_range(0.0, 180.0, 1.0, "suffix:°") var spread_degrees := 75.0
-@export_range(0.05, 1.0, 0.01, "suffix:s") var duration := 0.28
-@export_range(1.0, 20.0, 0.5, "suffix:px") var pixel_step := 9.0
-
+@export_range(0.0, 90.0, 1.0, "suffix:°") var spread_degrees := 75.0
+var pixel_step := 6.0
+var flight := 0.16
+var slide := 1.0
+var duration := 1.16
 static var _texture_color_cache: Dictionary = {}
 
 var _positions := PackedVector2Array()
-var _velocities := PackedVector2Array()
+var _offsets := PackedVector2Array()
 var _sizes := PackedFloat32Array()
 var _use_highlight := PackedInt32Array()
 var _primary_color := Color("#7d8e9e")
@@ -37,10 +35,14 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 
-	var damping := exp(-drag * delta)
-	for i in range(_positions.size()):
-		_positions[i] += _velocities[i] * delta
-		_velocities[i] *= damping
+	var airborne := minf(_elapsed / flight, 1.0)
+	var skid := clampf((_elapsed - flight) / maxf(slide, 0.001), 0.0, 1.0)
+	if airborne >= 1.0:
+		z_index = -14
+	var travel := airborne * (2.0 - airborne) + 0.36 * skid * (2.0 - skid)
+	for i in _positions.size():
+		_positions[i] = _offsets[i] * travel
+	modulate.a = clampf((duration - _elapsed) / 0.18, 0.0, 1.0)
 	queue_redraw()
 
 
@@ -51,13 +53,20 @@ func trigger(
 	base_color: Color,
 	pixel_count: int = -1,
 	size_scale: float = 1.0,
+	distance := 70.0,
+	slide_seconds := 1.0,
+	radial := false,
 ) -> void:
 	var count := pixel_count if pixel_count >= 0 else default_pixel_count
 	if count <= 0:
 		queue_free()
 		return
 
-	global_position = origin
+	flight = 0.25 if radial else 0.16
+	slide = slide_seconds
+	duration = flight + slide
+	global_position = origin + surface_normal.normalized() * 3.0
+	z_index = 5
 	_primary_color = base_color
 	_highlight_color = base_color.lightened(0.24)
 	_outline_color = base_color.darkened(0.60)
@@ -69,16 +78,14 @@ func trigger(
 		base_dir = neg if neg != Vector2.ZERO else Vector2.UP
 
 	_positions.resize(count)
-	_velocities.resize(count)
+	_offsets.resize(count)
 	_sizes.resize(count)
 	_use_highlight.resize(count)
 
 	var half_spread := deg_to_rad(spread_degrees)
 	for i in range(count):
-		var angle := randf_range(-half_spread, half_spread)
-		var spd := randf_range(min_speed, maxf(min_speed, max_speed))
-		_positions[i] = base_dir * randf_range(0.0, 4.0)
-		_velocities[i] = base_dir.rotated(angle) * spd
+		var angle := TAU * (i + randf()) / count if radial else randf_range(-half_spread, half_spread)
+		_offsets[i] = base_dir.rotated(angle) * randf_range(60.0 if radial else distance * 0.6, distance)
 		_sizes[i] = 2.0 if (i % 2) == 0 else 1.5
 		_use_highlight[i] = 1 if (i % 3) == 0 else 0
 

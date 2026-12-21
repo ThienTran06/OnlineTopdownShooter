@@ -6,6 +6,10 @@ The user is designing a solo Godot GDScript 2D top-down web multiplayer capture-
 
 - Put new generated art in `assets/Gen assets`. Source packs downloaded from the web go in `assets/Raw downloaded assets`.
 - The user selects assets and moves them into `assets/Chosen assets from raw assets and gen assets`. Main game scenes, resources, and scripts should load production assets from that folder.
+- Base held sprites on the inventory icon's silhouette, proportions and colors. Preserve the original weapon's changes in width and characteristic details when adapting it to top-down. Use the sniper `held_v2` sprites as a reference for crisp pixel edges and restrained shading. The original Violet pistols are the reference for simple, icon-faithful pistol sprites.
+- When importing a gun, set its Gun Type, Held Texture Scale, Grip In Texture, and Muzzle In Texture on its resource. Fit the actual sprite to both existing team poses and verify that rotating the pawn keeps the shot at the visible muzzle. Leave optional fine-tuning to the user.
+- For new guns, start with Projectile Scale 8, Impact Scale 6, Projectile Speed 3000 px/s, Projectile Range 2500 px, Trail Length 280 px, Trail Width 14 px, and Trail Linger Duration 0.15 s. Use the user's per-gun instructions where provided and choose reasonable values for the remaining fields. Preserve tuning on existing resources.
+- For ordinary bullet and impact art, share a warm yellow-orange palette across guns. Give every gun its own projectile silhouette and impact shape or animation, following the distinct rifle sprites as a reference. Share finished weapon FX only when the user explicitly requests it, such as for the Violet upgrades. Follow the user's visual direction for special weapons.
 
 ## Web graphics and audio
 

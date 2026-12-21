@@ -3,22 +3,42 @@ class_name GunDefinition
 extends ItemDefinition
 
 enum GunType { PISTOL, RIFLE, SNIPER, SMG, SHOTGUN, GRENADE_LAUNCHER, FLAMETHROWER }
+enum ProjectilePattern { STRAIGHT, DOUBLE_HELIX }
 
 @export var gun_type: GunType = GunType.PISTOL:
 	set(value):
 		gun_type = value
 		emit_changed()
-@export_range(1, 4) var tier := 1
+@export_range(1, 5) var tier := 1
 
 @export_group("Combat")
 @export_range(1, 1000, 1, "or_greater") var damage := 25
+## Cooldown after the last round of a burst.
 @export_range(0.05, 10.0, 0.01, "or_greater", "suffix:s") var shot_interval := 0.25
+@export_range(1, 12) var burst_count := 1
+@export_range(0.05, 1.0, 0.01, "suffix:s") var burst_spacing := 0.08
 @export var automatic := false
 @export_range(1, 200, 1, "or_greater") var magazine_size := 8
 @export_range(0, 1000, 1, "or_greater") var starting_reserve := 32
 @export_range(0.05, 10.0, 0.01, "or_greater", "suffix:s") var reload_duration := 1.0
-@export_range(10.0, 10000.0, 1.0, "or_greater", "suffix:px/s") var projectile_speed := 760.0
-@export_range(1.0, 4000.0, 1.0, "or_greater", "suffix:px") var projectile_range := 580.0
+@export_range(10.0, 10000.0, 1.0, "or_greater", "suffix:px/s") var projectile_speed := 3000.0
+@export_range(1.0, 4000.0, 1.0, "or_greater", "suffix:px") var projectile_range := 2500.0
+@export var charge_shot: ChargeShotDefinition
+## BeamDefinition produces a pulse. SustainedBeamDefinition charges and fires while held.
+@export var beam: BeamDefinition
+
+@export_group("Movement")
+## Percent of normal movement speed while charging.
+@export_range(10, 100, 1, "suffix:%") var charge_move_speed_percent := 80
+## Percent of normal movement speed while actively firing an automatic gun.
+@export_range(10, 100, 1, "suffix:%") var held_fire_move_speed_percent := 85
+
+@export_group("Projectile Pattern")
+@export var projectile_pattern: ProjectilePattern = ProjectilePattern.STRAIGHT
+## Maximum distance of either helix strand from the aim axis.
+@export_range(0.0, 160.0, 1.0, "suffix:px") var helix_amplitude := 34.0
+## Forward distance of one full wave. The strands cross every half wavelength.
+@export_range(64.0, 1600.0, 1.0, "suffix:px") var helix_wavelength := 320.0
 
 @export_group("Spread")
 ## A shot widens the random angle for the next shot. The first shot starts at zero.
@@ -51,16 +71,17 @@ enum GunType { PISTOL, RIFLE, SNIPER, SMG, SHOTGUN, GRENADE_LAUNCHER, FLAMETHROW
 		grip_offset = value
 		emit_changed()
 @export var projectile_texture: Texture2D
-@export_range(0.25, 5.0, 0.05, "or_greater") var projectile_scale := 1.5
+@export_range(0.25, 10.0, 0.05, "or_greater") var projectile_scale := 8.0
 @export var impact_frames: SpriteFrames
-@export_range(0.25, 5.0, 0.05, "or_greater") var impact_scale := 1.5
+@export_range(0.25, 10.0, 0.05, "or_greater") var impact_scale := 6.0
+@export var impact_on_actors := false
 
 @export_group("Tracer Trail")
 @export var trail_enabled := true
 @export var trail_color := Color(1.0, 0.93, 0.68, 0.72)
-@export_range(0.0, 500.0, 2.0, "or_greater", "suffix:px") var trail_length := 210.0
-@export_range(1.0, 24.0, 0.5, "or_greater", "suffix:px") var trail_width := 8.0
-@export_range(0.0, 0.3, 0.01, "suffix:s") var trail_linger_duration := 0.07
+@export_range(0.0, 1000.0, 2.0, "or_greater", "suffix:px") var trail_length := 280.0
+@export_range(1.0, 24.0, 0.5, "or_greater", "suffix:px") var trail_width := 14.0
+@export_range(0.0, 0.3, 0.01, "suffix:s") var trail_linger_duration := 0.15
 
 @export_group("Muzzle Flash")
 @export var muzzle_flash_enabled := true
@@ -69,8 +90,15 @@ enum GunType { PISTOL, RIFLE, SNIPER, SMG, SHOTGUN, GRENADE_LAUNCHER, FLAMETHROW
 @export_range(0.01, 0.2, 0.005, "suffix:s") var muzzle_flash_duration := 0.045
 
 @export_group("Impact Pixels")
-@export_range(0, 24, 1) var impact_pixel_count := 6
+@export_range(0, 500, 1, "suffix:px") var impact_pixel_distance := 70.0
+@export_range(0, 4, 0.05, "suffix:s") var impact_pixel_slide_seconds := 1.0
+@export_range(0, 50, 1) var impact_pixel_count := 6
 @export_range(0.5, 3.0, 0.1, "or_greater") var impact_pixel_scale := 1.0
+
+
+@export_group("Semi Automatic")
+@export_range(0, 1, 0.01) var after_shot_speed_scale := 0.90
+@export_range(0, 3, 0.01, "suffix:s") var after_shot_seconds := 0.30
 
 
 func preview_grip() -> Vector2:

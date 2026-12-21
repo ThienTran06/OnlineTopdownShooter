@@ -1,6 +1,10 @@
 class_name DemoMatch
 extends Node2D
 
+signal match_event(event: Dictionary)
+
+const LootTable := preload("res://game/weapons/pickups/loot_table.gd")
+const LootMode := LootTable.Mode
 enum State { COUNTDOWN, PLAYING, RESULTS }
 const FLAG_REACH := 188.0
 const CAPTURE_SECONDS := 5.0
@@ -11,10 +15,23 @@ const WORLD_MASK := 5
 @export var match_seconds := 600.0
 @export var respawn_seconds := 10.0
 @export var respawn_guns: Array[GunDefinition]
+@export var loot_mode: LootTable.Mode = LootMode.PLAYTEST
+@export var loot_table: LootTable = preload("res://game/weapons/pickups/outpost_catalog.tres")
+var loot_rng := RandomNumberGenerator.new()
+
+@export_group("World Boss")
+@export var boss_scene: PackedScene
+@export var boss_respawn_seconds := 120.0
+@export var boss_drop_seconds := 90.0
+@export_range(0, 2, 1) var hunters_per_team := 2
+var boss_remaining := 0.0
+var hunters: Array[DemoPawn] = []
+var dev_freeze_bots := false
+var dev_center_phase := -1
+var _assign_in := 0.0
 
 @onready var arena: Node2D = $OutpostV4Minimal
 @onready var player: DemoPawn = $Player
-@onready var bot: DemoPawn = $RedBot
 @onready var combat: DemoCombat = $Combat
 @onready var loot: Node2D = $LootSpawns
 @onready var world_drops: Node2D = $PlayerDrops
@@ -27,7 +44,8 @@ var phases := PackedInt32Array([0, 0])
 var center_phase := 0
 var flags: Array[DemoFlag] = []
 var navigation := DemoNavigation.new()
-var bot_brain := DemoBot.new()
+var bots: Array[DemoPawn] = []
+var bot_brains: Array[DemoBot] = []
 var capture_time := PackedFloat64Array([0, 0])
 var winner := -1
 var player_drop_target: ItemDrop
@@ -36,10 +54,14 @@ var wheel_open := false
 
 var _objectives: Array[Node2D] = []
 var _initialized := false
-var _bot_fire_in := 0.0
+var _bot_fire_in: Array[float] = []
+var _capture_pawns: Array[DemoPawn] = [null, null]
 var _position_before_capture := [Vector2.INF, Vector2.INF]
-var _last_ground := [Vector2.ZERO, Vector2.ZERO]
-var _kills := PackedStringArray()
+var _last_ground: Dictionary[DemoPawn, Vector2] = {}
+var boss: Node2D
+var _event_number := 0
+var _last_scorer: DemoPawn
+var _capture_chain := 0
 var _pawn_ready := false
 var _pending_drop := Vector2i(-1, 0)
 var _pending_drop_slot := -1
@@ -48,7 +70,15 @@ var _pending_drop_slot := -1
 func _ready() -> void:
 	time_left = match_seconds
 	countdown = countdown_seconds
-	combat.pawns.assign([player, bot])
+	player.callsign = "Bạn"
+	combat.pawns.assign([player])
+	for child in get_children():
+		if child is DemoPawn and child != player:
+			bots.append(child)
+			child.callsign = "Bot %s %d" % ["đỏ" if child.team_id == 1 else "xanh", bots.size()]
+			bot_brains.append(DemoBot.new())
+			_bot_fire_in.append(0.0)
+			combat.pawns.append(child)
 	_objectives.assign([arena.get_node("Objectives/Blue"), arena.get_node("Objectives/Red")])
 	for team in 2:
 		var flag := DemoFlag.new()
@@ -57,7 +87,8 @@ func _ready() -> void:
 		add_child(flag)
 		flag.set_base()
 		flags.append(flag)
-	_last_ground = [player.global_position, bot.global_position]
+	for pawn in combat.pawns:
+		_last_ground[pawn] = pawn.global_position
 
 
 func _physics_process(delta: float) -> void:
@@ -75,32 +106,45 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var tick_length := minf(delta, time_left)
-	if bot.alive:
-		bot_brain.update(tick_length, self, bot, player)
 	_tick_player(tick_length)
-	_tick_bot(tick_length)
+	for index in bots.size():
+		_tick_bot(index, tick_length)
 	for flag in flags:
 		flag.sync_position()
 		if flag.carrier != null and flag.carrier.team_id == flag.team:
 			var return_radius := area_radius(_objectives[flag.team].get_node("FlagBase")) + 48.0
 			if flag.global_position.distance_to(flag.base_point) <= return_radius:
+				_report(&"return", flag.carrier)
 				flag.set_base()
-	bot.visual.visible = bot.alive and combat.smoke_visible(player.global_position, bot.global_position)
-	bot.get_node("FootShadow").visible = bot.visual.visible
+	$Player/PreviewCamera.update_smoke(combat.smoke_depth(player.global_position), tick_length, not player.alive)
+	for bot in bots:
+		bot.visual.visible = bot.alive and combat.pawn_visible(player.global_position, bot)
+		bot.get_node("FootShadow").visible = bot.visual.visible
 	for pawn in combat.pawns:
-		if capture_time[pawn.team_id] >= CAPTURE_SECONDS - 0.000001 and pawn.alive and inside_capture(pawn):
+		if _capture_pawns[pawn.team_id] == pawn and capture_time[pawn.team_id] >= CAPTURE_SECONDS - 0.000001 and pawn.alive and inside_capture(pawn):
 			var flag := carried_flag(pawn)
 			if flag != null and flag.team != pawn.team_id:
 				scores[pawn.team_id] += 1
 				pawn.captures += 1
-				phases[flag.team] = mini(4, scores[pawn.team_id])
+				_capture_chain = _capture_chain + 1 if pawn == _last_scorer else 1
+				_last_scorer = pawn
+				_report(&"score", pawn, {"streak": _capture_chain})
+				var previous := phases[flag.team]
+				phases[flag.team] = maxi(previous, mini(4, scores[pawn.team_id]))
+				if phases[flag.team] > previous:
+					_report(&"loot", null, {"team": flag.team, "tier": phases[flag.team] + 1})
 				flag.set_base()
 				_reset_capture(pawn.team_id)
+	var before := time_left
 	time_left = maxf(0.0, time_left - delta)
+	for threshold in [300, 60, 30, 10]:
+		if before > threshold and time_left <= threshold:
+			_report(&"time", null, {"seconds": threshold})
 	if scores[0] >= MAX_SCORE or scores[1] >= MAX_SCORE or time_left <= 0.0001:
 		_finish_round()
 	else:
 		_update_center_phase()
+		_tick_boss(tick_length)
 
 
 func start_round() -> void:
@@ -110,9 +154,21 @@ func start_round() -> void:
 	for pawn in combat.pawns:
 		_spawn(pawn, 0.0)
 	_pawn_ready = true
-	for marker in loot.find_children("*", "Marker2D", true, false):
+	var fixed := loot_mode == LootMode.FIXED
+	var points := loot if fixed else $RandomLoot
+	if loot_mode == LootMode.STRICT:
+		var missing := loot_table.missing_cells()
+		if not missing.is_empty():
+			print("Strict loot placeholders: ", ", ".join(missing))
+	for marker in points.find_children("*", "Marker2D", true, false):
 		if marker is ItemDropLocation:
-			marker.start()
+			marker.start(Callable() if fixed else _roll_item)
+
+
+func _roll_item(area: int) -> ItemDefinition:
+	var center := area == ItemDropLocation.Area.CENTER
+	var phase := center_phase if center else phases[int(area == ItemDropLocation.Area.RED)]
+	return loot_table.roll(center, phase, loot_mode == LootMode.STRICT, loot_rng)
 
 
 func _tick_player(delta: float) -> void:
@@ -149,19 +205,36 @@ func request_stack_drop(index: int, single: bool) -> void:
 	_pending_drop_slot = player.equipped_slot
 
 
-func _tick_bot(delta: float) -> void:
+func _tick_bot(index: int, delta: float) -> void:
+	var bot := bots[index]
 	if not _tick_life(bot, delta):
 		return
+	if OS.is_debug_build() and dev_freeze_bots:
+		bot.velocity = Vector2.ZERO
+		_reset_capture(bot.team_id, bot)
+		return
+	var bot_brain := bot_brains[index]
+	bot_brain.update(delta, self, bot, player)
 	var target := bot_brain.target_drop
 	if not is_instance_valid(target) or target.is_queued_for_deletion() or not can_reach(bot, target.global_position, ItemDrop.PICKUP_DISTANCE):
 		target = nearby_drop(bot)
 	_tick_pawn(bot, bot_brain.direction, bot_brain.aim, bot_brain.interact, bot_brain.interact, target, delta)
 	if bot_brain.reload and bot.equipped_gun != null:
 		bot.equipped_gun.start_reload()
-	_bot_fire_in -= delta
-	if bot_brain.fire and _bot_fire_in <= 0.0:
+	var gun := bot.equipped_gun
+	if gun != null and gun.definition.charge_shot != null:
+		if bot_brain.fire:
+			bot.attack(bot_brain.aim, not gun.is_charging(), not gun.is_charge_ready(), combat)
+		else:
+			gun.cancel_charge()
+		return
+	if gun != null and (gun.definition.automatic or gun.definition.beam is SustainedBeamDefinition):
+		bot.attack(bot_brain.aim, bot_brain.fire, bot_brain.fire, combat)
+		return
+	_bot_fire_in[index] -= delta
+	if bot_brain.fire and _bot_fire_in[index] <= 0.0:
 		bot.attack(bot_brain.aim, true, false, combat)
-		_bot_fire_in = 0.19
+		_bot_fire_in[index] = 0.19
 
 
 func _tick_life(pawn: DemoPawn, delta: float) -> bool:
@@ -180,6 +253,9 @@ func _tick_pawn(pawn: DemoPawn, move: Vector2, aim: Vector2, held: bool, pressed
 	var flag := carried_flag(pawn)
 	var valid_channel := held and move.is_zero_approx() and flag != null and flag.team != team and inside_capture(pawn)
 	if valid_channel:
+		if _capture_pawns[team] != pawn:
+			_reset_capture(team)
+			_capture_pawns[team] = pawn
 		var point := pawn.global_position
 		if capture_time[team] > 0.0 and point.distance_squared_to(_position_before_capture[team]) > 0.25:
 			_reset_capture(team)
@@ -187,11 +263,12 @@ func _tick_pawn(pawn: DemoPawn, move: Vector2, aim: Vector2, held: bool, pressed
 			capture_time[team] += delta
 			_position_before_capture[team] = point
 	else:
-		_reset_capture(team)
+		_reset_capture(team, pawn)
 		if pressed:
 			var nearby := nearby_flag(pawn)
 			if nearby != null:
 				nearby.give_to(pawn)
+				_report(&"recover" if nearby.team == team else &"steal", pawn)
 				pawn.flag_cooldown = 2.0
 				pawn.spawn_protection = 0.0
 			elif is_instance_valid(target) and not target.is_queued_for_deletion() and can_reach(pawn, target.global_position, ItemDrop.PICKUP_DISTANCE):
@@ -203,38 +280,149 @@ func _tick_pawn(pawn: DemoPawn, move: Vector2, aim: Vector2, held: bool, pressed
 	if valid_channel and pawn.global_position.distance_squared_to(_position_before_capture[team]) > 0.25:
 		_reset_capture(team)
 	if navigation.point_is_clear(pawn.global_position):
-		_last_ground[team] = pawn.global_position
+		_last_ground[pawn] = pawn.global_position
 
 
 func _spawn(pawn: DemoPawn, protection: float) -> void:
 	var options := _objectives[pawn.team_id].get_node("Spawns").get_children()
 	options.shuffle()
 	var point: Vector2 = options.front().global_position
-	if not _pawn_ready and navigation.point_is_clear(pawn.global_position):
+	if not _pawn_ready and _spawn_is_clear(pawn, pawn.global_position):
 		point = pawn.global_position
 	else:
 		for marker: Node2D in options:
-			if navigation.point_is_clear(marker.global_position):
+			if _spawn_is_clear(pawn, marker.global_position):
 				point = marker.global_position
 				break
 	var index := mini(phases[pawn.team_id], respawn_guns.size() - 1)
 	pawn.spawn_at(point, respawn_guns[index], protection)
 	pawn.base_team = _team_area_at(point)
-	_last_ground[pawn.team_id] = point
+	_last_ground[pawn] = point
 
 
-func on_pawn_killed(pawn: DemoPawn, source: int) -> void:
-	_reset_capture(pawn.team_id)
+func _spawn_is_clear(pawn: DemoPawn, point: Vector2) -> bool:
+	if not navigation.point_is_clear(point):
+		return false
+	var radius := (pawn.get_node("Collider").shape as CircleShape2D).radius * pawn.global_scale.x
+	for other in combat.pawns:
+		if other != pawn and other.alive:
+			var other_radius := (other.get_node("Collider").shape as CircleShape2D).radius * other.global_scale.x
+			if point.distance_to(other.global_position) < radius + other_radius + 6.0:
+				return false
+	return true
+
+
+func loot_tier(team: int) -> int:
+	return phases[team] + 1
+
+
+func _report(kind: StringName, actor: DemoPawn = null, extra := {}) -> void:
+	_event_number += 1
+	var event := {
+		"id": _event_number, "kind": kind, "tick": Engine.get_physics_frames(),
+		"actor": actor.callsign if actor != null else "",
+		"team": actor.team_id if actor != null else -1, "local": actor != null and actor == player,
+	}
+	event.merge(extra, true)
+	match_event.emit(event)
+
+
+func _tick_boss(delta: float) -> void:
+	if (center_phase < 2 and boss_remaining <= 0.0 and not is_instance_valid(boss)) or boss_scene == null:
+		return
+	if not is_instance_valid(boss):
+		boss_remaining = maxf(0.0, boss_remaining - delta)
+		if boss_remaining > 0.0:
+			return
+		_spawn_boss()
+	_assign_in -= delta
+	if _assign_in <= 0.0:
+		_assign_in = 1.0
+		hunters.clear()
+		for team in 2:
+			if flags[team].state != DemoFlag.State.AT_BASE:
+				continue
+			var available: Array[DemoPawn] = []
+			for bot in bots:
+				if bot.team_id == team and bot.alive and carried_flag(bot) == null:
+					available.append(bot)
+			available.sort_custom(func(a: DemoPawn, b: DemoPawn) -> bool:
+				return a.global_position.distance_squared_to(boss.global_position) < b.global_position.distance_squared_to(boss.global_position))
+			for i in mini(hunters_per_team, available.size()):
+				hunters.append(available[i])
+
+
+func _spawn_boss() -> void:
+	if is_instance_valid(boss) or boss_scene == null:
+		return
+	var unit := boss_scene.instantiate() as CharacterBody2D
+	unit.position = to_local(arena.get_node("Objectives/BossSpawn").global_position)
+	unit.combat = combat
+	add_child(unit)
+	combat.boss = unit
+	boss_remaining = 0.0
+	register_boss(unit)
+	_assign_in = 0.0
+
+
+func register_boss(unit: Node2D) -> void:
+	if is_instance_valid(unit) and unit != boss:
+		boss = unit
+		_report(&"boss_spawn")
+
+
+func boss_defeated(unit: Node2D, killer: DemoPawn = null) -> void:
+	if is_instance_valid(boss) and boss == unit:
+		if combat.boss == unit:
+			combat.boss = null
+			boss_remaining = boss_respawn_seconds
+			hunters.clear()
+			for rank in [4, 5]:
+				var direction := Vector2.LEFT if rank == 4 else Vector2.RIGHT
+				var point := unit.global_position + direction * 102.0
+				if not navigation.point_is_clear(point) or not combat.wall_hit(unit.global_position, point, WORLD_MASK).is_empty():
+					point = drop_position(unit.global_position)
+				var reward := loot_table.select_item(rank, loot_rng)
+				var drop := ItemDrop.spawn(world_drops, point, reward, 1, null, boss_drop_seconds)
+				drop.set_meta(&"boss_reward", true)
+		boss = null
+		_report(&"boss_down", killer)
+
+
+func on_pawn_killed(pawn: DemoPawn, source: int, attack := {}) -> void:
+	_reset_capture(pawn.team_id, pawn)
+	var stopped_carrier := carried_flag(pawn) == flags[1 - pawn.team_id]
 	drop_carried_flag(pawn, true)
+	var burst := SurfacePixelBurst.new()
+	add_child(burst)
+	burst.trigger(pawn.global_position, Vector2.ZERO, Vector2.ZERO, Color("#ed3747"), randi_range(20, 28), 1.25, 140.0, 1.0, true)
 	pawn.release_loadout(self)
 	pawn.deaths += 1
 	pawn.respawn_remaining = respawn_seconds
 	var killer := instance_from_id(source) as DemoPawn if is_instance_id_valid(source) else null
-	if killer != null and killer != pawn:
+	pawn.kill_streak = 0
+	pawn.revealed_for = 0.0
+	var incoming: Vector2 = attack.get("incoming", Vector2.ZERO)
+	var slide := -incoming.normalized() * 55.0
+	if not slide.is_zero_approx():
+		var hit := combat.wall_hit(pawn.global_position, pawn.global_position + slide, WORLD_MASK)
+		if not hit.is_empty():
+			slide *= clampf((pawn.global_position.distance_to(hit.position) - 12.0) / slide.length(), 0.0, 1.0)
+	var grave := preload("res://game/playtest/grave_marker.gd").new()
+	add_child(grave)
+	grave.place(pawn, slide)
+	var valid := killer != null and killer.team_id != pawn.team_id
+	var streak := 0
+	if valid:
 		killer.kills += 1
-	_kills.insert(0, "%s  ×  %s" % [String(killer.name) if killer != null else "Đấu trường", String(pawn.name)])
-	if _kills.size() > 4:
-		_kills.resize(4)
+		if killer.alive and attack.get("life", killer.life_serial) == killer.life_serial:
+			killer.kill_streak += 1
+			streak = killer.kill_streak
+	_report(&"kill", killer, {
+		"local_victim": pawn == player, "stopped_carrier": stopped_carrier, "victim": pawn.callsign, "target_team": pawn.team_id, "self": killer == pawn,
+		"source_boss": attack.get("kind") == &"minigun",
+		"item": attack.get("item"), "streak": streak, "local": valid and killer == player,
+	})
 
 
 func can_reach(pawn: DemoPawn, point: Vector2, radius: float) -> bool:
@@ -259,7 +447,7 @@ func nearby_drop(pawn: DemoPawn, include_blocked := false) -> ItemDrop:
 	for node in get_tree().get_nodes_in_group(ItemDrop.GROUP):
 		var drop := node as ItemDrop
 		var distance := pawn.global_position.distance_squared_to(drop.global_position)
-		if distance < nearest and not drop.is_queued_for_deletion() and (include_blocked or pawn.can_take(drop.definition)):
+		if distance < nearest and LootTable.category(drop.definition) >= 0 and not drop.is_queued_for_deletion() and (include_blocked or pawn.can_take(drop.definition)):
 			if can_reach(pawn, drop.global_position, ItemDrop.PICKUP_DISTANCE):
 				nearest = distance
 				found = drop
@@ -286,10 +474,11 @@ func drop_carried_flag(pawn: DemoPawn, forced := false) -> void:
 	var flag := carried_flag(pawn)
 	if flag == null or (not forced and pawn.flag_cooldown > 0.0):
 		return
-	var point: Vector2 = pawn.global_position if navigation.point_is_clear(pawn.global_position) else _last_ground[pawn.team_id]
+	var point: Vector2 = pawn.global_position if navigation.point_is_clear(pawn.global_position) else _last_ground[pawn]
 	flag.set_dropped(point)
+	_report(&"drop", pawn, {"flag_team": flag.team})
 	pawn.flag_cooldown = 2.0
-	_reset_capture(pawn.team_id)
+	_reset_capture(pawn.team_id, pawn)
 
 
 func carried_flag(pawn: DemoPawn) -> DemoFlag:
@@ -348,12 +537,19 @@ func _refresh_player_targets() -> void:
 	player_flag_target = nearby_flag(player)
 
 
-func _reset_capture(team: int) -> void:
+func _reset_capture(team: int, pawn: DemoPawn = null) -> void:
+	if pawn != null and _capture_pawns[team] != pawn:
+		return
+	_capture_pawns[team] = null
 	capture_time[team] = 0.0
 	_position_before_capture[team] = Vector2.INF
 
 
 func _update_center_phase() -> void:
+	if OS.is_debug_build() and dev_center_phase >= 0:
+		center_phase = dev_center_phase
+		return
+	center_phase = 0
 	var high := maxi(scores[0], scores[1])
 	var low := mini(scores[0], scores[1])
 	var elapsed := match_seconds - time_left

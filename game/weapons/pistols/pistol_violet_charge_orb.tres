@@ -1,0 +1,59 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c5u1bscks1702"]
+
+[ext_resource type="Texture2D" uid="uid://d26rtkylyprs7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/charge_orb_swirl.png" id="orb"]
+
+[sub_resource type="AtlasTexture" id="Swirl0"]
+atlas = ExtResource("orb")
+region = Rect2(0, 0, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Swirl1"]
+atlas = ExtResource("orb")
+region = Rect2(24, 0, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Swirl2"]
+atlas = ExtResource("orb")
+region = Rect2(48, 0, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Swirl3"]
+atlas = ExtResource("orb")
+region = Rect2(72, 0, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Swirl4"]
+atlas = ExtResource("orb")
+region = Rect2(96, 0, 24, 24)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Swirl5"]
+atlas = ExtResource("orb")
+region = Rect2(120, 0, 24, 24)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Swirl0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Swirl1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Swirl2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Swirl3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Swirl4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Swirl5")
+}],
+"loop": 1,
+"name": &"swirl",
+"speed": 10.0
+}]

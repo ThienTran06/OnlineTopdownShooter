@@ -33,8 +33,21 @@ func update(delta: float, match_state: DemoMatch, pawn: DemoPawn, enemy: DemoPaw
 				pawn.equip(slot)
 				gun = stored
 				break
+	if enemy.team_id == pawn.team_id or not enemy.alive:
+		var closest := INF
+		for candidate in match_state.combat.pawns:
+			var d := point.distance_squared_to(candidate.global_position)
+			if candidate.team_id != pawn.team_id and candidate.alive and d < closest:
+				enemy = candidate
+				closest = d
 	var distance := point.distance_to(enemy.global_position)
-	var seeing_enemy := gun != null and distance < minf(gun.definition.projectile_range * 0.85, 1600.0) and match_state.combat.can_see(pawn, enemy)
+	var charge: ChargeShotDefinition = gun.definition.charge_shot if gun != null else null
+	var projectile_speed := 1.0 if gun == null else gun.definition.projectile_speed
+	var gun_range := 0.0 if gun == null else gun.definition.projectile_range * 0.85
+	if charge != null:
+		projectile_speed = charge.orb_speed
+		gun_range = charge.orb_speed * charge.orb_lifetime
+	var seeing_enemy := enemy.team_id != pawn.team_id and gun != null and distance < minf(gun_range, 1600.0) and match_state.combat.can_see(pawn, enemy)
 	_reaction = _reaction + delta if seeing_enemy else 0.0
 	if gun != null:
 		reload = gun.reserve_ammo > 0 and (gun.magazine_ammo <= 0 or (not seeing_enemy and gun.magazine_ammo * 2 < gun.definition.magazine_size))
@@ -53,6 +66,15 @@ func update(delta: float, match_state: DemoMatch, pawn: DemoPawn, enemy: DemoPaw
 		interact = point.distance_to(destination) < match_state.FLAG_REACH
 	elif own.state == DemoFlag.State.CARRIED:
 		destination = own.global_position
+	elif is_instance_valid(match_state.boss) and match_state.hunters.has(pawn):
+		destination = match_state.boss.global_position
+		var boss_distance := point.distance_to(destination)
+		if not seeing_enemy and gun != null and gun.magazine_ammo + gun.reserve_ammo > 0 and boss_distance < minf(1350, gun_range):
+			if match_state.combat.wall_hit(point, destination).is_empty() and match_state.combat.smoke_visible(point, destination):
+				aim = destination
+				fire = true
+				reload = gun.magazine_ammo == 0
+				return
 	elif opposing.state != DemoFlag.State.CARRIED:
 		destination = opposing.global_position
 		interact = point.distance_to(destination) < match_state.FLAG_REACH
@@ -66,7 +88,9 @@ func update(delta: float, match_state: DemoMatch, pawn: DemoPawn, enemy: DemoPaw
 			interact = match_state.can_reach(pawn, destination, ItemDrop.PICKUP_DISTANCE)
 
 	if seeing_enemy:
-		aim = enemy.global_position + enemy.velocity * distance / gun.definition.projectile_speed * 0.45
+		aim = enemy.global_position
+		if gun.definition.beam == null:
+			aim += enemy.velocity * distance / projectile_speed * 0.45
 		fire = _reaction >= 0.28
 		if carried == null and not interact and gun.magazine_ammo > 0:
 			return

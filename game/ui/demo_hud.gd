@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var wheel: ItemWheel = $ItemWheel
 @onready var countdown_label: Label = $Countdown
 
+var dev_menu: Control
 var _last_screen_state := -1
 var _inventory_dirty := true
 var _scoreboard_tick := 0.0
@@ -16,27 +17,42 @@ func _ready() -> void:
 
 func _bind_match() -> void:
 	hud.minimap.bind_arena(match_state.arena)
-	hud.set_demo_label(false)
-	hud.get_node("%Target").hide()
-	_set_topline()
+	if OS.is_debug_build() and (not multiplayer.has_multiplayer_peer() or multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+		dev_menu = load("res://game/dev/dev_menu.gd").new()
+		add_child(dev_menu)
+		dev_menu.setup(match_state)
+	match_state.match_event.connect(hud.report_event)
+	get_window().focus_exited.connect(_lost_focus)
 	match_state.player.inventory_changed.connect(_inventory_updated)
 	hud.overlay_changed.connect(_screen_changed)
 	hud.rematch_requested.connect(_restart)
-	hud.start_requested.connect(_restart)
+	hud.start_requested.connect(_start)
 	hud.results_back_requested.connect(_back_to_lobby)
 	wheel.chosen.connect(match_state.player.select_stack)
 	wheel.dropped.connect(_queue_drop)
+	if OS.has_feature("web") and not get_tree().get_meta(&"rematch", false):
+		hud.show_screen(MatchHud.Screen.LOBBY)
+	if get_tree().has_meta(&"rematch"):
+		get_tree().remove_meta(&"rematch")
 
 
 func _process(delta: float) -> void:
-	var pawn := match_state.player
-	countdown_label.visible = match_state.state == DemoMatch.State.COUNTDOWN and hud.screen == MatchHud.Screen.GAME
-	countdown_label.text = "TRẬN BẮT ĐẦU SAU  %d" % ceili(match_state.countdown)
+	if dev_menu != null and dev_menu.visible:
+		return
+	var pawn: DemoPawn = match_state.player
+	var waiting := match_state.state == DemoMatch.State.COUNTDOWN
+	countdown_label.visible = waiting and hud.screen == MatchHud.Screen.GAME
+	hud.get_node("InGame/Vitals").hide()
+	hud.get_node("InGame/Loadout").visible = not waiting and pawn.alive
+	countdown_label.text = "BẮT ĐẦU TRONG   %d" % ceili(match_state.countdown)
 	if match_state.state != _last_screen_state:
 		_last_screen_state = match_state.state
 		if match_state.state == DemoMatch.State.RESULTS:
 			var title := "Hòa" if match_state.winner == -1 else ("Đội xanh thắng" if match_state.winner == 0 else "Đội đỏ thắng")
-			hud.set_results(title, match_state.scores[0], match_state.scores[1], ["Bạn"], ["Bot đỏ"])
+			var names := [PackedStringArray(), PackedStringArray()]
+			for unit in match_state.combat.pawns:
+				names[unit.team_id].append(unit.callsign)
+			hud.set_results(title, match_state.scores[0], match_state.scores[1], names[0], names[1])
 			hud.show_screen(MatchHud.Screen.RESULTS)
 	if match_state.state == DemoMatch.State.PLAYING:
 		if not pawn.alive:
@@ -46,7 +62,7 @@ func _process(delta: float) -> void:
 			hud.set_respawn(pawn.respawn_remaining, false, "Đội xanh")
 		elif hud.screen == MatchHud.Screen.RESPAWN:
 			hud.show_screen(MatchHud.Screen.GAME)
-	if wheel.visible and pawn.equipped_box() != wheel.box:
+	if wheel.is_open and pawn.equipped_box() != wheel.box:
 		_close_wheel()
 	_update_status(pawn)
 	var smoke_vision := match_state.combat.vision_radius_at(pawn.global_position) if pawn.alive else 0.0
@@ -57,10 +73,12 @@ func _process(delta: float) -> void:
 		_inventory_dirty = false
 	_update_guns(pawn)
 	_scoreboard_tick -= delta
-	if _scoreboard_tick <= 0.0:
+	if _scoreboard_tick <= 0.0 and hud.screen == MatchHud.Screen.SCOREBOARD:
 		_scoreboard_tick = 0.35
-		var red := match_state.bot
-		hud.set_scoreboard([["Bạn", pawn.kills, pawn.deaths, pawn.captures, "Local"]], [["Bot đỏ", red.kills, red.deaths, red.captures, "Local"]])
+		var teams := [[], []]
+		for unit in match_state.combat.pawns:
+			teams[unit.team_id].append([unit.callsign, unit.kills, unit.deaths, unit.captures])
+		hud.set_scoreboard(teams[0], teams[1])
 
 
 func _update_status(pawn: DemoPawn) -> void:
@@ -73,26 +91,31 @@ func _update_status(pawn: DemoPawn) -> void:
 	elif pawn.base_team >= 0:
 		effect = "TỐC CHẠY −15%"
 	hud.set_health(ceili(pawn.health), ceili(pawn.max_health), effect)
-	hud.set_kill_feed(match_state._kills)
-	var capture := match_state.capture_time[0]
+	hud.instruments.boss_seconds = ceili(match_state.boss_remaining)
+	hud.instruments.boss_hp = -1.0
+	if is_instance_valid(match_state.combat.boss) and pawn.global_position.distance_to(match_state.boss.global_position) < 2400:
+		hud.instruments.boss_hp = match_state.combat.boss.health
+		hud.instruments.boss_max = match_state.combat.boss.max_health
+	hud.set_round_info(match_state.time_left, match_state.loot_tier(pawn.team_id), pawn)
+	var capture := match_state.capture_time[pawn.team_id] if match_state._capture_pawns[pawn.team_id] == pawn else 0.0
 	hud.set_capture(capture / DemoMatch.CAPTURE_SECONDS if capture > 0.0 else -1.0)
-	hud.minimap.set_player_pose(pawn.global_position, pawn.visual.global_rotation + PI / 2.0)
-	var status := PackedStringArray()
+	hud.minimap.set_player_pose(pawn.global_position, pawn.visual.global_rotation + PI / 2.0, pawn.team_id)
+	hud.minimap.set_contacts(pawn, match_state.combat.pawns, match_state.boss)
+	var stolen := false
 	for flag in match_state.flags:
-		hud.minimap.set_flag_position(flag.team, flag.global_position)
-		hud.set_flag_direction(flag.team, flag.global_position - pawn.global_position)
-		var text := ["ở bia", "đang được mang", "đã rơi"][flag.state] as String
-		status.append("%s %s" % ["Cờ xanh" if flag.team == 0 else "Cờ đỏ", text])
-	hud.set_objectives("  ·  ".join(status), "", "", "Loot đặt sẵn  ·  %dA / %dA / %dB" % [match_state.phases[0], match_state.phases[1], match_state.center_phase])
+		hud.show_flag(flag, pawn, match_state.capture_center(pawn.team_id))
+		if flag.team == pawn.team_id and flag.carrier != null and flag.carrier.team_id != pawn.team_id:
+			stolen = true
+	hud.set_mission(match_state.carried_flag(pawn), pawn.team_id, stolen)
 	_update_prompt(pawn)
 
 
 func _update_prompt(pawn: DemoPawn) -> void:
-	if not pawn.alive or wheel.visible:
+	if hud.screen != MatchHud.Screen.GAME or not pawn.alive or wheel.is_open or match_state._capture_pawns[pawn.team_id] == pawn:
 		hud.set_pickup_prompt("", 0)
 		return
 	var flag := match_state.carried_flag(pawn)
-	if flag != null and flag.team != 0 and match_state.inside_capture(pawn):
+	if flag != null and flag.team != pawn.team_id and match_state.inside_capture(pawn):
 		hud.set_interact_prompt("GIỮ F  ·  NỘP CỜ 5 s")
 	elif is_instance_valid(match_state.player_flag_target):
 		hud.set_interact_prompt("F  ·  NHẶT CỜ")
@@ -100,11 +123,11 @@ func _update_prompt(pawn: DemoPawn) -> void:
 		var item := match_state.player_drop_target.definition
 		var slot := pawn.pickup_slot(item)
 		if slot >= 0:
-			hud.set_pickup_prompt(item.display_name, slot + 1)
+			hud.set_pickup_prompt(MatchHud.Style.item_name(item), slot + 1)
 		elif item is GunDefinition:
-			hud.set_interact_prompt("%s  ·  CHỌN Ô 1 HOẶC 2 ĐỂ ĐỔI SÚNG" % item.display_name)
+			hud.set_interact_prompt("%s  ·  CHỌN Ô 1 HOẶC 2 ĐỂ ĐỔI SÚNG" % MatchHud.Style.item_name(item))
 		else:
-			hud.set_interact_prompt("%s  ·  HỘP ĐÃ ĐẦY" % item.display_name)
+			hud.set_interact_prompt("%s  ·  HỘP ĐÃ ĐẦY" % MatchHud.Style.item_name(item))
 	elif flag != null:
 		hud.set_interact_prompt("G  ·  THẢ CỜ")
 	else:
@@ -112,14 +135,13 @@ func _update_prompt(pawn: DemoPawn) -> void:
 
 
 func _update_inventory(pawn: DemoPawn) -> void:
-	var item := pawn.active_item()
-	hud.set_equipped_slot(pawn.equipped_slot, item.display_name if item != null else "")
 	for slot in 2:
 		var gun := pawn.get_gun_in_slot(slot)
-		hud.set_gun_icon(slot, gun.definition.inventory_icon if gun != null else null)
-	hud.set_extra_slot(3, pawn.melee, 1 if pawn.melee != null else 0)
-	hud.set_extra_slot(4, pawn.cards.selected_item(), pawn.cards.total())
-	hud.set_extra_slot(5, pawn.grenades.selected_item(), pawn.grenades.total())
+		hud.set_slot(slot, gun.definition if gun != null else null)
+	hud.set_slot(2, pawn.melee)
+	hud.set_slot(3, pawn.cards.selected_item(), pawn.cards.count_at(pawn.cards.selected))
+	hud.set_slot(4, pawn.grenades.selected_item(), pawn.grenades.count_at(pawn.grenades.selected))
+	hud.set_equipped_slot(pawn.equipped_slot)
 	wheel.queue_redraw()
 
 
@@ -129,15 +151,30 @@ func _update_guns(pawn: DemoPawn) -> void:
 		hud.set_gun_ammo(slot, gun.magazine_ammo if gun != null else -1, gun.reserve_ammo if gun != null else -1)
 	var equipped := pawn.equipped_gun
 	if equipped != null and equipped.is_reloading():
-		hud.set_reload(equipped.reload_timer.time_left, equipped.reload_timer.wait_time)
+		hud.set_reload(equipped.reload_timer.time_left, equipped.reload_timer.wait_time, pawn.get_global_transform_with_canvas().origin)
 	else:
 		hud.set_reload(0.0, 0.0)
 
 
 func _input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	if dev_menu != null:
+		var pressed := key != null and key.pressed and not key.echo
+		if pressed and not key.ctrl_pressed and not key.alt_pressed and (key.keycode == KEY_I or key.physical_keycode == KEY_I):
+			if dev_menu.visible:
+				dev_menu.close()
+			elif hud.screen in [MatchHud.Screen.GAME, MatchHud.Screen.RESPAWN] and match_state._initialized:
+				_close_wheel()
+				dev_menu.open()
+			get_viewport().set_input_as_handled()
+			return
+		if dev_menu.visible:
+			if pressed and key.keycode == KEY_ESCAPE:
+				dev_menu.close()
+				get_viewport().set_input_as_handled()
+			return
 	if key != null and key.pressed and not key.echo:
-		if wheel.visible and (key.keycode == KEY_ESCAPE or key.physical_keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]):
+		if wheel.is_open and (key.keycode == KEY_ESCAPE or key.physical_keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]):
 			_close_wheel()
 			if key.keycode == KEY_ESCAPE:
 				get_viewport().set_input_as_handled()
@@ -145,12 +182,15 @@ func _input(event: InputEvent) -> void:
 		if key.keycode == KEY_ESCAPE:
 			match hud.screen:
 				MatchHud.Screen.GAME: hud.show_screen(MatchHud.Screen.PAUSE)
-				MatchHud.Screen.PAUSE, MatchHud.Screen.SCOREBOARD: hud.show_screen(MatchHud.Screen.GAME)
+				MatchHud.Screen.PAUSE, MatchHud.Screen.SCOREBOARD: hud.show_screen(MatchHud.Screen.GAME if match_state.player.alive or match_state.state == DemoMatch.State.COUNTDOWN else MatchHud.Screen.RESPAWN)
 				MatchHud.Screen.LEAVE_CONFIRM: hud.show_screen(MatchHud.Screen.PAUSE)
 				_: return
 			get_viewport().set_input_as_handled()
-		elif key.keycode == KEY_TAB and hud.screen in [MatchHud.Screen.GAME, MatchHud.Screen.SCOREBOARD]:
-			hud.show_screen(MatchHud.Screen.SCOREBOARD if hud.screen == MatchHud.Screen.GAME else MatchHud.Screen.GAME)
+		elif key.keycode == KEY_TAB and hud.screen in [MatchHud.Screen.GAME, MatchHud.Screen.RESPAWN, MatchHud.Screen.SCOREBOARD]:
+			if hud.screen == MatchHud.Screen.SCOREBOARD:
+				hud.show_screen(MatchHud.Screen.GAME if match_state.player.alive or match_state.state == DemoMatch.State.COUNTDOWN else MatchHud.Screen.RESPAWN)
+			else:
+				hud.show_screen(MatchHud.Screen.SCOREBOARD)
 			get_viewport().set_input_as_handled()
 		return
 
@@ -158,27 +198,38 @@ func _input(event: InputEvent) -> void:
 	if mouse == null:
 		return
 	if mouse.button_index == MOUSE_BUTTON_RIGHT and mouse.pressed and hud.screen == MatchHud.Screen.GAME and match_state.player.alive:
+		match_state.player.cancel_throw()
 		var items := match_state.player.equipped_box()
-		if wheel.visible:
+		if wheel.is_open:
 			_close_wheel()
 		elif items != null:
-			wheel.open(items)
+			wheel.open(items, match_state.player.equipped_slot)
 			match_state.wheel_open = true
 			match_state.player.cancel_cast()
 		get_viewport().set_input_as_handled()
-	elif mouse.button_index == MOUSE_BUTTON_LEFT and wheel.visible:
+	elif mouse.button_index == MOUSE_BUTTON_LEFT and wheel.is_open:
 		wheel.handle_button(mouse)
 		get_viewport().set_input_as_handled()
 
 
+func _lost_focus() -> void:
+	match_state.player.cancel_throw()
+	match_state.player.cancel_cast()
+	if is_instance_valid(match_state.player.equipped_gun):
+		match_state.player.equipped_gun.cancel_trigger()
+	match_state.player._fire_blocked_until_release = true
+	_close_wheel()
+
+
 func _screen_changed(screen: int) -> void:
+	_scoreboard_tick = 0.0
 	_close_wheel()
 	match_state.player.set_controls_enabled(screen == MatchHud.Screen.GAME)
 	get_tree().paused = screen in [MatchHud.Screen.PAUSE, MatchHud.Screen.LEAVE_CONFIRM, MatchHud.Screen.LOBBY, MatchHud.Screen.RESULTS]
 
 
 func _close_wheel() -> void:
-	if wheel.visible:
+	if wheel.is_open:
 		wheel.close()
 		match_state.wheel_open = false
 		match_state.player._fire_blocked_until_release = Input.is_action_pressed(&"fire")
@@ -192,22 +243,18 @@ func _inventory_updated() -> void:
 	_inventory_dirty = true
 
 
+func _start() -> void:
+	if match_state.state == DemoMatch.State.COUNTDOWN and match_state.countdown == match_state.countdown_seconds:
+		hud.show_screen(MatchHud.Screen.GAME)
+	else:
+		_restart()
+
+
 func _restart() -> void:
+	get_tree().set_meta(&"rematch", true)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _back_to_lobby() -> void:
 	hud.show_screen(MatchHud.Screen.LOBBY)
-
-
-func _set_topline() -> void:
-	var banner: PanelContainer = hud.get_node("InGame/MatchBanner")
-	banner.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
-	banner.get_node("Rows/MatchClock").hide()
-	for team in ["Blue", "Red"]:
-		var column: VBoxContainer = banner.get_node("Rows/Scoreline/" + team + "Team")
-		column.alignment = BoxContainer.ALIGNMENT_CENTER
-		column.get_node("Rule").hide()
-	banner.get_node("Rows/Scoreline/BlueTeam/Blue").text = "XANH"
-	banner.get_node("Rows/Scoreline/RedTeam/Red").text = "ĐỎ"

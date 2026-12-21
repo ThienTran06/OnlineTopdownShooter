@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 	velocity = move_direction * get_effective_move_speed()
 	move_and_slide()
 	_update_water_ripples(delta, global_position.distance_to(previous_position))
-	aim_at(get_global_mouse_position())
+	aim_at(get_global_mouse_position(), delta)
 
 	if Input.is_action_just_pressed(&"equip_primary"):
 		equip(0)
@@ -63,13 +63,15 @@ func _physics_process(delta: float) -> void:
 	var trigger_held := Input.is_action_pressed(&"fire")
 	if not trigger_held:
 		_fire_blocked_until_release = false
-	if not _fire_blocked_until_release and (trigger_pressed or (trigger_held and equipped_gun.definition.automatic)):
-		equipped_gun.try_fire(self)
+	if not _fire_blocked_until_release:
+		equipped_gun.handle_trigger(self, trigger_pressed, trigger_held)
 
 
 func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	if not enabled:
+		if is_instance_valid(equipped_gun):
+			equipped_gun.cancel_trigger()
 		_set_pickup_target(null)
 	if enabled:
 		_fire_blocked_until_release = Input.is_action_pressed(&"fire")
@@ -104,15 +106,20 @@ func is_in_shallow_water() -> bool:
 
 
 func get_effective_move_speed() -> float:
-	if _water_zones.is_empty():
-		return move_speed
 	var min_mult := 1.0
 	for mult_value: float in _water_zones.values():
 		min_mult = minf(min_mult, mult_value)
-	return move_speed * min_mult
+	return move_speed * min_mult * action_speed_scale()
 
 
-func aim_at(world_position: Vector2) -> void:
+func action_speed_scale() -> float:
+	return equipped_gun.movement_multiplier() if is_instance_valid(equipped_gun) else 1.0
+
+
+func aim_at(world_position: Vector2, delta := 0.0) -> void:
+	if is_instance_valid(equipped_gun):
+		visual.rotation = equipped_gun.aim_rotation(world_position, global_position, visual.rotation, delta)
+		return
 	var direction := world_position - global_position
 	if direction.length_squared() > 1.0:
 		# The hold pose and mounted gun face down in the source artwork.
@@ -170,6 +177,7 @@ func apply_hold_pose(pose: HoldPose) -> void:
 	var front_hand := visual.get_node_or_null("FrontHand") as Sprite2D
 	if front_hand != null:
 		front_hand.texture = pose.front_hand
+		preload("res://game/player/poses/head_layer.gd").update(body, front_hand, equipped_gun.definition if equipped_gun else null)
 
 
 func _can_reach_drop(drop: GunDrop) -> bool:

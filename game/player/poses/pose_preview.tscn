@@ -1,23 +1,31 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dip2arb1mefn4"]
 
-[ext_resource type="Script" path="res://game/player/poses/pose_preview.gd" id="1"]
-[ext_resource type="Resource" path="res://game/player/poses/hero.tres" id="2"]
-[ext_resource type="Resource" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="3"]
+[ext_resource type="Script" uid="uid://b8kw4ahpeu3g5" path="res://game/player/poses/pose_preview.gd" id="1"]
+[ext_resource type="Resource" uid="uid://bntcmgy6jpm1c" path="res://game/player/poses/hero.tres" id="2"]
+[ext_resource type="Resource" uid="uid://cmk4i6qa0ot1k" path="res://game/weapons/snipers/sniper_02_tan_compact.tres" id="3_r1pgu"]
+[ext_resource type="Texture2D" uid="uid://cb10mud0x5m5n" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/hero_sniper.png" id="4_nhekm"]
+[ext_resource type="Texture2D" uid="uid://bqiuf6ygdp6lc" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_02_tan_compact_held.png" id="5_fnxda"]
+[ext_resource type="Texture2D" uid="uid://dwd245qjrc2l7" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/hero_sniper_hand.png" id="6_a1mrv"]
 
-[node name="PosePreview" type="Node2D"]
+[node name="PosePreview" type="Node2D" unique_id=642610890]
+texture_filter = 1
 position = Vector2(480, 320)
 scale = Vector2(12, 12)
-texture_filter = 1
 script = ExtResource("1")
 character = ExtResource("2")
-weapon = ExtResource("3")
+weapon = ExtResource("3_r1pgu")
 
-[node name="Body" type="Sprite2D" parent="."]
+[node name="Body" type="Sprite2D" parent="." unique_id=1686972062]
 z_index = -3
+texture = ExtResource("4_nhekm")
 
-[node name="Weapon" type="Sprite2D" parent="."]
+[node name="Weapon" type="Sprite2D" parent="." unique_id=1569658323]
 z_index = -2
+position = Vector2(-6.5, 0.75)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("5_fnxda")
 centered = false
 
-[node name="FrontHand" type="Sprite2D" parent="."]
+[node name="FrontHand" type="Sprite2D" parent="." unique_id=873286686]
 z_index = -1
+texture = ExtResource("6_a1mrv")

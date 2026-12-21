@@ -90,8 +90,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _on_equip(gun: Gun) -> void:
-	hud.set_equipped_slot(player.equipped_slot, gun.definition.display_name if gun != null else "")
+func _on_equip(_gun: Gun) -> void:
 	for index in _guns.size():
 		var previous := _guns[index]
 		var slot_gun := player.get_gun_in_slot(index)
@@ -102,7 +101,8 @@ func _on_equip(gun: Gun) -> void:
 			if slot_gun != null:
 				slot_gun.ammo_changed.connect(_update_ammo)
 		var definition := slot_gun.definition if is_instance_valid(slot_gun) else null
-		hud.set_gun_icon(index, definition.inventory_icon if definition != null else null)
+		hud.set_slot(index, definition)
+	hud.set_equipped_slot(player.equipped_slot)
 	_update_ammo()
 	_on_pickup_target(_pickup_target if is_instance_valid(_pickup_target) else null)
 
@@ -111,7 +111,7 @@ func _on_pickup_target(drop: GunDrop) -> void:
 	_pickup_target = drop
 	var weapon_name := ""
 	if is_instance_valid(drop) and is_instance_valid(drop.gun):
-		weapon_name = drop.gun.definition.display_name
+		weapon_name = MatchHud.Style.item_name(drop.gun.definition)
 	hud.set_pickup_prompt(weapon_name, player.equipped_slot + 1)
 
 
@@ -148,7 +148,6 @@ func _set_preview(mode: Preview) -> void:
 	_preview_elapsed = 0.0
 	_preview_second = -1
 	var is_sample := mode != Preview.OFF
-	hud.set_demo_label(is_sample)
 	hud.set_health(100 if is_sample else -1, 100 if is_sample else 0, "RESIST 20%" if is_sample else "")
 	hud.set_capture(0.56 if mode == Preview.MATCH else -1.0)
 	hud.set_flag_direction(0, Vector2.RIGHT if is_sample else Vector2.INF)

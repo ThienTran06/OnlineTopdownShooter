@@ -1,6 +1,10 @@
 # Chạy và chỉnh demo TopdownFlag
 
-Mở project bằng Godot 4.7.2 rồi bấm **F5**. Demo bắt đầu sau 10 giây. Bạn ở đội xanh, bot ở đội đỏ. Các điểm đồ thử nằm gần cổng bắc của hai căn cứ. Bot đi theo các tuyến đã kiểm tra va chạm, tìm cờ khi rảnh và giao tranh khi nhìn thấy đối thủ.
+> [Đợt 1 · Menu I, HUD, Gorilla và loot ngẫu nhiên](dot-1.md) là hướng dẫn hiện tại. Các mô tả về vị trí đồ cố định ở dưới áp dụng khi chọn **Loot Mode → Fixed**.
+
+[Hướng dẫn chỉnh project trong Godot](chinh-project-godot.md) có các bước căn pose, chỉnh từng resource, đặt loot và tra giá trị của map, bot, HUD và luật trận.
+
+Mở project bằng Godot 4.7.2 rồi bấm **F5**. Scene hiện đếm ngược 3 giây và hồi sinh sau 5 giây. Bạn ở đội xanh với 500 HP để quay demo, đối đầu năm bot đỏ có 100 HP mỗi bot. Mỗi bot có bộ điều khiển và thời gian hồi sinh riêng. Các điểm đồ thử nằm gần cổng bắc của hai căn cứ. Bot đi theo các tuyến đã kiểm tra va chạm, tìm cờ khi rảnh và giao tranh khi nhìn thấy đối thủ. Muốn chỉnh lại máu, chọn **Player → Max Health** trong scene Outpost.
 
 ## Điều khiển
 
@@ -9,6 +13,7 @@ Mở project bằng Godot 4.7.2 rồi bấm **F5**. Demo bắt đầu sau 10 gi�
 | Di chuyển và ngắm | WASD và chuột |
 | Chọn hai ô súng, dao, thẻ, grenade | 1, 2, 3, 4, 5 |
 | Dùng món ở ô đã chọn | Chuột trái |
+| Ném grenade | Giữ chuột trái tối đa 1,5 giây để tăng lực rồi thả. Giữ đủ 4 giây sẽ kích hoạt tại chỗ và mất một quả. Đổi ô hoặc mở wheel trước khi kích hoạt để hủy. |
 | Nạp đạn | R |
 | Nhặt đồ vào ô tương ứng còn chỗ, hoặc nhặt cờ | F |
 | Nộp cờ địch trong vòng nộp của đội mình | Đứng yên và giữ F 5 giây |
@@ -41,5 +46,7 @@ Mở project bằng Godot 4.7.2 rồi bấm **F5**. Demo bắt đầu sau 10 gi�
 `DemoMatch` quản lý vòng đời trận, cờ, điểm, phase và hồi sinh. `DemoPawn` chạy cùng hành động cho người và bot. Resource định nghĩa thông số, còn pawn và món trên đất giữ đạn và số lượng đang chơi. Khi đổi súng, chính instance cũ chuyển từ tay xuống đất. `DemoCombat` nhận hành động trúng đích và áp dụng luật damage chung. HUD đọc trạng thái của trận để vẽ điểm, minimap, tiến độ nộp cờ và loadout.
 
 ## Xuất Web local
+
+[Xem cách mở bản Play, xuất lại và đưa hai máy vào cùng trận](web-playtest.md). Ở thư mục project, chạy `node tools/serve_web.mjs` nếu chưa bật máy chủ xem thử, rồi mở [trang Play](http://127.0.0.1:8096/).
 
 Dùng **Godot 4.7.2 Standard**, cài Web export templates cùng phiên bản và chọn preset **Web Demo**. Xuất ra một thư mục riêng thành `index.html`, rồi chạy qua máy chủ HTTP local của Godot hoặc một static server. Bản demo để **Thread Support** tắt và dùng Compatibility. Trình duyệt cần WebGL 2.0. Bản đang triển khai dùng cùng luật trận local với desktop.
