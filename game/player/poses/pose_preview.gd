@@ -29,6 +29,7 @@ func _refresh() -> void:
 	var pose := character.for_gun(weapon.gun_type)
 	body.texture = pose.body
 	front.texture = pose.front_hand
+	preload("res://game/player/poses/head_layer.gd").update(body, front, weapon)
 	gun.texture = weapon.held_texture
 	gun.position = weapon.held_origin(pose.grip)
 	gun.scale = Vector2.ONE * weapon.held_texture_scale

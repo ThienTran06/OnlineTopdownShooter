@@ -34,3 +34,7 @@ one_shot = true
 [node name="ReloadTimer" type="Timer" parent="."]
 process_callback = 0
 one_shot = true
+
+[node name="ChargeTimer" type="Timer" parent="."]
+process_callback = 0
+one_shot = true

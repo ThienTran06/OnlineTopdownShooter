@@ -1,116 +1,170 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpwk85ofb7noc"]
 
-[ext_resource type="PackedScene" path="res://game/weapons/pickups/item_drop_location.tscn" id="point"]
-[ext_resource type="Resource" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="ice"]
-[ext_resource type="Resource" path="res://game/weapons/rifles/rifle_t1_navy_copper.tres" id="copper"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_01_sand_gold.tres" id="sniper1"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_02_tan_compact.tres" id="sniper2"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_03_steel_blue.tres" id="sniper3"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_04_field_gray.tres" id="sniper4"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_05_heavy_graphite.tres" id="sniper5"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_06_forest_green.tres" id="sniper6"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_07_olive_thumbhole.tres" id="sniper7"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_08_dark_steel.tres" id="sniper8"]
+[ext_resource type="Resource" uid="uid://2hoivyykef07" path="res://game/weapons/pistols/pistol_amber_beam_t3.tres" id="amber_beam"]
+[ext_resource type="Resource" uid="uid://copybl7ig1vdm" path="res://game/weapons/pistols/pistol_violet_burst_t3.tres" id="burst"]
+[ext_resource type="Resource" uid="uid://xbewy4vg41is" path="res://game/weapons/pistols/pistol_violet_charge_t4.tres" id="charge"]
+[ext_resource type="Resource" uid="uid://bfx6kgvx0twj" path="res://game/weapons/rifles/rifle_t1_navy_copper.tres" id="copper"]
+[ext_resource type="Resource" uid="uid://bjskyp7a5cvyb" path="res://game/weapons/pistols/pistol_cyan_beam_t3.tres" id="cyan_beam"]
+[ext_resource type="Resource" uid="uid://wo313qnaryom" path="res://game/weapons/pistols/pistol_energy.tres" id="energy"]
+[ext_resource type="Resource" uid="uid://f0vo756mfog" path="res://game/weapons/shared/frag_t1.tres" id="frag"]
+[ext_resource type="Resource" uid="uid://cr2nas3edak1x" path="res://game/weapons/pistols/pistol_violet_helix_t3.tres" id="helix"]
+[ext_resource type="Resource" uid="uid://d4nb1k0q74iof" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="ice"]
 [ext_resource type="Resource" path="res://game/weapons/shared/knife_t1.tres" id="knife"]
-[ext_resource type="Resource" path="res://game/weapons/shared/frag_t1.tres" id="frag"]
-[ext_resource type="Resource" path="res://game/weapons/shared/smoke_t1.tres" id="smoke"]
-[ext_resource type="Resource" path="res://game/weapons/shared/explosion_card_t1.tres" id="spell"]
-[ext_resource type="Resource" path="res://game/weapons/pistols/pistol_energy.tres" id="energy"]
+[ext_resource type="PackedScene" path="res://game/weapons/pickups/item_drop_location.tscn" id="point"]
+[ext_resource type="Resource" uid="uid://ccl20s0tcsxna" path="res://game/weapons/pistols/pistol_rapid_t2.tres" id="rapid"]
+[ext_resource type="Resource" uid="uid://qae1y5mjd0nv" path="res://game/weapons/pistols/pistol_cyan_beam_t5.tres" id="ribbon_beam"]
+[ext_resource type="Resource" uid="uid://cef0b1bmmpfhe" path="res://game/weapons/shared/smoke_t1.tres" id="smoke"]
+[ext_resource type="Resource" uid="uid://bkpe050tgp8aa" path="res://game/weapons/snipers/sniper_03_steel_blue.tres" id="sniper3"]
+[ext_resource type="Resource" uid="uid://bwnby3mcnthpj" path="res://game/weapons/snipers/sniper_05_heavy_graphite.tres" id="sniper5"]
+[ext_resource type="Resource" uid="uid://exq8yukhhbky" path="res://game/weapons/snipers/sniper_06_forest_green.tres" id="sniper6"]
+[ext_resource type="Resource" uid="uid://bsmw17jimtag3" path="res://game/weapons/snipers/sniper_07_olive_thumbhole.tres" id="sniper7"]
+[ext_resource type="Resource" uid="uid://dy2mc47wvgp4c" path="res://game/weapons/snipers/sniper_08_dark_steel.tres" id="sniper8"]
+[ext_resource type="Resource" uid="uid://cu60sidsndikt" path="res://game/weapons/shared/explosion_card_t1.tres" id="spell"]
+[ext_resource type="Resource" uid="uid://dwcutbqi68jkx" path="res://game/weapons/pistols/pistol_violet_t2.tres" id="violet"]
 
-[node name="LootSpawns" type="Node2D"]
+[node name="LootSpawns" type="Node2D" unique_id=99560217]
 
-[node name="BlueRifleIceBlue" parent="." instance=ExtResource("point")]
+[node name="BlueRifleIceBlue" parent="." unique_id=1832869692 instance=ExtResource("point")]
 position = Vector2(1900, 460)
 item_definition = ExtResource("ice")
 
-[node name="RedRifleIceBlue" parent="." instance=ExtResource("point")]
+[node name="RedRifleIceBlue" parent="." unique_id=512761679 instance=ExtResource("point")]
 position = Vector2(15470, 460)
 item_definition = ExtResource("ice")
 
-[node name="BlueRifleNavyCopper" parent="." instance=ExtResource("point")]
+[node name="BlueRifleNavyCopper" parent="." unique_id=198914225 instance=ExtResource("point")]
 position = Vector2(1900, 660)
 item_definition = ExtResource("copper")
 
-[node name="RedRifleNavyCopper" parent="." instance=ExtResource("point")]
+[node name="RedRifleNavyCopper" parent="." unique_id=1449326470 instance=ExtResource("point")]
 position = Vector2(15470, 660)
 item_definition = ExtResource("copper")
 
-[node name="BlueSniper01" parent="." instance=ExtResource("point")]
-position = Vector2(1700, 665)
-item_definition = ExtResource("sniper1")
-show_impact = false
-
-[node name="BlueSniper02" parent="." instance=ExtResource("point")]
-position = Vector2(1500, 665)
-item_definition = ExtResource("sniper2")
-show_impact = false
-
-[node name="BlueSniper03" parent="." instance=ExtResource("point")]
-position = Vector2(1300, 665)
+[node name="BlueSniper03" parent="." unique_id=1128887052 instance=ExtResource("point")]
+position = Vector2(2434, 337)
 item_definition = ExtResource("sniper3")
 show_impact = false
 
-[node name="BlueSniper04" parent="." instance=ExtResource("point")]
-position = Vector2(1100, 665)
-item_definition = ExtResource("sniper4")
-show_impact = false
-
-[node name="BlueSniper05" parent="." instance=ExtResource("point")]
+[node name="BlueSniper05" parent="." unique_id=330746589 instance=ExtResource("point")]
 position = Vector2(1700, 430)
 item_definition = ExtResource("sniper5")
 show_impact = false
 
-[node name="BlueSniper06" parent="." instance=ExtResource("point")]
+[node name="BlueSniper06" parent="." unique_id=813659259 instance=ExtResource("point")]
 position = Vector2(1500, 430)
 item_definition = ExtResource("sniper6")
 show_impact = false
 
-[node name="BlueSniper07" parent="." instance=ExtResource("point")]
+[node name="BlueSniper07" parent="." unique_id=1076867344 instance=ExtResource("point")]
 position = Vector2(1300, 430)
 item_definition = ExtResource("sniper7")
 show_impact = false
 
-[node name="BlueSniper08" parent="." instance=ExtResource("point")]
+[node name="BlueSniper08" parent="." unique_id=1513642279 instance=ExtResource("point")]
 position = Vector2(1100, 430)
 item_definition = ExtResource("sniper8")
 show_impact = false
 
-[node name="BlueKnife" parent="." instance=ExtResource("point")]
+[node name="BlueKnife" parent="." unique_id=1324775237 instance=ExtResource("point")]
 position = Vector2(1510, 890)
 item_definition = ExtResource("knife")
 
-[node name="RedKnife" parent="." instance=ExtResource("point")]
+[node name="RedKnife" parent="." unique_id=374570999 instance=ExtResource("point")]
 position = Vector2(15860, 890)
 item_definition = ExtResource("knife")
 
-[node name="BlueFrag" parent="." instance=ExtResource("point")]
+[node name="BlueFrag" parent="." unique_id=428364413 instance=ExtResource("point")]
 position = Vector2(1700, 890)
 item_definition = ExtResource("frag")
 
-[node name="RedFrag" parent="." instance=ExtResource("point")]
+[node name="RedFrag" parent="." unique_id=666012100 instance=ExtResource("point")]
 position = Vector2(15670, 890)
 item_definition = ExtResource("frag")
 
-[node name="BlueSmoke" parent="." instance=ExtResource("point")]
+[node name="BlueSmoke" parent="." unique_id=1814961080 instance=ExtResource("point")]
 position = Vector2(1890, 890)
 item_definition = ExtResource("smoke")
 
-[node name="RedSmoke" parent="." instance=ExtResource("point")]
+[node name="RedSmoke" parent="." unique_id=459332175 instance=ExtResource("point")]
 position = Vector2(15480, 890)
 item_definition = ExtResource("smoke")
 
-[node name="BlueExplosionCard" parent="." instance=ExtResource("point")]
+[node name="BlueExplosionCard" parent="." unique_id=527434882 instance=ExtResource("point")]
 position = Vector2(1920, 1085)
 item_definition = ExtResource("spell")
 
-[node name="RedExplosionCard" parent="." instance=ExtResource("point")]
+[node name="RedExplosionCard" parent="." unique_id=1276658593 instance=ExtResource("point")]
 position = Vector2(15450, 1085)
 item_definition = ExtResource("spell")
 
-[node name="BlueEnergyPistol" parent="." instance=ExtResource("point")]
+[node name="BlueEnergyPistol" parent="." unique_id=1144392422 instance=ExtResource("point")]
 position = Vector2(1100, 920)
 item_definition = ExtResource("energy")
 
-[node name="RedEnergyPistol" parent="." instance=ExtResource("point")]
+[node name="RedEnergyPistol" parent="." unique_id=767420700 instance=ExtResource("point")]
 position = Vector2(16270, 920)
 item_definition = ExtResource("energy")
+
+[node name="BlueVioletPistol" parent="." unique_id=1704886246 instance=ExtResource("point")]
+position = Vector2(1280, 1088)
+item_definition = ExtResource("violet")
+
+[node name="RedVioletPistol" parent="." unique_id=1189384657 instance=ExtResource("point")]
+position = Vector2(16090, 1088)
+item_definition = ExtResource("violet")
+
+[node name="BlueHelixPistol" parent="." unique_id=1412382280 instance=ExtResource("point")]
+position = Vector2(1520, 1088)
+item_definition = ExtResource("helix")
+
+[node name="RedHelixPistol" parent="." unique_id=842435469 instance=ExtResource("point")]
+position = Vector2(15850, 1088)
+item_definition = ExtResource("helix")
+
+[node name="BlueBurstPistol" parent="." unique_id=1122890273 instance=ExtResource("point")]
+position = Vector2(1730, 1090)
+item_definition = ExtResource("burst")
+
+[node name="RedBurstPistol" parent="." unique_id=1215131580 instance=ExtResource("point")]
+position = Vector2(15640, 1090)
+item_definition = ExtResource("burst")
+
+[node name="BlueChargePistol" parent="." unique_id=229635025 instance=ExtResource("point")]
+position = Vector2(1510, 1310)
+item_definition = ExtResource("charge")
+
+[node name="RedChargePistol" parent="." unique_id=708393218 instance=ExtResource("point")]
+position = Vector2(15860, 1310)
+item_definition = ExtResource("charge")
+
+[node name="BlueAmberBeamPistol" parent="." unique_id=1362639328 instance=ExtResource("point")]
+position = Vector2(1725, 1310)
+item_definition = ExtResource("amber_beam")
+
+[node name="RedAmberBeamPistol" parent="." unique_id=1859349784 instance=ExtResource("point")]
+position = Vector2(15645, 1310)
+item_definition = ExtResource("amber_beam")
+
+[node name="BlueRapidPistol" parent="." unique_id=542455671 instance=ExtResource("point")]
+position = Vector2(1935, 1310)
+item_definition = ExtResource("rapid")
+
+[node name="RedRapidPistol" parent="." unique_id=495393764 instance=ExtResource("point")]
+position = Vector2(15435, 1310)
+item_definition = ExtResource("rapid")
+
+[node name="BlueCyanBeamPistol" parent="." unique_id=1340032484 instance=ExtResource("point")]
+position = Vector2(1510, 1530)
+item_definition = ExtResource("cyan_beam")
+
+[node name="RedCyanBeamPistol" parent="." unique_id=1448311190 instance=ExtResource("point")]
+position = Vector2(15860, 1530)
+item_definition = ExtResource("cyan_beam")
+
+[node name="BlueRibbonBeamPistol" parent="." unique_id=1274743891 instance=ExtResource("point")]
+position = Vector2(1190, 1530)
+item_definition = ExtResource("ribbon_beam")
+
+[node name="RedRibbonBeamPistol" parent="." unique_id=1248625296 instance=ExtResource("point")]
+position = Vector2(16180, 1530)
+item_definition = ExtResource("ribbon_beam")

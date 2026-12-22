@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cfc7jv7s6dxrf"]
+
+[ext_resource type="Texture2D" uid="uid://c5hnlp5h7xc3n" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/surface_impact.png" id="1_atlas"]
+
+[sub_resource type="AtlasTexture" id="Impact_01"]
+atlas = ExtResource("1_atlas")
+region = Rect2(0, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact_02"]
+atlas = ExtResource("1_atlas")
+region = Rect2(32, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact_03"]
+atlas = ExtResource("1_atlas")
+region = Rect2(64, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact_04"]
+atlas = ExtResource("1_atlas")
+region = Rect2(96, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact_05"]
+atlas = ExtResource("1_atlas")
+region = Rect2(128, 0, 32, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.7,
+"texture": SubResource("Impact_01")
+}, {
+"duration": 1.2,
+"texture": SubResource("Impact_02")
+}, {
+"duration": 1.2,
+"texture": SubResource("Impact_03")
+}, {
+"duration": 1.1,
+"texture": SubResource("Impact_04")
+}, {
+"duration": 0.9,
+"texture": SubResource("Impact_05")
+}],
+"loop": 0,
+"name": &"impact",
+"speed": 25.0
+}]

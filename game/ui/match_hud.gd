@@ -10,8 +10,13 @@ signal start_requested
 
 enum Screen { GAME, SCOREBOARD, PAUSE, LEAVE_CONFIRM, LOBBY, RESPAWN, RESULTS }
 
+const Style := preload("res://game/ui/hud_style.gd")
+const Glyph := preload("res://game/ui/hud_icon.gd")
 const TEAM_COLORS := [Color("#54dcff"), Color("#ff817d")]
-const TABLE_HEADERS := ["PLAYER", "K", "D", "CAPS", "RTT"]
+const TABLE_HEADERS := ["NGƯỜI CHƠI", "K", "D", "CỜ"]
+const HEADING := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+var instruments := preload("res://game/ui/field_hud.gd").new()
+var reports := preload("res://game/ui/match_events.gd").new()
 
 @onready var minimap = %Minimap
 
@@ -21,9 +26,70 @@ var _disconnected := false
 var _score_summary := ""
 var _objective_summary := ""
 var _clock := ""
+var _equipped := -1
+var _items: Array[ItemDefinition] = [null, null, null, null, null]
+var _flag_keys := ["", ""]
+@onready var _slots: Array[PanelContainer] = [%Slot1, %Slot2, %Slot3, %Slot4, %Slot5]
 
 
 func _ready() -> void:
+	var strip: PanelContainer = $InGame/FlagStrip
+	strip.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+	_build_loadout()
+	for widget in [instruments, reports]:
+		widget.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		%InGame.add_child(widget)
+		widget.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	%InGame.move_child(instruments, 0)
+	instruments.name_label = %EquippedName
+	%EquippedName.add_theme_font_override(&"font", HEADING)
+	var prompt_style := StyleBoxFlat.new()
+	prompt_style.set_corner_radius_all(6)
+	prompt_style.set_content_margin_all(4)
+	prompt_style.content_margin_right = 9
+	prompt_style.bg_color = Color("#09162578")
+	prompt_style.set_border_width_all(1)
+	prompt_style.border_color = Color("#b2dcff34")
+	%PickupPrompt.add_theme_stylebox_override("panel", prompt_style)
+	%PickupLabel.add_theme_font_size_override("font_size", 12)
+	%PickupLabel.add_theme_constant_override("outline_size", 3)
+	%PickupLabel.add_theme_color_override("font_outline_color", Color("#041222bb"))
+	var cap := StyleBoxFlat.new()
+	cap.set_corner_radius_all(4)
+	cap.bg_color = Color("#12344cc9")
+	cap.border_color = Color("#8ee5ffb0")
+	cap.set_border_width_all(1)
+	%PromptKey.add_theme_stylebox_override("normal", cap)
+	%PromptKey.add_theme_color_override("font_color", TEAM_COLORS[0].lightened(0.45))
+	%PromptKey.add_theme_font_override("font", HEADING)
+	%PromptKey.add_theme_font_size_override("font_size", 13)
+	var north := Label.new()
+	north.text = "N"
+	north.add_theme_font_size_override("font_size", 10)
+	north.add_theme_font_override("font", HEADING)
+	north.position = Vector2(5, 2)
+	north.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap.add_child(north)
+	var objective := StyleBoxFlat.new()
+	objective.bg_color = Color("#081723be")
+	objective.set_content_margin_all(9)
+	objective.border_width_left = 3
+	objective.border_color = Color("#ffdb81")
+	%FlagStatus.add_theme_stylebox_override("panel", objective)
+	var map_border := StyleBoxFlat.new()
+	map_border.set_content_margin_all(5)
+	map_border.set_corner_radius_all(9)
+	map_border.bg_color = Color("#0918218c")
+	map_border.border_color = Color("#b4dbea60")
+	map_border.set_border_width_all(1)
+	$InGame/MinimapPanel.add_theme_stylebox_override("panel", map_border)
+	var motion := CheckButton.new()
+	motion.text = "Giảm chuyển động"
+	motion.toggled.connect(func(on: bool):
+		reports.reduce_motion = on
+		instruments.reduce_motion = on
+	)
+	%Fullscreen.get_parent().add_child(motion)
 	%Resume.pressed.connect(show_screen.bind(Screen.GAME))
 	%Leave.pressed.connect(show_screen.bind(Screen.LEAVE_CONFIRM))
 	%Stay.pressed.connect(show_screen.bind(Screen.PAUSE))
@@ -62,22 +128,31 @@ func show_screen(next: Screen) -> void:
 	%Connection.visible = next == Screen.RESPAWN and _disconnected
 	if next == Screen.PAUSE:
 		_sync_fullscreen()
+	if next != Screen.GAME:
+		var view: Control = [%InGame, %Scoreboard, %Pause, %LeaveConfirm, %Lobby, %Respawn, %Results][next]
+		Style.emphasize(view)
 	overlay_changed.emit(next)
 
 
-func set_demo_label(is_demo: bool) -> void:
-	%ModeLabel.text = "OUTPOST  /  UI DEMO" if is_demo else "OUTPOST  /  PLAYTEST"
+func set_round_info(left: float, tier: int, pawn: DemoPawn) -> void:
+	instruments.update_values(left, tier, pawn)
+
+
+func report_event(event: Dictionary) -> void:
+	reports.report(event)
+	if event.kind == &"score":
+		instruments.score_flash[event.team] = 1.0
 
 
 func set_target(health: int, maximum: int) -> void:
+	%Target.show()
 	%Target.text = "Dummy  %d / %d HP" % [health, maximum] if health > 0 else "Dummy  ·  Recovering"
 
 
 func set_match(blue_score: int, red_score: int, seconds_left: float) -> void:
-	%Score.text = "—  :  —" if blue_score < 0 else "%d  –  %d" % [blue_score, red_score]
+	$InGame/MatchBanner.set_points(blue_score, red_score)
 	_clock = format_seconds(seconds_left)
-	%MatchClock.text = _clock
-	_score_summary = "BLUE   %s   RED" % %Score.text
+	_score_summary = "XANH   %d  –  %d   ĐỎ" % [blue_score, red_score] if blue_score >= 0 else "XANH   —  –  —   ĐỎ"
 	_refresh_summary()
 
 
@@ -90,33 +165,167 @@ func set_health(value: int, maximum: int, effects: String = "") -> void:
 
 
 func set_pickup_prompt(weapon_name: String, slot: int) -> void:
-	%PickupPrompt.visible = not weapon_name.is_empty()
-	if %PickupPrompt.visible:
-		%PickupLabel.text = "F   ·   %s   ·   Ô %d" % [weapon_name, slot]
+	set_interact_prompt("F  ·  %s  ·  Ô %d" % [weapon_name, slot] if not weapon_name.is_empty() else "")
 
 
-func set_gun_icon(slot: int, texture: Texture2D) -> void:
-	var icon: TextureRect = %Slot1Icon if slot == 0 else %Slot2Icon
-	icon.texture = texture
+func _build_loadout() -> void:
+	for index in _slots.size():
+		var rows := _slots[index].get_node("Rows") as VBoxContainer
+		var glyph: Control
+		if index < 2:
+			glyph = Glyph.new()
+			glyph.name = "Icon"
+			rows.add_child(glyph)
+			rows.move_child(glyph, 1)
+		else:
+			glyph = rows.get_node("Icon")
+			var art := TextureRect.new()
+			art.name = "ItemArt"
+			art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rows.add_child(art)
+			rows.move_child(art, 1)
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		glyph.set(&"ink", Style.EMPTY)
+		glyph.custom_minimum_size = Vector2(32, 32)
+		rows.get_node("Slot%dCount" % (index + 1)).add_theme_font_size_override(&"font_size", 11)
+		var marker := ColorRect.new()
+		marker.name = "Selected"
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marker.color = Color.WHITE
+		rows.get_node("Key").add_child(marker)
+		marker.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		marker.offset_left = -11
+		marker.offset_right = 11
+		marker.offset_top = -5
+		marker.offset_bottom = -2
+		_style_slot(index)
+
+
+func _style_slot(index: int) -> void:
+	var active := index == _equipped
+	var panel := _slots[index]
+	var item := _items[index]
+	var rows := panel.get_node("Rows")
+	var tint := Style.tint(item)
+	panel.add_theme_stylebox_override(&"panel", Style.slot_style(item, active))
+	var marker: ColorRect = rows.get_node("Key/Selected")
+	marker.visible = active
+	var key: Label = rows.get_node("Key")
+	key.add_theme_color_override(&"font_color", Color.WHITE if active else tint)
+	var quantity: Label = rows.get_node("Slot%dCount" % (index + 1))
+	quantity.add_theme_color_override(&"font_color", tint)
+	var art: TextureRect = rows.get_node("Slot%dIcon" % (index + 1) if index < 2 else "ItemArt")
+	art.texture = item.inventory_icon if item != null else null
+	art.modulate = item.art_tint if item is GrenadeDefinition else Color.WHITE
+	art.custom_minimum_size = Vector2(32, 32)
+	art.visible = art.texture != null
+	rows.get_node("Icon").visible = not art.visible
+	if not item:
+		quantity.text = ""
+
+
+func set_slot(index: int, item: ItemDefinition, count := 0) -> void:
+	if _items[index] != item:
+		_items[index] = item
+		_style_slot(index)
+		Style.emphasize(_slots[index])
+	if index >= 2:
+		var quantity: Label = _slots[index].get_node("Rows/Slot%dCount" % (index + 1))
+		quantity.text = "×%d" % count if count > 0 and index > 2 else ""
 
 
 func set_gun_ammo(slot: int, magazine: int, reserve: int) -> void:
 	var counter: Label = %Slot1Count if slot == 0 else %Slot2Count
-	counter.text = "%d / %d" % [magazine, reserve] if magazine >= 0 else "— / —"
+	counter.text = str(magazine) if magazine >= 0 else ""
+	if not is_instance_valid(instruments.subject) and magazine >= 0:
+		counter.text += " / %d" % reserve
 
 
-func set_equipped_slot(slot: int, display_name: String) -> void:
-	var panels: Array[PanelContainer] = [%Slot1, %Slot2, %Slot3, %Slot4, %Slot5]
-	for index in panels.size():
-		panels[index].theme_type_variation = &"ActiveSlot" if index == slot else &"Slot"
-	%EquippedName.text = display_name
+func set_equipped_slot(slot: int) -> void:
+	var before := _equipped
+	_equipped = slot
+	if before != slot:
+		if before >= 0:
+			_style_slot(before)
+		_style_slot(slot)
+		Style.emphasize(_slots[slot])
+	var item := _items[slot]
+	var title := Style.item_name(item)
+	if title != %EquippedName.text:
+		%EquippedName.text = title
+		Style.emphasize(%EquippedName)
+	%EquippedName.add_theme_color_override(&"font_color", Style.tint(item))
 
 
-func set_reload(remaining: float, duration: float) -> void:
-	%Reload.visible = duration > 0.0 and remaining > 0.0
-	if %Reload.visible:
+func set_reload(remaining: float, duration: float, player_center := Vector2.INF) -> void:
+	var active := duration > 0.0 and remaining > 0.0
+	Style.reveal(%Reload, active)
+	if active:
+		if player_center.is_finite():
+			var center := player_center - Vector2(0, 96)
+			var strip: Control = $InGame/FlagStrip
+			var strip_bounds := strip.get_rect().grow(29.0)
+			strip_bounds = strip_bounds.merge(Rect2(size.x * 0.5 - 166, 0, 332, 135))
+			var minimum_y := 30.0
+			if center.x >= strip_bounds.position.x and center.x <= strip_bounds.end.x:
+				minimum_y = strip_bounds.end.y
+			center.y = maxf(center.y, minimum_y)
+			if player_center.y - center.y < 58:
+				# At the top limit keep the actor clear even when there is no space overhead.
+				var side := -1.0 if player_center.x < size.x * 0.5 else 1.0
+				if player_center.x < 120.0 or player_center.x > size.x - 120:
+					side *= -1
+				center = player_center + Vector2(side * 82, -78 if player_center.y > 115 else -32)
+				if strip_bounds.has_point(center) or (absf(center.x - size.x * 0.5) < 135 and center.y < 80):
+					center.x = strip_bounds.end.x if player_center.x >= size.x * 0.5 else strip_bounds.position.x
+					if absf(center.x - player_center.x) < 58:
+						center.x = strip_bounds.position.x if side > 0.0 else strip_bounds.end.x
+			%Reload.position = center.clamp(Vector2(30, 30), size - Vector2(30, 30)) - %Reload.size / 2.0
 		%Ring.set_remaining(remaining / duration)
 		%ReloadTime.text = "%.1f s" % (ceilf(remaining * 10.0) / 10.0)
+
+
+func set_mission(held: DemoFlag, local_team: int, stolen: bool) -> void:
+	var message := "Hãy cướp cờ của đội bạn và mang về căn cứ!!"
+	if held != null:
+		message = "Mang cờ về căn cứ để bảo vệ!!" if held.team == local_team else "Hãy mang cờ kẻ địch về căn cứ!!"
+	if %FlagStatusText.text != message:
+		%FlagStatusText.text = message
+		Style.emphasize(%FlagStatusText)
+	Style.reveal(%FlagAlert, stolen)
+	var details: String = message + ("\n" + %FlagAlert.text if stolen else "")
+	if details != _objective_summary:
+		_objective_summary = details
+		_refresh_summary()
+
+
+func show_flag(flag: DemoFlag, pawn: DemoPawn, capture_point: Vector2) -> void:
+	var state_text := "Tại bia"
+	var destination := flag.global_position
+	var carrier_team := -1
+	if flag.state == DemoFlag.State.DROPPED:
+		state_text = "Đã rơi"
+	elif flag.state == DemoFlag.State.CARRIED:
+		carrier_team = flag.carrier.team_id
+		if flag.carrier == pawn:
+			state_text = "Bạn giữ"
+			destination = flag.base_point if flag.team == pawn.team_id else capture_point
+		else:
+			state_text = "Thu hồi" if carrier_team == flag.team else "Bị cướp"
+	minimap.set_flag_position(flag.team, flag.global_position, carrier_team, flag.carrier == pawn)
+	set_flag_direction(flag.team, destination - pawn.global_position)
+	var key := "%d/%s" % [flag.state, state_text]
+	if _flag_keys[flag.team] != key:
+		var label: Label = %BlueState if flag.team == 0 else %RedState
+		label.text = state_text
+		if not _flag_keys[flag.team].is_empty():
+			instruments.flag_flash[flag.team] = 1.0
+			if not instruments.reduce_motion:
+				Style.emphasize(%Blue if flag.team == 0 else %Red)
+		_flag_keys[flag.team] = key
 
 
 func set_objectives(flag_status: String, boss_status: String, tank_status: String, loot_phase: String) -> void:
@@ -132,20 +341,22 @@ func set_objectives(flag_status: String, boss_status: String, tank_status: Strin
 	for status in [flag_status, boss_status, tank_status, loot_phase]:
 		if not status.is_empty():
 			active.append(status)
-	_objective_summary = "\n".join(active) if not active.is_empty() else "No active match objectives"
+	_objective_summary = "\n".join(active) if not active.is_empty() else "Chưa có mục tiêu"
 	_refresh_summary()
 
 
 func set_flag_direction(team: int, offset: Vector2) -> void:
 	var chip: PanelContainer = %Blue if team == 0 else %Red
 	var arrow: Control = %BlueArrow if team == 0 else %RedArrow
-	chip.visible = offset.is_finite() and not offset.is_zero_approx()
+	# Reserve both slots, including when the pawn is exactly at the target.
+	chip.visible = offset.is_finite()
 	if chip.visible:
 		arrow.set(&"direction", offset.normalized())
 
 
 func set_capture(progress: float) -> void:
 	%Capture.visible = progress >= 0.0
+	%CaptureText.text = "ĐANG NỘP CỜ    %.1f s" % ((1.0 - progress) * 5.0)
 	%CaptureBar.value = clampf(progress, 0.0, 1.0) * 100.0
 
 
@@ -164,6 +375,8 @@ func set_respawn(seconds_left: float, disconnected: bool, spectating: String) ->
 	_disconnected = disconnected
 	%Connection.visible = screen == Screen.RESPAWN and disconnected
 	%SpectateLabel.text = spectating
+	%SpectatePrevious.hide()
+	%SpectateNext.hide()
 
 
 func set_results(title: String, blue_score: int, red_score: int, blue_names: PackedStringArray, red_names: PackedStringArray) -> void:
@@ -194,6 +407,8 @@ func _add_table_row(grid: GridContainer, values: Array, header: bool) -> void:
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cell.add_theme_font_size_override(&"font_size", 12 if header else 15)
+		if not header and values[0] == "Bạn":
+			cell.add_theme_color_override(&"font_color", Color("#91eaff"))
 		if header:
 			cell.add_theme_color_override(&"font_color", Color("#a0b9c5"))
 		grid.add_child(cell)
@@ -210,7 +425,7 @@ func _select_tab(index: int) -> void:
 
 
 func _refresh_summary() -> void:
-	%SummaryTitle.text = _score_summary if _tab_index == 1 else "OBJECTIVES"
+	%SummaryTitle.text = _score_summary if _tab_index == 1 else "MỤC TIÊU"
 	%SummaryDetail.text = _clock if _tab_index == 1 else _objective_summary
 
 
@@ -237,26 +452,19 @@ static func format_seconds(seconds: float) -> String:
 
 func set_interact_prompt(message: String) -> void:
 	%PickupPrompt.visible = not message.is_empty()
-	%PickupLabel.text = message
+	if message.is_empty() or message == %PickupPrompt.get_meta(&"last", ""):
+		return
+	%PickupPrompt.set_meta(&"last", message)
+	var parts := message.split("  ·  ", true, 1)
+	var keyed := parts.size() > 1 and parts[0] in ["F", "G", "GIỮ F"]
+	%PromptKey.visible = keyed
+	%PromptKey.text = parts[0] if keyed else ""
+	%PromptKey.custom_minimum_size.x = 48 if parts[0] == "GIỮ F" else 20
+	%PickupLabel.text = parts[1] if keyed else message
+	_center_prompt.call_deferred()
 
 
-func set_extra_slot(slot: int, item: ItemDefinition, count: int) -> void:
-	var container: Control = get_node("InGame/Loadout/Slots/Slot%d/Rows" % slot)
-	var quantity: Label = container.get_node("Slot%dCount" % slot)
-	quantity.text = "%d" % count if count > 0 else "—"
-	var glyph := container.get_node("Icon") as Control
-	var art := container.get_node_or_null("ItemArt") as TextureRect
-	if art == null:
-		art = TextureRect.new()
-		art.name = "ItemArt"
-		art.custom_minimum_size = glyph.custom_minimum_size
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		container.add_child(art)
-		container.move_child(art, glyph.get_index())
-	art.texture = item.inventory_icon if item != null else null
-	art.modulate = (item as GrenadeDefinition).art_tint if item is GrenadeDefinition else Color.WHITE
-	art.visible = art.texture != null
-	glyph.visible = not art.visible
+func _center_prompt() -> void:
+	var half_width := ceilf(%PickupPrompt.get_combined_minimum_size().x / 2.0)
+	%PickupPrompt.offset_left = -half_width
+	%PickupPrompt.offset_right = half_width

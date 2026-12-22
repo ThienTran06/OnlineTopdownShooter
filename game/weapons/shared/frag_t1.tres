@@ -7,5 +7,16 @@
 script = ExtResource("1")
 held_texture = ExtResource("2")
 thrown_texture = ExtResource("2")
+throw_range = 1500.0
+throw_speed = 1800.0
+shard_range = 555.0
+shard_speed = 2064.0
+trail_length = 244.0
+trail_width = 10.69
+trail_linger = 0.3
+burst_scale = 2.0
+duration = 8.1
+radius = 508.0
+inner_vision = 57.0
 display_name = "FRAG · Lựu đạn mảnh"
 inventory_icon = ExtResource("2")

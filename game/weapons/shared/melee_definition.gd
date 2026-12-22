@@ -3,7 +3,9 @@ class_name MeleeDefinition
 extends ItemDefinition
 
 @export var held_texture: Texture2D
-@export var held_scale := 0.6
+@export var held_scale := 0.34
+@export_range(0.0, 0.08, 0.001) var hit_stop := 0.033
+@export_range(0.015, 0.15, 0.001) var trail_life := 0.078
 @export_range(1, 300) var damage := 30
 @export_range(1.0, 1000.0, 1, "suffix:px") var reach := 150.0
 @export_range(1.0, 300.0, 1, "suffix:px") var width := 90.0

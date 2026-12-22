@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://xbewy4vg41is"]
+
+[ext_resource type="Script" uid="uid://cil5q1i3bw8gv" path="res://game/weapons/shared/charge_shot_definition.gd" id="charge"]
+[ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
+[ext_resource type="Texture2D" uid="uid://csuuk3icnlka7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/pistol_violet_charge_held.png" id="held"]
+[ext_resource type="Texture2D" uid="uid://b0iiyc4jubo17" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_39.png" id="icon"]
+[ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="impact"]
+[ext_resource type="SpriteFrames" uid="uid://c5u1bscks1702" path="res://game/weapons/pistols/pistol_violet_charge_orb.tres" id="orb"]
+[ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="projectile"]
+
+[sub_resource type="Resource" id="ChargeSettings"]
+script = ExtResource("charge")
+charge_duration = 1.5
+orb_lifetime = 1.5
+orb_speed = 800.0
+preview_diameter = 60.0
+orb_diameter = 150.0
+shard_count = 14
+orb_frames = ExtResource("orb")
+spin_speed = 40.0
+
+[resource]
+script = ExtResource("gun")
+tier = 4
+damage = 8
+shot_interval = 0.8
+magazine_size = 4
+starting_reserve = 16
+reload_duration = 1.7
+charge_shot = SubResource("ChargeSettings")
+held_texture = ExtResource("held")
+held_texture_scale = 0.95
+grip_in_texture = Vector2(2, 4.5)
+muzzle_in_texture = Vector2(3, 17)
+projectile_texture = ExtResource("projectile")
+impact_frames = ExtResource("impact")
+impact_on_actors = true
+trail_color = Color(0.77, 0.48, 1, 0.8)
+impact_pixel_count = 4
+display_name = "Pistol Tím Charge"
+inventory_icon = ExtResource("icon")
+drop_rank = 4

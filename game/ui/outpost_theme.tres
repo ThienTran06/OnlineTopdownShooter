@@ -1,5 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://rtjih3graid8"]
 
+[ext_resource type="FontFile" uid="uid://bvjw5l04nrwfj" path="res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf" id="font"]
+
 [sub_resource type="StyleBoxFlat" id="Accent"]
 content_margin_left = 8.0
 content_margin_top = 8.0
@@ -11,10 +13,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.33, 0.86, 1, 0.7)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="ActiveSlot"]
 content_margin_left = 6.0
@@ -42,10 +44,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.33, 0.86, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
 content_margin_left = 8.0
@@ -58,10 +60,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.49, 0.66, 0.72, 0.51)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="Normal"]
 content_margin_left = 8.0
@@ -74,10 +76,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.49, 0.66, 0.72, 0.51)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="Pressed"]
 content_margin_left = 8.0
@@ -90,10 +92,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.33, 0.86, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="Inset"]
 content_margin_left = 10.0
@@ -185,7 +187,8 @@ corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
 [resource]
-default_font_size = 16
+default_font = ExtResource("font")
+default_font_size = 15
 Accent/base_type = &"Button"
 Accent/styles/normal = SubResource("Accent")
 ActiveSlot/base_type = &"PanelContainer"

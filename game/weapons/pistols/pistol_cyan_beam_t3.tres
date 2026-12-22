@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://bjskyp7a5cvyb"]
+
+[ext_resource type="Script" uid="uid://djaygb52gb013" path="res://game/weapons/shared/sustained_beam_definition.gd" id="beam"]
+[ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
+[ext_resource type="Texture2D" uid="uid://bnrj6aps32hjn" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/sustained_beam/red_held.png" id="held"]
+[ext_resource type="Texture2D" uid="uid://c6gy7p7amigk2" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_22.png" id="icon"]
+
+[sub_resource type="Resource" id="BeamStyle"]
+script = ExtResource("beam")
+width = 32.0
+core_color = Color(0.96, 1, 1, 1)
+body_color = Color(0.47, 0.94, 1, 1)
+edge_color = Color(0.07, 0.77, 0.95, 1)
+
+[resource]
+script = ExtResource("gun")
+tier = 3
+automatic = true
+magazine_size = 100
+starting_reserve = 1000
+reload_duration = 2.5
+beam = SubResource("BeamStyle")
+held_fire_move_speed_percent = 65
+held_texture = ExtResource("held")
+held_texture_scale = 0.95
+grip_in_texture = Vector2(5.5, 4)
+muzzle_in_texture = Vector2(5.5, 16)
+muzzle_flash_enabled = false
+display_name = "Pistol Beam Cyan"
+inventory_icon = ExtResource("icon")
+drop_rank = 3

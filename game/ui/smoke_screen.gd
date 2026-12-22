@@ -14,6 +14,8 @@ func update_view(center: Vector2, radius: float) -> void:
 
 
 func _draw() -> void:
+	draw_arc(_center, 9.0, 0, TAU, 20, Color(1, 1, 1, 0.65), 1.5, true)
+	draw_circle(_center, 2, Color.WHITE)
 	var extent := size.length() + 64.0
 	for index in 32:
 		var a := Vector2.from_angle(TAU * index / 32.0)

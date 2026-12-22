@@ -1,0 +1,43 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://b5py06talors6"]
+
+[ext_resource type="Texture2D" uid="uid://0d447sjci4mq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/amber_beam/beam_impact.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="Impact0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact1"]
+atlas = ExtResource("atlas")
+region = Rect2(32, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact2"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 0, 32, 32)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Impact3"]
+atlas = ExtResource("atlas")
+region = Rect2(96, 0, 32, 32)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.75,
+"texture": SubResource("Impact0")
+}, {
+"duration": 1.2,
+"texture": SubResource("Impact1")
+}, {
+"duration": 1.3,
+"texture": SubResource("Impact2")
+}, {
+"duration": 1.1,
+"texture": SubResource("Impact3")
+}],
+"loop": 0,
+"name": &"impact",
+"speed": 24.0
+}]

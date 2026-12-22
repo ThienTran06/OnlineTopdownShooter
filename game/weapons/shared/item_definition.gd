@@ -2,6 +2,7 @@
 class_name ItemDefinition
 extends Resource
 
+@export_range(1, 1000) var loot_weight := 1
 @export var display_name := "Item"
 @export var inventory_icon: Texture2D:
 	set(value):

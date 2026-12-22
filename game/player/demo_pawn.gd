@@ -3,7 +3,7 @@ extends PlayerPawn
 
 signal inventory_changed
 
-const GUN_SCENE := preload("res://game/weapons/shared/gun.tscn")
+@export var gun_scene: PackedScene
 const DEFAULT_POSES := [
 	preload("res://game/player/poses/hero.tres"),
 	preload("res://game/player/poses/terrorist.tres"),
@@ -12,6 +12,7 @@ const DEFAULT_POSES := [
 @export_enum("Blue", "Red") var team_id := 0
 @export var max_health := 100.0
 
+var dev_invincible := false
 var health := 0.0
 var alive := false
 var spawn_protection := 0.0
@@ -23,6 +24,13 @@ var kills := 0
 var deaths := 0
 var captures := 0
 var life_serial := 0
+var callsign := ""
+var kill_streak := 0
+var revealed_for := 0.0
+var primed: GrenadeDefinition
+var prime_time := 0.0
+var _prime_index := -1
+const REST_HAND := Vector2(-4, 13)
 var guns: Array[Gun] = [null, null]
 var melee: MeleeDefinition
 var cards := ConsumableBox.new(5)
@@ -39,8 +47,12 @@ var _spell_target: Vector2
 var _telegraph: DemoBlast
 
 @onready var held_item: Sprite2D = $Visual/Hand/Item
-@onready var hand_skin: Sprite2D = $Visual/Hand/Skin
-@onready var stab_animation: AnimationPlayer = $MeleeAnimation
+@onready var floating_weapon := $Visual/FloatingWeapon
+var _strike_time := -1.0
+var _strike_hit := false
+var _bob_time := 0.0
+var _shot_remaining := 0.0
+var _shot_scale := 1.0
 
 
 func _ready() -> void:
@@ -53,9 +65,22 @@ func _ready() -> void:
 
 
 
-func _process(_delta: float) -> void:
-	if $Visual/MeleeArm.visible:
-		$Visual/MeleeArm.queue_redraw()
+func on_round_fired(definition: GunDefinition) -> void:
+	reveal_use()
+	if not definition.automatic:
+		_shot_remaining = definition.after_shot_seconds
+		_shot_scale = definition.after_shot_speed_scale
+
+
+func action_speed_scale() -> float:
+	var factor := super.action_speed_scale()
+	if _shot_remaining > 0.0:
+		factor = minf(factor, _shot_scale)
+	if primed != null:
+		factor = minf(factor, primed.prime_speed_scale)
+	if _spell != null:
+		factor = minf(factor, _spell.cast_speed_scale)
+	return factor
 
 
 func get_team_id() -> int:
@@ -74,8 +99,9 @@ func equip(slot: int) -> void:
 	if is_instance_valid(equipped_gun):
 		equipped_gun.holster()
 	cancel_cast()
+	cancel_throw()
 	_stab_delay = -1.0
-	stab_animation.stop()
+	_strike_time = -1.0
 	$Visual/Hand.position = Vector2.ZERO
 	equipped_slot = slot
 	_refresh_equipment()
@@ -88,11 +114,25 @@ func move_and_aim(direction: Vector2, aim: Vector2, delta: float) -> void:
 	velocity = direction.limit_length() * speed
 	move_and_slide()
 	_update_water_ripples(delta, global_position.distance_to(previous))
-	if not stab_animation.is_playing():
-		aim_at(aim)
+	if _strike_time < 0.0:
+		aim_at(aim, delta)
+
+
+func reveal_use() -> void:
+	revealed_for = 3.0
 
 
 func tick(delta: float, combat: DemoCombat) -> void:
+	_shot_remaining = maxf(0.0, _shot_remaining - delta)
+	_bob_time += delta
+	revealed_for = maxf(0.0, revealed_for - delta)
+	if primed != null:
+		prime_time += delta
+		_pose_throw()
+		if prime_time + 0.000001 >= primed.fuse:
+			_finish_throw(global_position, combat, true)
+			if not alive:
+				return
 	flag_cooldown = maxf(0.0, flag_cooldown - delta)
 	spawn_protection = maxf(0.0, spawn_protection - delta)
 	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
@@ -102,10 +142,17 @@ func tick(delta: float, combat: DemoCombat) -> void:
 		_stab_delay -= delta
 		if _stab_delay <= 0.0:
 			_stab_delay = -1.0
-			combat.stab(self, melee, _stab_direction)
+			_strike_hit = combat.stab(self, melee, _stab_direction)
+	if floating_weapon.visible:
+		if _strike_time >= 0.0:
+			_strike_time += delta
+			if _strike_time >= melee.hit_time + 0.15:
+				_strike_time = -1.0
+		floating_weapon.sample_attack(maxf(0.0, _strike_time), _strike_hit, _bob_time)
 	if _spell_delay >= 0.0:
 		_spell_delay -= delta
 		if _spell_delay <= 0.0:
+			reveal_use()
 			combat.cast_explosion(self, _spell, _spell_target)
 			_spell_cooldown = _spell.cooldown
 			cards.remove(cards.selected, 1)
@@ -117,8 +164,15 @@ func attack(aim: Vector2, pressed: bool, held: bool, combat: DemoCombat) -> void
 	if not alive or not _controls_enabled:
 		return
 	if is_instance_valid(equipped_gun):
-		if pressed or (held and equipped_gun.definition.automatic):
-			equipped_gun.try_fire(self, _end_protection)
+		equipped_gun.handle_trigger(self, pressed, held, _end_protection)
+		return
+	if equipped_slot == 4:
+		if pressed and primed == null and _grenade_cooldown <= 0.0 and not _fire_blocked_until_release:
+			primed = grenades.selected_item() as GrenadeDefinition
+			_prime_index = grenades.selected
+			prime_time = 0.0
+		if primed != null and not held:
+			_finish_throw(aim, combat, false)
 		return
 	if not pressed:
 		return
@@ -126,20 +180,52 @@ func attack(aim: Vector2, pressed: bool, held: bool, combat: DemoCombat) -> void
 		2:
 			if melee != null and _melee_cooldown <= 0.0:
 				_end_protection()
+				reveal_use()
 				_melee_cooldown = melee.cooldown
 				_stab_delay = melee.hit_time
 				_stab_direction = visual.global_transform.y.normalized()
-				stab_animation.play(&"stab", -1.0, 0.12 / melee.hit_time)
+				_strike_time = 0.0
+				_strike_hit = false
 		3:
 			_begin_cast(aim, combat)
-		4:
-			var grenade := grenades.selected_item() as GrenadeDefinition
-			if grenade != null and _grenade_cooldown <= 0.0:
-				_end_protection()
-				combat.throw_grenade(self, grenade, aim)
-				_grenade_cooldown = 0.45
-				grenades.remove(grenades.selected, 1)
-				_refresh_equipment()
+
+func throw_progress() -> float:
+	return clampf(prime_time / primed.full_power_time, 0.0, 1.0) if primed else 0.0
+
+
+func _pose_throw() -> void:
+	var t := ease(throw_progress(), 0.72)
+	held_item.position = REST_HAND + Vector2(-8.0, -primed.pullback) * t
+	held_item.rotation = -0.65 * t
+
+
+func cancel_throw() -> void:
+	if primed == null:
+		return
+	primed = null
+	_prime_index = -1
+	prime_time = 0.0
+	held_item.position = REST_HAND
+	held_item.rotation = 0.0
+	_fire_blocked_until_release = true
+
+
+func _finish_throw(aim: Vector2, combat: DemoCombat, in_hand: bool) -> void:
+	var definition := primed
+	if definition == null or grenades.selected != _prime_index or grenades.selected_item() != definition:
+		cancel_throw()
+		return
+	var power := throw_progress()
+	var remaining := maxf(0.0, definition.fuse - prime_time)
+	# Consume first so a lethal in-hand burst cannot drop this same grenade.
+	grenades.remove(_prime_index, 1)
+	cancel_throw()
+	_fire_blocked_until_release = in_hand
+	_end_protection()
+	reveal_use()
+	_grenade_cooldown = 0.45
+	_refresh_equipment()
+	combat.throw_grenade(self, definition, aim, power, remaining)
 
 
 func _begin_cast(aim: Vector2, combat: DemoCombat) -> void:
@@ -169,10 +255,11 @@ func set_controls_enabled(enabled: bool) -> void:
 	super.set_controls_enabled(enabled)
 	if not enabled:
 		cancel_cast()
+		cancel_throw()
 
 
 func take_damage(attack_data: Dictionary, amount: float, _where: Vector2) -> bool:
-	if not alive or spawn_protection > 0.0:
+	if not alive or spawn_protection > 0.0 or (OS.is_debug_build() and dev_invincible):
 		return false
 	var is_self: bool = attack_data["source"] == get_instance_id()
 	if attack_data["team"] == team_id and (not is_self or not attack_data["allow_self"]):
@@ -180,12 +267,16 @@ func take_damage(attack_data: Dictionary, amount: float, _where: Vector2) -> boo
 	health = maxf(0.0, health - amount * (0.8 if base_team == team_id else 1.0))
 	if health <= 0.0:
 		alive = false
-		get_parent().on_pawn_killed(self, attack_data["source"])
+		get_parent().on_pawn_killed(self, attack_data["source"], attack_data)
 	return true
 
 
 func spawn_at(point: Vector2, starting_gun: GunDefinition, protection: float) -> void:
 	life_serial += 1
+	_shot_remaining = 0.0
+	revealed_for = 0.0
+	_fire_blocked_until_release = false
+	$Visual/Hand.position = Vector2.ZERO
 	global_position = point
 	velocity = Vector2.ZERO
 	health = max_health
@@ -207,9 +298,12 @@ func spawn_at(point: Vector2, starting_gun: GunDefinition, protection: float) ->
 
 
 func release_loadout(world: Node2D) -> void:
+	cancel_throw()
 	cancel_cast()
+	if is_instance_valid(equipped_gun):
+		equipped_gun.holster()
 	_stab_delay = -1.0
-	stab_animation.stop()
+	_strike_time = -1.0
 	collision_layer = 0
 	visual.hide()
 	$FootShadow.hide()
@@ -234,6 +328,7 @@ func drop_stack(index: int, one: bool, world: Node2D) -> void:
 	if box == null or box.item_at(index) == null:
 		return
 	cancel_cast()
+	cancel_throw()
 	var item := box.item_at(index)
 	var count := box.remove(index, 1 if one else box.count_at(index))
 	_drop(world, item, count)
@@ -251,6 +346,7 @@ func select_stack(index: int) -> void:
 	var box := equipped_box()
 	if box != null and box.item_at(index) != null:
 		cancel_cast()
+		cancel_throw()
 		box.selected = index
 		_refresh_equipment()
 
@@ -300,7 +396,7 @@ func pick_up(drop: ItemDrop, world: Node2D) -> void:
 		drop.consume(1)
 	elif item is MeleeDefinition:
 		_stab_delay = -1.0
-		stab_animation.stop()
+		_strike_time = -1.0
 		$Visual/Hand.position = Vector2.ZERO
 		if melee != null:
 			_drop(world, melee)
@@ -322,7 +418,7 @@ func active_item() -> ItemDefinition:
 
 
 func _make_gun(definition: GunDefinition) -> Gun:
-	var gun := GUN_SCENE.instantiate() as Gun
+	var gun := gun_scene.instantiate() as Gun
 	gun.definition = definition
 	gun.hide()
 	gun_slots.add_child(gun)
@@ -344,25 +440,28 @@ func _refresh_equipment() -> void:
 		pose = poses.for_gun(equipped_gun.definition.gun_type)
 		equipped_gun.set_grip(pose.grip)
 		equipped_gun.show()
-	elif equipped_slot == 2 and melee != null:
-		pose = poses.knife
+
 	apply_hold_pose(pose)
 	held_item.texture = null
 	held_item.rotation = 0.0
 	held_item.self_modulate = Color.WHITE
-	hand_skin.visible = equipped_slot == 2 and melee != null
-	hand_skin.texture = pose.front_hand if hand_skin.visible else null
-	$Visual/MeleeArm.visible = hand_skin.visible
-	$Visual/FrontHand.visible = not hand_skin.visible
-	if equipped_slot == 2 and melee != null:
-		held_item.rotation = PI * 0.75
-		held_item.texture = melee.held_texture
-		held_item.scale = Vector2.ONE * melee.held_scale
+	held_item.position = REST_HAND
+	floating_weapon.visible = equipped_slot == 2 and melee != null
+	if floating_weapon.visible:
+		floating_weapon.texture = melee.held_texture
+		floating_weapon.sprite_scale = melee.held_scale
+		floating_weapon.tip_distance = melee.reach / visual.global_scale.x
+		floating_weapon.contact = melee.hit_time
+		floating_weapon.hit_stop = melee.hit_stop
+		floating_weapon.trail_life = melee.trail_life
+		floating_weapon.sample_attack(maxf(_strike_time, 0.0), _strike_hit, _bob_time)
 	elif equipped_slot == 4:
 		var grenade := grenades.selected_item() as GrenadeDefinition
 		if grenade != null:
 			held_item.texture = grenade.held_texture
 			held_item.scale = Vector2.ONE * grenade.held_scale
 			held_item.self_modulate = grenade.art_tint
+			if primed != null:
+				_pose_throw()
 	equipped_gun_changed.emit(equipped_gun)
 	inventory_changed.emit()

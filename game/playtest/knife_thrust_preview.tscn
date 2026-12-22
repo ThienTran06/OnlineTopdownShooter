@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/playtest/knife_thrust_preview.gd" id="1"]
+[ext_resource type="Script" path="res://game/weapons/effects/floating_thrust.gd" id="2"]
+[ext_resource type="Resource" path="res://game/weapons/shared/knife_t1.tres" id="3"]
+
+[node name="KnifeThrustPreview" type="Node2D"]
+script = ExtResource("1")
+knife = ExtResource("3")
+
+[node name="Stage" type="SubViewport" parent="."]
+size = Vector2i(272, 128)
+disable_3d = true
+render_target_update_mode = 4
+canvas_item_default_texture_filter = 0
+
+[node name="Yard" type="Node2D" parent="Stage"]
+
+[node name="Knife" type="Node2D" parent="Stage"]
+position = Vector2(84, 64)
+scale = Vector2(4, 4)
+texture_filter = 1
+script = ExtResource("2")
+
+[node name="View" type="Sprite2D" parent="."]
+texture_filter = 1
+
+[node name="Title" type="Label" parent="."]
+theme_override_colors/font_color = Color(0.67, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Keys" type="Label" parent="."]
+text = "Chuột trái / Space   Đâm     •     S   Chậm ¼×     •     H   Trúng / Hụt     •     T   Đổi đội     •     V   Vệt dao     •     L   Lặp"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17

@@ -1,20 +1,20 @@
-[gd_resource type="Resource" script_class="CharacterPoses" format=3]
+[gd_resource type="Resource" script_class="CharacterPoses" format=3 uid="uid://hu0kmlbs05tx"]
 
-[ext_resource type="Script" path="res://game/player/poses/character_poses.gd" id="profile"]
-[ext_resource type="Script" path="res://game/player/poses/hold_pose.gd" id="pose"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_pistol.png" id="pistol"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_launcher.png" id="launcher"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_flame.png" id="flame"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle.png" id="rifle"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle_hand.png" id="rifle_hand"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper.png" id="sniper"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper_hand.png" id="sniper_hand"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_shotgun.png" id="shotgun"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_shotgun_hand.png" id="shotgun_hand"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_smg.png" id="smg"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_smg_hand.png" id="smg_hand"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_knife.png" id="knife"]
-[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_knife_hand.png" id="knife_hand"]
+[ext_resource type="Texture2D" uid="uid://j0itxxbpr6ex" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_flame.png" id="flame"]
+[ext_resource type="Texture2D" uid="uid://dnwpokvdnu1xg" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_knife.png" id="knife"]
+[ext_resource type="Texture2D" uid="uid://d3ohpsma8twix" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_knife_hand.png" id="knife_hand"]
+[ext_resource type="Texture2D" uid="uid://b80fghp7lnbia" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_launcher.png" id="launcher"]
+[ext_resource type="Texture2D" uid="uid://d23pflmupxm0w" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_pistol.png" id="pistol"]
+[ext_resource type="Script" uid="uid://j3q31noldokn" path="res://game/player/poses/hold_pose.gd" id="pose"]
+[ext_resource type="Script" uid="uid://3ypgyhafc0um" path="res://game/player/poses/character_poses.gd" id="profile"]
+[ext_resource type="Texture2D" uid="uid://vj5s57p51twd" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle.png" id="rifle"]
+[ext_resource type="Texture2D" uid="uid://bokm1fmv3g8vp" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle_hand.png" id="rifle_hand"]
+[ext_resource type="Texture2D" uid="uid://jqftpyfpugjt" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_shotgun.png" id="shotgun"]
+[ext_resource type="Texture2D" uid="uid://dx8idgo6rqotq" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_shotgun_hand.png" id="shotgun_hand"]
+[ext_resource type="Texture2D" uid="uid://ccvtbjap6x5yl" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_smg.png" id="smg"]
+[ext_resource type="Texture2D" uid="uid://gp8w5kr3riff" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_smg_hand.png" id="smg_hand"]
+[ext_resource type="Texture2D" uid="uid://bwnv4vndcblo3" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper.png" id="sniper"]
+[ext_resource type="Texture2D" uid="uid://bc37gk7bqb3wo" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper_hand.png" id="sniper_hand"]
 
 [sub_resource type="Resource" id="P_pistol"]
 script = ExtResource("pose")
@@ -32,7 +32,6 @@ front_hand = ExtResource("rifle_hand")
 [sub_resource type="Resource" id="P_sniper"]
 script = ExtResource("pose")
 body = ExtResource("sniper")
-grip = Vector2(-3, 7)
 support_hand = Vector2(0, 10)
 front_hand = ExtResource("sniper_hand")
 
@@ -46,7 +45,6 @@ front_hand = ExtResource("smg_hand")
 [sub_resource type="Resource" id="P_shotgun"]
 script = ExtResource("pose")
 body = ExtResource("shotgun")
-grip = Vector2(-3, 7)
 support_hand = Vector2(1, 9)
 front_hand = ExtResource("shotgun_hand")
 
@@ -60,7 +58,6 @@ support_hand = Vector2(4, 8)
 script = ExtResource("pose")
 body = ExtResource("flame")
 grip = Vector2(-4, 6)
-support_hand = Vector2(4, 7)
 
 [sub_resource type="Resource" id="P_knife"]
 script = ExtResource("pose")

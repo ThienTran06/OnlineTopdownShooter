@@ -9,7 +9,7 @@ var _art := preload("res://assets/Chosen assets from raw assets and gen assets/D
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	z_index = 1
+	z_index = 9
 	for index in 15:
 		var angle := index * 2.39996
 		_puffs.append(Vector2.from_angle(angle) * sqrt(index / 15.0))
@@ -23,8 +23,12 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func current_radius() -> float:
+	return _expansion() * definition.radius if age < definition.duration else 0.0
+
+
 func contains(point: Vector2) -> bool:
-	return global_position.distance_squared_to(point) < (_expansion() * definition.radius) ** 2
+	return global_position.distance_squared_to(point) < current_radius() ** 2
 
 
 func _expansion() -> float:
@@ -32,7 +36,7 @@ func _expansion() -> float:
 
 
 func blocks(viewer: Vector2, target: Vector2) -> bool:
-	var radius_sq := (_expansion() * definition.radius) ** 2
+	var radius_sq := current_radius() ** 2
 	var inside := viewer.distance_squared_to(global_position) < radius_sq
 	if inside:
 		return target.distance_squared_to(global_position) >= radius_sq or viewer.distance_squared_to(target) > definition.inner_vision ** 2
@@ -42,9 +46,12 @@ func blocks(viewer: Vector2, target: Vector2) -> bool:
 
 func _draw() -> void:
 	var expansion := _expansion()
+	var core := current_radius()
+	# Opaque core above weapons. Transparent outer tufts have no extra gameplay radius.
+	draw_circle(Vector2.ZERO, core, Color("#677c83"))
 	var fade := clampf((definition.duration - age) / 0.8, 0.0, 1.0)
 	for index in _puffs.size():
-		var drift := _puffs[index] * definition.radius * 0.7 * expansion
+		var drift := _puffs[index] * definition.radius * 0.78 * expansion
 		var size := definition.radius * (0.86 + 0.1 * sin(index * 1.71 + age)) * expansion
-		var tint := Color(0.65, 0.74, 0.77, 0.65 * fade)
+		var tint := Color(0.73, 0.81, 0.83, 0.68 * fade)
 		draw_texture_rect(_art, Rect2(drift - Vector2.ONE * size * 0.5, Vector2.ONE * size), false, tint)

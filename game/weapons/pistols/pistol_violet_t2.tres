@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://dwcutbqi68jkx"]
+
+[ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="1_definition"]
+[ext_resource type="Texture2D" uid="uid://b2oy47em2tkkj" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon29_31.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://d460p3nwancf" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/pistol_violet_t2_held.png" id="3_held"]
+[ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="4_projectile"]
+[ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="5_impact"]
+
+[resource]
+script = ExtResource("1_definition")
+tier = 2
+damage = 38
+shot_interval = 0.34
+reload_duration = 1.15
+projectile_speed = 3000.0
+projectile_range = 2500.0
+spread_per_shot = 3.0
+max_spread = 7.0
+spread_recovery = 16.0
+held_texture = ExtResource("3_held")
+held_texture_scale = 0.95
+grip_in_texture = Vector2(2.5, 3.5)
+muzzle_in_texture = Vector2(4, 14)
+projectile_texture = ExtResource("4_projectile")
+projectile_scale = 8.0
+impact_frames = ExtResource("5_impact")
+impact_scale = 6.0
+impact_on_actors = true
+trail_color = Color(0.72, 0.43, 1, 0.72)
+trail_length = 270.0
+trail_width = 14.0
+trail_linger_duration = 0.075
+muzzle_flash_color = Color(0.8, 0.57, 1, 0.94)
+muzzle_flash_scale = 0.85
+impact_pixel_count = 4
+display_name = "Pistol Tím"
+inventory_icon = ExtResource("2_icon")
+drop_rank = 2

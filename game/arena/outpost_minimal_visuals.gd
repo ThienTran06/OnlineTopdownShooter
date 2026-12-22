@@ -192,6 +192,14 @@ const _LEFT_CLEARINGS_NORM := [
 
 
 func _ready() -> void:
+	# Floor at -15, death markers at -14, solid cover at -13.
+	if not Engine.is_editor_hint():
+		var cover := Node2D.new()
+		cover.name = "SolidCover"
+		cover.z_index = 2
+		cover.draw.connect(_draw_walls.bind(cover))
+		cover.draw.connect(_draw_covers.bind(cover))
+		add_child(cover)
 	_update_collision_overlays()
 	queue_redraw()
 
@@ -233,8 +241,9 @@ func _draw() -> void:
 	_draw_boss_island()
 	_draw_river()
 	_draw_objectives()
-	_draw_walls()
-	_draw_covers()
+	if Engine.is_editor_hint():
+		_draw_walls(self)
+		_draw_covers(self)
 
 
 func _draw_grass_and_clearings() -> void:
@@ -603,7 +612,7 @@ func _draw_team_objectives(team_node: Node, team_color: Color) -> void:
 		draw_circle(fp, radius * 0.30, Color(0.95, 0.98, 1.0, 0.90))
 
 
-func _draw_walls() -> void:
+func _draw_walls(layer: Node2D) -> void:
 	var walls_node := get_node_or_null("../Walls")
 	if walls_node == null:
 		return
@@ -612,29 +621,29 @@ func _draw_walls() -> void:
 	# Lớp bóng tiếp xúc nhẹ trước để hai đoạn tường giao nhau không đè bóng lên mặt tường khác.
 	for item in bodies:
 		var r: Rect2 = item["rect"]
-		draw_rect(Rect2(r.position + Vector2(10.0, 10.0), r.size), contact_shadow_color, true)
+		layer.draw_rect(Rect2(r.position + Vector2(10.0, 10.0), r.size), contact_shadow_color, true)
 
 	# Lớp thân tường 1 mặt phẳng nhìn từ trên xuống.
 	for item in bodies:
 		var r: Rect2 = item["rect"]
 		var node_name: StringName = item["name"]
 		var is_gate_pillar := _BASE_GATE_WALL_NAMES.has(node_name)
-		draw_rect(r, wall_outline_color, true)
+		layer.draw_rect(r, wall_outline_color, true)
 		var inner := _inset_rect(r, 7.0)
-		draw_rect(inner, wall_fill_color, true)
+		layer.draw_rect(inner, wall_fill_color, true)
 		var trim := wall_gate_trim_color if is_gate_pillar else wall_trim_color
-		draw_rect(_inset_rect(r, 15.0), trim, false, 8.0)
+		layer.draw_rect(_inset_rect(r, 15.0), trim, false, 8.0)
 
 		if is_gate_pillar:
 			var is_blue := r.get_center().x < map_size.x * 0.5
 			var accent := blue_team_color if is_blue else red_team_color
 			var core := _inset_rect(r, 38.0)
 			if core.size.x > 16.0 and core.size.y > 16.0:
-				draw_rect(core, Color(accent.r, accent.g, accent.b, 0.28), true)
-				draw_rect(core, accent, false, 4.0)
+				layer.draw_rect(core, Color(accent.r, accent.g, accent.b, 0.28), true)
+				layer.draw_rect(core, accent, false, 4.0)
 
 
-func _draw_covers() -> void:
+func _draw_covers(layer: Node2D) -> void:
 	var covers_node := get_node_or_null("../CoverCrates")
 	if covers_node == null:
 		return
@@ -642,24 +651,24 @@ func _draw_covers() -> void:
 
 	for item in bodies:
 		var r: Rect2 = item["rect"]
-		draw_rect(Rect2(r.position + Vector2(8.0, 8.0), r.size), contact_shadow_color, true)
+		layer.draw_rect(Rect2(r.position + Vector2(8.0, 8.0), r.size), contact_shadow_color, true)
 
 	for item in bodies:
 		var r: Rect2 = item["rect"]
 		var node_name: StringName = item["name"]
 		if _BOSS_COVER_NAMES.has(node_name):
-			draw_rect(r, boss_outline_color, true)
-			draw_rect(_inset_rect(r, 7.0), boss_cover_fill_color, true)
-			draw_rect(_inset_rect(r, 15.0), boss_cover_trim_color, false, 7.0)
+			layer.draw_rect(r, boss_outline_color, true)
+			layer.draw_rect(_inset_rect(r, 7.0), boss_cover_fill_color, true)
+			layer.draw_rect(_inset_rect(r, 15.0), boss_cover_trim_color, false, 7.0)
 		else:
-			draw_rect(r, crate_outline_color, true)
-			draw_rect(_inset_rect(r, 6.0), crate_fill_color, true)
+			layer.draw_rect(r, crate_outline_color, true)
+			layer.draw_rect(_inset_rect(r, 6.0), crate_fill_color, true)
 			var lid := _inset_rect(r, 18.0)
 			if lid.size.x > 8.0 and lid.size.y > 8.0:
-				draw_rect(lid, crate_inner_color, true)
-				draw_rect(lid, Color(0.70, 0.78, 0.56, 0.45), false, 4.0)
-				draw_line(lid.position, lid.end, Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
-				draw_line(Vector2(lid.end.x, lid.position.y), Vector2(lid.position.x, lid.end.y), Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
+				layer.draw_rect(lid, crate_inner_color, true)
+				layer.draw_rect(lid, Color(0.70, 0.78, 0.56, 0.45), false, 4.0)
+				layer.draw_line(lid.position, lid.end, Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
+				layer.draw_line(Vector2(lid.end.x, lid.position.y), Vector2(lid.position.x, lid.end.y), Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
 
 
 func _collect_rect_bodies(parent_node: Node) -> Array[Dictionary]:
