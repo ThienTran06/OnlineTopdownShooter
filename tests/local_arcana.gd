@@ -51,12 +51,20 @@ class ArcanaSession extends "res://game/network/local_session.gd":
 				sent.fields = true
 				for item in [HE, BURN, COLD]:
 					game.combat.detonate(Vector2(8870,3650), item, HitDamage.origin(p, &"grenade", true, item))
-		if p.cloak_left > 0.0:
-			if seat == 1:
+		# The dedicated server simulates buffs but skips DemoPawn.update_visibility().
+		if server:
+			if p.is_stealthed() and p.global_position.x > 0:
+				expected.cloak = true
+				if p.haste_left > 0.0 and is_equal_approx(p.haste_bonus, SPEED.speed_bonus):
+					expected.wind = true
+			elif time > 5.7 and expected.cloak and p.cloak_left <= 0.0 and p.global_position.x > 0:
+				expected.visible = true
+		elif p.cloak_left > 0.0:
+			if seat == 1 and p.is_stealthed():
 				expected.cloak = not p.visual.visible and p.global_position.x < 0
-			else:
+			elif seat == 0:
 				expected.cloak = p.visual.visible and p.visual.modulate.a < 0.5 and p.global_position.x > 0
-			if p.haste_left > 0.0 and (p._wind.visible if seat != 1 else not p._wind.visible):
+			if p.is_stealthed() and p.haste_left > 0.0 and (p._wind.visible if seat == 0 else not p._wind.visible):
 				expected.wind = true
 		elif time > 5.7 and p.visual.visible and p.global_position.x > 0 and p.visual.modulate.a == 1:
 			expected.visible = true
