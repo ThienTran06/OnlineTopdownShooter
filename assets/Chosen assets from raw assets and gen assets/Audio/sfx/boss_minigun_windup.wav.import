@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dclcidxbem3cs"
+path="res://.godot/imported/boss_minigun_windup.wav-1a36819a669f34335653dfef0acadfb3.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/boss_minigun_windup.wav"
+dest_files=["res://.godot/imported/boss_minigun_windup.wav-1a36819a669f34335653dfef0acadfb3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

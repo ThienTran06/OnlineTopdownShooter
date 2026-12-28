@@ -11,17 +11,17 @@
 [ext_resource type="PackedScene" uid="uid://bpwk85ofb7noc" path="res://game/playtest/demo_loot.tscn" id="loot"]
 [ext_resource type="Script" uid="uid://wmtyjuuqry01" path="res://game/playtest/demo_match.gd" id="match"]
 [ext_resource type="PackedScene" path="res://game/player/demo_pawn.tscn" id="pawn"]
-[ext_resource type="Resource" uid="uid://bfx6kgvx0twj" path="res://game/weapons/rifles/rifle_t1_navy_copper.tres" id="phase1"]
-[ext_resource type="Resource" uid="uid://dy2mc47wvgp4c" path="res://game/weapons/snipers/sniper_08_dark_steel.tres" id="phase2"]
-[ext_resource type="Resource" uid="uid://exq8yukhhbky" path="res://game/weapons/snipers/sniper_06_forest_green.tres" id="phase3"]
-[ext_resource type="Resource" uid="uid://bwnby3mcnthpj" path="res://game/weapons/snipers/sniper_05_heavy_graphite.tres" id="phase4"]
+[ext_resource type="Resource" uid="uid://ccl20s0tcsxna" path="res://game/weapons/pistols/pistol_rapid_t2.tres" id="phase1"]
+[ext_resource type="Resource" uid="uid://bfx6kgvx0twj" path="res://game/weapons/rifles/rifle_t1_navy_copper.tres" id="phase2"]
+[ext_resource type="Resource" uid="uid://d4nb1k0q74iof" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="phase3"]
+[ext_resource type="Resource" uid="uid://rvncrs5ruyo4" path="res://game/weapons/rifles/rifle_t2_ak_47.tres" id="phase4"]
 [ext_resource type="Resource" uid="uid://hu0kmlbs05tx" path="res://game/player/poses/terrorist.tres" id="red_pose"]
 [ext_resource type="Resource" uid="uid://6kjdw2077qpf" path="res://game/weapons/pistols/pistol_standard.tres" id="starter"]
 
 [node name="OutpostMinimalPlaytest" type="Node2D" unique_id=363755507]
 script = ExtResource("match")
-countdown_seconds = 3.0
-respawn_seconds = 5.0
+countdown_seconds = 10.0
+respawn_seconds = 10.0
 respawn_guns = Array[ExtResource("gun_type")]([ExtResource("starter"), ExtResource("phase1"), ExtResource("phase2"), ExtResource("phase3"), ExtResource("phase4")])
 boss_scene = ExtResource("boss")
 
@@ -52,7 +52,7 @@ limit_top = 0
 limit_right = 17377
 limit_bottom = 7335
 script = ExtResource("camera")
-zoom_multiplier = 0.3
+zoom_multiplier = 0.35
 
 [node name="RedBot" parent="." unique_id=1656620267 instance=ExtResource("pawn")]
 position = Vector2(15705, 558)
@@ -92,6 +92,14 @@ scale = Vector2(4, 4)
 position = Vector2(720, 4104)
 scale = Vector2(4, 4)
 
+[node name="BlueBot3" parent="." unique_id=604511954 instance=ExtResource("pawn")]
+position = Vector2(720, 3222)
+scale = Vector2(4, 4)
+
+[node name="BlueBot4" parent="." unique_id=23934928 instance=ExtResource("pawn")]
+position = Vector2(720, 4536)
+scale = Vector2(4, 4)
+
 [node name="Combat" type="Node2D" parent="." unique_id=797306908]
 script = ExtResource("combat")
 
@@ -110,6 +118,22 @@ scale = Vector2(4, 4)
 [node name="RandomLoot" type="Node2D" parent="." unique_id=1048038290]
 
 [node name="Area1Blue" type="Node2D" parent="RandomLoot" unique_id=1058599154]
+
+[node name="Flank1" parent="RandomLoot/Area1Blue" unique_id=1755082721 instance=ExtResource("drop")]
+position = Vector2(3460, 1660)
+loot_area = 1
+
+[node name="Flank2" parent="RandomLoot/Area1Blue" unique_id=1523623530 instance=ExtResource("drop")]
+position = Vector2(3950, 2490)
+loot_area = 1
+
+[node name="Flank3" parent="RandomLoot/Area1Blue" unique_id=1104033516 instance=ExtResource("drop")]
+position = Vector2(3500, 5180)
+loot_area = 1
+
+[node name="Flank4" parent="RandomLoot/Area1Blue" unique_id=1485396618 instance=ExtResource("drop")]
+position = Vector2(5070, 6300)
+loot_area = 1
 
 [node name="North1" parent="RandomLoot/Area1Blue" unique_id=956494875 instance=ExtResource("drop")]
 position = Vector2(2660, 300)
@@ -173,6 +197,22 @@ loot_area = 1
 
 [node name="Area2" type="Node2D" parent="RandomLoot" unique_id=221989653]
 
+[node name="Flank1" parent="RandomLoot/Area2" unique_id=317864492 instance=ExtResource("drop")]
+position = Vector2(7110, 2170)
+loot_area = 2
+
+[node name="Flank2" parent="RandomLoot/Area2" unique_id=1280631465 instance=ExtResource("drop")]
+position = Vector2(10260, 2170)
+loot_area = 2
+
+[node name="Flank3" parent="RandomLoot/Area2" unique_id=391695526 instance=ExtResource("drop")]
+position = Vector2(7200, 5020)
+loot_area = 2
+
+[node name="Flank4" parent="RandomLoot/Area2" unique_id=1162860104 instance=ExtResource("drop")]
+position = Vector2(10170, 5020)
+loot_area = 2
+
 [node name="North1" parent="RandomLoot/Area2" unique_id=1561630373 instance=ExtResource("drop")]
 position = Vector2(6840, 1220)
 loot_area = 2
@@ -223,6 +263,22 @@ loot_area = 2
 
 [node name="Area1Red" type="Node2D" parent="RandomLoot" unique_id=632603482]
 
+[node name="Flank1" parent="RandomLoot/Area1Red" unique_id=458163566 instance=ExtResource("drop")]
+position = Vector2(13910, 1660)
+loot_area = 3
+
+[node name="Flank2" parent="RandomLoot/Area1Red" unique_id=1547473087 instance=ExtResource("drop")]
+position = Vector2(13420, 2490)
+loot_area = 3
+
+[node name="Flank3" parent="RandomLoot/Area1Red" unique_id=604794877 instance=ExtResource("drop")]
+position = Vector2(13870, 5180)
+loot_area = 3
+
+[node name="Flank4" parent="RandomLoot/Area1Red" unique_id=902101660 instance=ExtResource("drop")]
+position = Vector2(12300, 6300)
+loot_area = 3
+
 [node name="North1" parent="RandomLoot/Area1Red" unique_id=1267001818 instance=ExtResource("drop")]
 position = Vector2(14710, 300)
 loot_area = 3
@@ -272,3 +328,14 @@ position = Vector2(11470, 5680)
 loot_area = 3
 
 [node name="HUD" parent="." unique_id=777150784 instance=ExtResource("hud")]
+opacity_minimap = 0.75
+opacity_objectives = 0.75
+opacity_full_map = 0.65
+opacity_score_flags = 0.9
+opacity_health = 0.75
+opacity_ammo = 0.75
+opacity_clock = 0.75
+opacity_notifications = 0.85
+opacity_loadout = 0.8
+opacity_wheel = 0.8
+opacity_reload = 0.8

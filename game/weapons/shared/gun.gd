@@ -41,8 +41,11 @@ var _charge_visual: AnimatedSprite2D
 var _charge_sparks: ChargeSparks
 var _sustained_beam: SustainedBeam
 var _beam_ammo_fraction := 0.0
+var _trigger_live := false
 var _automatic_firing := false
 var _use_second_barrel := false
+var _charge_audio: AudioStreamPlayer2D
+var _reload_audio: Node
 
 
 func _ready() -> void:
@@ -97,6 +100,22 @@ func set_grip(point: Vector2) -> void:
 func handle_trigger(shooter: CharacterBody2D, pressed: bool, held: bool, before_fire: Callable = Callable()) -> void:
 	if definition == null:
 		return
+	# A hold belongs only to the gun that received the down edge.
+	if not held:
+		_trigger_live = false
+	if pressed:
+		if magazine_ammo <= 0:
+			if reserve_ammo <= 0:
+				OutpostAudio.play_dry_fire(shooter)
+			start_reload()
+			return
+		if is_reloading():
+			_stop_reload_audio()
+			reload_timer.stop()
+			ammo_changed.emit()
+		_trigger_live = held
+	elif held and not _trigger_live:
+		return
 	var sustained_style := definition.beam as SustainedBeamDefinition
 	if sustained_style != null:
 		if not held:
@@ -131,6 +150,7 @@ func handle_trigger(shooter: CharacterBody2D, pressed: bool, held: bool, before_
 			_charge_sparks.z_index = -1
 			_charge_visual.add_child(_charge_sparks)
 		_position_charge(charge.preview_diameter)
+		_charge_audio = OutpostAudio.start_charge_loop(self, shooter)
 		charge_timer.start(charge.charge_duration)
 
 
@@ -140,6 +160,10 @@ func is_charging() -> bool:
 
 func is_charge_ready() -> bool:
 	return is_charging() and charge_timer.is_stopped()
+
+
+func is_active_firing() -> bool:
+	return is_charging() or is_instance_valid(_sustained_beam) or _automatic_firing or _burst_remaining > 0
 
 
 func movement_multiplier() -> float:
@@ -172,6 +196,7 @@ func spend_beam_ammo(delta: float, rate: float) -> float:
 
 
 func cancel_trigger() -> void:
+	_trigger_live = false
 	_automatic_firing = false
 	cancel_charge()
 	if is_instance_valid(_sustained_beam):
@@ -182,6 +207,10 @@ func cancel_trigger() -> void:
 
 
 func cancel_charge() -> void:
+	if is_instance_valid(_charge_audio):
+		_charge_audio.stop()
+		_charge_audio.queue_free()
+		_charge_audio = null
 	if is_charging():
 		_charge_visual.hide()
 		_charge_visual.queue_free()
@@ -214,7 +243,8 @@ func _release_charge(shooter: CharacterBody2D, before_fire: Callable) -> void:
 		before_fire.call()
 	magazine_ammo -= 1
 	if shooter.has_method(&"on_round_fired"):
-		shooter.on_round_fired(definition)
+		shooter.on_round_fired(definition, origin)
+	OutpostAudio.play_charge_fire(shooter, origin)
 	shot_timer.start(definition.shot_interval)
 	ammo_changed.emit()
 	var orb := ChargeOrb.new()
@@ -249,6 +279,9 @@ func _continue_burst() -> void:
 		_cancel_burst()
 		return
 	var shooter := _burst_shooter
+	if shooter is DemoPawn and shooter.get_parent() is DemoMatch and not shooter.get_parent().allowed_followup(shooter):
+		_cancel_burst()
+		return
 	_burst_remaining -= 1
 	if _burst_remaining == 0:
 		_burst_shooter = null
@@ -271,11 +304,10 @@ func _fire_round(shooter: CharacterBody2D) -> void:
 	var near_hit := get_world_2d().direct_space_state.intersect_ray(query)
 
 	var attack := HitDamage.origin(shooter, &"gun", false, definition)
-	if shooter.has_method(&"reveal_use"):
-		shooter.reveal_use()
 	magazine_ammo -= 1
 	if shooter.has_method(&"on_round_fired"):
-		shooter.on_round_fired(definition)
+		shooter.on_round_fired(definition, origin)
+	OutpostAudio.play_gun_shot(shooter, definition, origin)
 	shot_timer.start(definition.burst_spacing if _burst_remaining > 0 else definition.shot_interval)
 	_spread = minf(half_angle + definition.spread_per_shot, definition.max_spread)
 	set_physics_process(_spread > 0.0)
@@ -339,7 +371,19 @@ func start_reload() -> void:
 		return
 	cancel_trigger()
 	reload_timer.start(definition.reload_duration)
+	_reload_audio = OutpostAudio.play_reload(self, self, definition)
 	ammo_changed.emit()
+
+
+func _stop_reload_audio() -> void:
+	if is_instance_valid(_reload_audio):
+		for child in _reload_audio.get_children():
+			if child is AudioStreamPlayer:
+				child.stop()
+			elif child is Timer:
+				child.stop()
+		_reload_audio.queue_free()
+		_reload_audio = null
 
 
 func is_reloading() -> bool:
@@ -351,6 +395,7 @@ func holster() -> void:
 	cancel_trigger()
 	_cancel_burst()
 	if is_reloading():
+		_stop_reload_audio()
 		reload_timer.stop()
 		ammo_changed.emit()
 	if muzzle_flash != null:
@@ -368,6 +413,8 @@ func _cancel_burst() -> void:
 
 
 func _finish_reload() -> void:
+	# Không ngắt âm thanh reload khi hoàn tất để tiếng click/đuôi vang tự kết thúc.
+	_reload_audio = null
 	var loaded := mini(definition.magazine_size - magazine_ammo, reserve_ammo)
 	magazine_ammo += loaded
 	reserve_ammo -= loaded

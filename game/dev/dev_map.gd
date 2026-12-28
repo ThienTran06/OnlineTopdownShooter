@@ -4,6 +4,10 @@ signal picked(point: Vector2)
 
 var game: DemoMatch
 
+# This overview has its own single drawing pass and no scrolling HUD layers.
+func _ready() -> void:
+	pass
+
 func setup(world: DemoMatch) -> void:
 	game = world
 	bind_arena(game.arena)
@@ -29,13 +33,14 @@ func _draw() -> void:
 		return
 	var factor := _scale_map()
 	var origin := (size - arena_size * factor) * 0.5
-	var region := Rect2(Vector2.ZERO, arena_size)
 	draw_rect(Rect2(origin, arena_size * factor), GROUND)
 	draw_set_transform(origin,0,Vector2.ONE * factor)
 	for team in 2:
 		draw_colored_polygon(_team_areas[team], TEAM_GROUND[team])
-	_draw_shapes(_water, WATER, region)
-	_draw_shapes(_cover, COVER, region)
+	for polygon in _water:
+		draw_colored_polygon(polygon, WATER)
+	for rect in _cover:
+		draw_primitive(rect, PackedColorArray([COVER]), PackedVector2Array())
 	draw_set_transform(origin)
 	for team in 2:
 		draw_circle(_capture_zones[team] * factor, 6, TEAM_COLORS[team], false, 2, true)

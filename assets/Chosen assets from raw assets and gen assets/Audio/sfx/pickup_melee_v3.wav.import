@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b510fce6xbl0u"
+path="res://.godot/imported/pickup_melee_v3.wav-626066bbff751c92fd16fae795ac4b09.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/pickup_melee_v3.wav"
+dest_files=["res://.godot/imported/pickup_melee_v3.wav-626066bbff751c92fd16fae795ac4b09.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

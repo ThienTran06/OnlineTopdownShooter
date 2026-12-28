@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dmhiquhclb4ap"
+path="res://.godot/imported/weapon_switch_guns_v1.wav-1b38e980f2c8c2591025c1f6cbbc5710.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/weapon_switch_guns_v1.wav"
+dest_files=["res://.godot/imported/weapon_switch_guns_v1.wav-1b38e980f2c8c2591025c1f6cbbc5710.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

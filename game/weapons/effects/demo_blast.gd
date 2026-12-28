@@ -1,6 +1,7 @@
 class_name DemoBlast
 extends Node2D
 
+var parts := []
 var extents := Vector2(40, 40)
 var rectangular := false
 var ice := false
@@ -22,22 +23,13 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var progress := clampf(_age / lifespan, 0.0, 1.0)
-	if rectangular:
-		var area := Rect2(-extents, extents * 2.0)
-		if warning:
-			var color := Color("#64e9ff") if ice else Color("#fa9155")
-			draw_rect(area, Color(color, 0.15))
-			draw_rect(area, color, false, 5.0)
-			draw_rect(Rect2(-extents * progress, area.size * progress), color.lightened(0.4), false, 3.0)
-		else:
-			draw_rect(area, Color(1, 0.65, 0.22, 0.6 * (1.0 - progress)))
+	if not parts.is_empty():
+		var color := Color("#64e9ff") if ice else Color("#fa9155")
+		for poly: PackedVector2Array in parts:
+			draw_colored_polygon(poly, Color(color, 0.11 + 0.22 * progress))
+			draw_polyline(poly + PackedVector2Array([poly[0]]), color.lightened(progress * 0.45), 4.0)
 		return
 	var radius := extents.x
-	if warning:
-		draw_circle(Vector2.ZERO, radius, Color(1, 0.29, 0.08, 0.13))
-		draw_arc(Vector2.ZERO, radius, 0, TAU, 64, Color("#fa9155"), 5.0)
-		draw_arc(Vector2.ZERO, radius * progress, 0, TAU, 48, Color("#ffcb7b"), 3.0)
-		return
 	var size := radius * (0.35 + progress * 0.65)
 	for index in 12:
 		var angle := index * TAU / 12.0

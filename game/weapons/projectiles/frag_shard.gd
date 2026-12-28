@@ -9,6 +9,7 @@ var _attack: Dictionary
 var _target_hits: Dictionary
 var _trail := Line2D.new()
 var _excluded: Array[RID] = []
+var _ray := PhysicsRayQueryParameters2D.new()
 
 
 func setup(direction: Vector2, definition: GrenadeDefinition, attack: Dictionary, target_hits: Dictionary) -> void:
@@ -17,6 +18,8 @@ func setup(direction: Vector2, definition: GrenadeDefinition, attack: Dictionary
 	_attack = attack
 	_target_hits = target_hits
 	_remaining = definition.shard_range
+	_ray.collision_mask = 3
+	_ray.hit_from_inside = true
 	rotation = direction.angle()
 	z_index = 7
 	_trail.show_behind_parent = true
@@ -27,19 +30,19 @@ func setup(direction: Vector2, definition: GrenadeDefinition, attack: Dictionary
 func _physics_process(delta: float) -> void:
 	var step := minf(_definition.shard_speed * delta, _remaining)
 	var destination := global_position + _direction * step
-	var query := PhysicsRayQueryParameters2D.create(global_position, destination, 3)
-	query.hit_from_inside = true
+	_ray.from = global_position
+	_ray.to = destination
 	var space := get_world_2d().direct_space_state
 	# A shard spawned inside an actor must not absorb every other shard there.
 	while true:
-		query.exclude = _excluded
-		var hit := space.intersect_ray(query)
+		var hit := space.intersect_ray(_ray)
 		if hit.is_empty():
 			break
 		var target: Object = hit["collider"]
 		var id := target.get_instance_id()
 		if target is DemoPawn and (_target_hits.get(id, 0) >= _definition.max_hits_per_target or (target.team_id == _attack.team and id != _attack.source)):
 			_excluded.append(hit["rid"])
+			_ray.exclude = _excluded
 			continue
 		if _target_hits.get(id, 0) < _definition.max_hits_per_target:
 			if HitDamage.apply(target, _attack, _definition.shard_damage, hit["position"], _direction):

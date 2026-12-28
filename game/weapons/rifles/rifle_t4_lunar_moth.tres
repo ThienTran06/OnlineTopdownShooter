@@ -57,6 +57,7 @@ automatic = true
 magazine_size = 30
 starting_reserve = 120
 reload_duration = 2.0
+projectile_range = 3500.0
 held_fire_move_speed_percent = 74
 spread_per_shot = 1.7
 max_spread = 5.5

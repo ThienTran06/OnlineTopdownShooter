@@ -39,7 +39,7 @@ func setup(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel",style)
 	var rows := panel.get_node("Rows") as VBoxContainer
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
-	rows.get_node("Title").text = "TRỞ LẠI TRẬN ĐẤU SAU"
+	rows.get_node("Title").text = ArenaText.t("TRỞ LẠI TRẬN ĐẤU SAU")
 	rows.get_node("Title").add_theme_color_override("font_color",Color("#9fdfff"))
 	rows.get_node("Title").add_theme_font_size_override("font_size",13)
 	rows.get_node("Spectate").hide()
@@ -51,7 +51,7 @@ func setup(panel: PanelContainer) -> void:
 	rows.add_child(gauge)
 	var subtitle := Label.new()
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.text = "MẸO NHỎ"
+	subtitle.text = ArenaText.t("MẸO NHỎ")
 	subtitle.add_theme_color_override("font_color",Color("#ffda8b"))
 	subtitle.add_theme_font_size_override("font_size",12)
 	rows.add_child(subtitle)
@@ -66,4 +66,4 @@ func update(pawn: DemoPawn, duration: float) -> void:
 	if last_life != pawn.life_serial:
 		last_life = pawn.life_serial
 		last_tip = (last_tip + rng.randi_range(1,TIPS.size()-1)) % TIPS.size()
-		tip.text = TIPS[last_tip]
+		tip.text = ArenaText.t(TIPS[last_tip])

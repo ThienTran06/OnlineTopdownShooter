@@ -123,7 +123,7 @@ Ví dụ Sniper Vàng cát có **Tier 2**. Muốn vòng loot tím thì đặt **
 | **Show Preview** | Hiện icon và vòng màu trong editor. |
 | **Show Impact** | Tắt sẽ bỏ **Impact Scene** và **Flesh Impact Scene** của khẩu mới lấy từ điểm đó. Hạt bề mặt còn được điều khiển riêng. |
 
-Món tự nhiên sinh lúc trận bắt đầu, nằm trên đất đến khi được lấy rồi hồi lại đúng món đã gán. Phase giữa map hiện cập nhật trạng thái trận, bảng roll loot theo phase chưa chạy trong demo. Đồ do người chơi đổi, thả hoặc chết rơi tồn tại **180 giây** riêng. [item_drop_location.gd](../game/weapons/pickups/item_drop_location.gd) · [demo_match.gd](../game/playtest/demo_match.gd)
+Trong chế độ Playtest, điểm tự nhiên sinh đồ theo vùng và phase, thay món sau 60 giây nếu chưa ai nhặt. Khi đã nhặt, điểm chờ 10–25 giây. Chế độ Fixed dùng đúng vật phẩm đã gán. Đồ do người chơi đổi, thả hoặc chết rơi tồn tại **15 giây** riêng. [item_drop_location.gd](../game/weapons/pickups/item_drop_location.gd) · [demo_match.gd](../game/playtest/demo_match.gd)
 
 **Display Name** là tên món và **Inventory Icon** là art dùng ở UI và vòng loot. **Max Stack** áp dụng với thẻ và grenade, mặc định 3, chỉnh từ 1–20. Nếu stack đủ, món tiếp theo chiếm một ô trống. Hai file resource riêng dù trùng tên vẫn được xếp thành hai loại. [consumable_box.gd](../game/player/consumable_box.gd)
 
@@ -181,7 +181,7 @@ Trận nhận diện bot từ các node `DemoPawn` là con trực tiếp của r
 | Bảo hộ hồi sinh, cooldown thao tác cờ | `demo_match.gd` truyền 5 s khi hồi sinh, 0 s ở lượt spawn đầu. Cooldown nhặt/thả cờ là 2 s. |
 | Tốc độ trong base địch, khi mang cờ nhà, giảm damage ở base nhà | `demo_pawn.gd` dùng hệ số 0,85 khi vào base địch và hết bảo hộ, 1,15 khi mang cờ nhà, 0,8 cho sát thương nhận khi ở base nhà. |
 | Số ô kho và nhịp ném | `demo_pawn.gd` dùng `ConsumableBox.new(5)` cho thẻ, `ConsumableBox.new(4)` cho grenade, cooldown ném 0,45 s. |
-| Tầm lấy và tuổi thọ loot | `item_drop.gd` có `PICKUP_DISTANCE = 145.0`, `PLAYER_DROP_LIFETIME = 180.0`. |
+| Tầm lấy và tuổi thọ loot | `item_drop.gd` có `PICKUP_DISTANCE = 145.0`, `PLAYER_DROP_LIFETIME = 15.0`. |
 | Phase giữa map | `demo_match.gd → _update_center_phase()` cập nhật theo điểm hoặc sau 120, 300, 480 s. Boss, tank và loot ngẫu nhiên theo phase chưa được nối vào trận demo. |
 | Độ nhạy của bot | `demo_bot.gd` dùng phản ứng 0,28 s khi thấy mục tiêu, tầm phát hiện tối đa 1600 px và phụ thuộc tầm súng. `demo_match.gd → _tick_bot()` gửi lệnh bắn theo nhịp 0,19 s. `demo_navigation.gd` xây mạng AStar2D từ lưới 216 px và collider. |
 

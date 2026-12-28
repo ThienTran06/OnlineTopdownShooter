@@ -156,7 +156,7 @@ func _run() -> void:
 	place(CARD)
 	await interact()
 	check(pawn.cards.selected_item() == CARD and pawn.grenades.selected_item() == SMOKE, "empty wheels choose the first item again")
-	check(game.bots.size() == 7 and game.combat.pawns.size() == 8 and game.bots.filter(func(b): return b.team_id == 0).size() == 2, "five red bots and two blue allies")
+	check(game.bots.size() == 9 and game.combat.pawns.size() == 10 and game.bots.filter(func(b): return b.team_id == 0).size() == 4, "five red bots and four blue allies")
 	check(is_equal_approx(pawn.health, 200.0) and is_equal_approx(pawn.max_health, 200.0), "the human player starts with 200 HP")
 	check(game.bots.all(func(bot: DemoPawn) -> bool: return is_equal_approx(bot.max_health, 200.0)), "red bots also start with 200 HP")
 	game.set_physics_process(false)

@@ -32,6 +32,11 @@ var _disconnected := false
 var _score_summary := ""
 var _objective_summary := ""
 var _clock := ""
+var _display_second := -2
+var _display_score := Vector2i(-2, -2)
+var _display_health := Vector2i(-2, -2)
+var _display_effects := ""
+var _display_ammo := [Vector2i(-2, -2), Vector2i(-2, -2)]
 var _equipped := -1
 var _items: Array[ItemDefinition] = [null, null, null, null, null]
 var _flag_keys := ["", ""]
@@ -142,6 +147,7 @@ func _ready() -> void:
 	set_scoreboard([], [])
 	set_match(-1, -1, -1.0)
 	_select_tab(0)
+	OutpostAudio.wire_buttons(%Overlays)
 
 
 func layout_map() -> void:
@@ -153,6 +159,8 @@ func layout_map() -> void:
 
 
 func show_screen(next: Screen) -> void:
+	if screen in [Screen.GAME, Screen.RESPAWN] and next in [Screen.PAUSE, Screen.SCOREBOARD]:
+		OutpostAudio.play_ui(self, &"ui_menu_open", 0.0, -1.5)
 	screen = next
 	%Overlays.visible = next != Screen.GAME
 	%InGame.visible = next not in [Screen.RESULTS, Screen.LOBBY]
@@ -184,6 +192,8 @@ func report_event(event: Dictionary) -> void:
 	if event.kind == &"reward" and event.local and event.id > reports.last_id:
 		strip.spend()
 	reports.report(event)
+	if _tab_index == 1:
+		_refresh_summary()
 	if event.kind == &"score":
 		instruments.score_flash[event.team] = 1.0
 
@@ -194,15 +204,27 @@ func set_target(health: int, maximum: int) -> void:
 
 
 func set_match(blue_score: int, red_score: int, seconds_left: float) -> void:
+	var second := ceili(seconds_left) if seconds_left >= 0.0 else -1
+	if second != _display_second:
+		_display_second = second
+		_clock = format_seconds(seconds_left)
+		board_clock.text = _clock
+	var points := Vector2i(blue_score, red_score)
+	if points == _display_score:
+		return
+	_display_score = points
 	$InGame/MatchBanner.set_points(blue_score, red_score)
-	_clock = format_seconds(seconds_left)
-	board_clock.text = _clock
 	board_score.set_points(blue_score,red_score)
-	_score_summary = "XANH   %d  –  %d   ĐỎ" % [blue_score, red_score] if blue_score >= 0 else "XANH   —  –  —   ĐỎ"
+	_score_summary = ArenaText.t("XANH   %d  –  %d   ĐỎ") % [blue_score, red_score] if blue_score >= 0 else ArenaText.t("XANH   —  –  —   ĐỎ")
 	_refresh_summary()
 
 
 func set_health(value: int, maximum: int, effects: String = "") -> void:
+	var hp := Vector2i(value, maximum)
+	if hp == _display_health and _display_effects == effects:
+		return
+	_display_health = hp
+	_display_effects = effects
 	%Health.text = "HP  %d" % value if maximum > 0 else "HP  —"
 	%HealthBar.max_value = maxi(maximum, 1)
 	%HealthBar.value = maxi(value, 0)
@@ -211,13 +233,15 @@ func set_health(value: int, maximum: int, effects: String = "") -> void:
 
 
 func set_pickup_prompt(weapon_name: String, slot: int, replacing := false) -> void:
-	var verb := "Đổi" if replacing else "Nhặt"
-	set_interact_prompt("F  ·  %s %s  ·  Ô %d" % [verb, weapon_name, slot] if not weapon_name.is_empty() else "")
+	var verb := ArenaText.t("Đổi") if replacing else ArenaText.t("Nhặt")
+	set_interact_prompt(ArenaText.t("F  ·  %s %s  ·  Ô %d") % [verb, weapon_name, slot] if not weapon_name.is_empty() else "")
 
 
 func _build_loadout() -> void:
 	for index in _slots.size():
 		var rows := _slots[index].get_node("Rows") as VBoxContainer
+		var empty := rows.get_node("Icon")
+		preload("res://game/ui/web_hud_cache.gd").install(empty, empty.paint_empty, $InGame/Loadout, _slots[index])
 		if index >= 2:
 			var art := TextureRect.new()
 			art.name = "ItemArt"
@@ -262,6 +286,8 @@ func _style_slot(index: int) -> void:
 	rows.get_node("Icon").visible = not art.visible
 	if not item:
 		quantity.text = ""
+		if index < 2:
+			_display_ammo[index] = Vector2i(-2, -2)
 
 
 func set_slot(index: int, item: ItemDefinition, count := 0) -> void:
@@ -275,9 +301,14 @@ func set_slot(index: int, item: ItemDefinition, count := 0) -> void:
 
 
 func set_gun_ammo(slot: int, magazine: int, reserve: int) -> void:
+	var standalone := not is_instance_valid(instruments.subject)
+	var key := Vector2i(magazine, reserve if standalone else -1)
+	if _display_ammo[slot] == key:
+		return
+	_display_ammo[slot] = key
 	var counter: Label = %Slot1Count if slot == 0 else %Slot2Count
 	counter.text = str(magazine) if magazine >= 0 else ""
-	if not is_instance_valid(instruments.subject) and magazine >= 0:
+	if standalone and magazine >= 0:
 		counter.text += " / %d" % reserve
 
 
@@ -326,32 +357,32 @@ func set_reload(remaining: float, duration: float, player_center := Vector2.INF)
 
 
 func set_mission(held: DemoFlag, local_team: int, stolen: bool) -> void:
-	var message := "Hãy cướp cờ của đội bạn và mang về căn cứ!!"
+	var message := ArenaText.t("Hãy cướp cờ của đội bạn và mang về căn cứ!!")
 	if held != null:
-		message = "Mang cờ về căn cứ để bảo vệ!!" if held.team == local_team else "Hãy mang cờ kẻ địch về căn cứ!!"
+		message = ArenaText.t("Mang cờ về căn cứ để bảo vệ!!") if held.team == local_team else ArenaText.t("Hãy mang cờ kẻ địch về căn cứ!!")
 	if %FlagStatusText.text != message:
 		%FlagStatusText.text = message
 		Style.emphasize(%FlagStatusText)
 	Style.reveal(%FlagAlert, stolen)
-	var details: String = message + ("\n" + %FlagAlert.text if stolen else "")
+	var details: String = message + ("\n" + ArenaText.t(%FlagAlert.text) if stolen else "")
 	if details != _objective_summary:
 		_objective_summary = details
 		_refresh_summary()
 
 
 func show_flag(flag: DemoFlag, pawn: DemoPawn, capture_point: Vector2) -> void:
-	var state_text := "Tại bia"
+	var state_text := ArenaText.t("Tại bia")
 	var destination := flag.global_position
 	var carrier_team := -1
 	if flag.state == DemoFlag.State.DROPPED:
-		state_text = "Đã rơi"
+		state_text = ArenaText.t("Đã rơi")
 	elif flag.state == DemoFlag.State.CARRIED:
 		carrier_team = flag.carrier.team_id
 		if flag.carrier == pawn:
-			state_text = "Bạn giữ"
+			state_text = ArenaText.t("Bạn giữ")
 			destination = flag.base_point if flag.team == pawn.team_id else capture_point
 		else:
-			state_text = "Thu hồi" if carrier_team == flag.team else "Bị cướp"
+			state_text = ArenaText.t("Thu hồi") if carrier_team == flag.team else ArenaText.t("Bị cướp")
 	minimap.set_flag_position(flag.team, flag.global_position, carrier_team, flag.carrier == pawn)
 	if full_map.visible:
 		full_map.set_flag_position(flag.team, flag.global_position, carrier_team, flag.carrier == pawn)
@@ -380,7 +411,7 @@ func set_objectives(flag_status: String, boss_status: String, tank_status: Strin
 	for status in [flag_status, boss_status, tank_status, loot_phase]:
 		if not status.is_empty():
 			active.append(status)
-	_objective_summary = "\n".join(active) if not active.is_empty() else "Chưa có mục tiêu"
+	_objective_summary = "\n".join(active) if not active.is_empty() else ArenaText.t("Chưa có mục tiêu")
 	_refresh_summary()
 
 
@@ -394,9 +425,11 @@ func set_flag_direction(team: int, offset: Vector2) -> void:
 
 
 func set_capture(progress: float) -> void:
+	if progress < 0.0 and not %Capture.visible:
+		return
 	%Capture.visible = progress >= 0.0
 	reports.medal.position.x = 215. if %Capture.visible else 0.
-	%CaptureText.text = "ĐANG NỘP CỜ    %.1f s" % ((1.0 - progress) * 5.0)
+	%CaptureText.text = ArenaText.t("ĐANG NỘP CỜ    %.1f s") % ((1.0 - progress) * 5.0)
 	%CaptureBar.value = clampf(progress, 0.0, 1.0) * 100.0
 
 
@@ -421,7 +454,7 @@ func set_respawn(seconds_left: float, disconnected: bool, spectating: String) ->
 
 func set_results(title: String, blue_score: int, red_score: int, blue_names: PackedStringArray, red_names: PackedStringArray) -> void:
 	%ResultTitle.text = title
-	var title_color: Color = {"Victory": TEAM_COLORS[0], "Defeat": TEAM_COLORS[1], "Đội xanh thắng": TEAM_COLORS[0], "Đội đỏ thắng": TEAM_COLORS[1]}.get(title, Color.WHITE)
+	var title_color: Color = {"Victory": TEAM_COLORS[0], "Defeat": TEAM_COLORS[1], ArenaText.t("Đội xanh thắng"): TEAM_COLORS[0], ArenaText.t("Đội đỏ thắng"): TEAM_COLORS[1]}.get(title, Color.WHITE)
 	%ResultTitle.add_theme_color_override(&"font_color", title_color)
 	%ResultScore.text = "%d  –  %d" % [blue_score, red_score]
 	%ResultBlue.text = "▪  " + "\n▪  ".join(blue_names)
@@ -432,7 +465,7 @@ func _fill_team(grid: GridContainer, rows: Array) -> void:
 	for item in grid.get_children():
 		grid.remove_child(item)
 		item.queue_free()
-	_add_table_row(grid, TABLE_HEADERS, true)
+	_add_table_row(grid, TABLE_HEADERS.map(ArenaText.t), true)
 	for index in mini(rows.size(), 5):
 		_add_table_row(grid, rows[index], false)
 
@@ -441,6 +474,7 @@ func _add_table_row(grid: GridContainer, values: Array, header: bool) -> void:
 	for column in TABLE_HEADERS.size():
 		var cell := Label.new()
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not header and column == 0: cell.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		cell.text = str(values[column]) if column < values.size() else "—"
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if column == 0 else HORIZONTAL_ALIGNMENT_CENTER
 		cell.custom_minimum_size.x = [98,28,28,33,51,103][column]
@@ -449,8 +483,8 @@ func _add_table_row(grid: GridContainer, values: Array, header: bool) -> void:
 		cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cell.add_theme_font_size_override(&"font_size", 11 if header else 14)
 		if not header and column == 5:
-			cell.add_theme_color_override(&"font_color",Color("#f8ca87") if cell.text!="Đang chơi" else Color("#92b0c2"))
-		if not header and values[0] == "Bạn":
+			cell.add_theme_color_override(&"font_color",Color("#f8ca87") if cell.text!=ArenaText.t("Đang chơi") else Color("#92b0c2"))
+		if not header and values.size() > 6 and values[6]:
 			cell.add_theme_color_override(&"font_color", Color("#91eaff"))
 		if header:
 			cell.add_theme_color_override(&"font_color", Color("#a0b9c5"))
@@ -468,11 +502,11 @@ func _select_tab(index: int) -> void:
 
 
 func _refresh_summary() -> void:
-	%SummaryTitle.text = _score_summary if _tab_index == 1 else "MỤC TIÊU"
+	%SummaryTitle.text = _score_summary if _tab_index == 1 else ArenaText.t("MỤC TIÊU")
 	if _tab_index == 1:
-		%SummaryDetail.text = "DIỄN BIẾN GẦN ĐÂY\n\n" + ("\n".join(reports.history) if reports.history.size() else "Chưa có sự kiện.")
+		%SummaryDetail.text = ArenaText.t("DIỄN BIẾN GẦN ĐÂY\n\n") + ("\n".join(reports.history) if reports.history.size() else ArenaText.t("Chưa có sự kiện."))
 	else:
-		%SummaryDetail.text = _objective_summary + "\n\nĐội đầu tiên ghi 5 điểm sẽ thắng. Hết giờ, đội nhiều điểm hơn thắng.\nLấy cờ địch, đứng yên ở vòng tròn đội mình và giữ %s trong 5 giây.\nMang cờ nhà bị rơi về chạm bia để bảo vệ.\n\n%s   Bản đồ      ·      %s   Thả cờ      ·      %s   Nhận thưởng khi đủ 5 nấc" % [Keys.label("interact"),Keys.label("toggle_full_map"),Keys.label("drop_flag"),Keys.label("claim_reward")]
+		%SummaryDetail.text = _objective_summary + ArenaText.t("\n\nĐội đầu tiên ghi 5 điểm sẽ thắng. Hết giờ, đội nhiều điểm hơn thắng.\nLấy cờ địch, đứng yên ở vòng tròn đội mình và giữ %s trong 5 giây.\nMang cờ nhà bị rơi về chạm bia để bảo vệ.\n\n%s   Bản đồ      ·      %s   Thả cờ      ·      %s   Nhận thưởng khi đủ 5 nấc") % [Keys.label("interact"),Keys.label("toggle_full_map"),Keys.label("drop_flag"),Keys.label("claim_reward")]
 
 
 static func format_seconds(seconds: float) -> String:
@@ -489,11 +523,11 @@ func set_interact_prompt(message: String) -> void:
 		return
 	%PickupPrompt.set_meta(&"last", message)
 	var parts := message.split("  ·  ", true, 1)
-	var keyed := parts.size() > 1 and parts[0] in ["F", "G", "GIỮ F"]
+	var keyed := parts.size() > 1 and parts[0] in ["F", "G", ArenaText.t("GIỮ F")]
 	%PromptKey.visible = keyed
 	var binding := Keys.label("drop_flag" if parts[0] == "G" else "interact")
-	%PromptKey.text = ("GIỮ " if parts[0] == "GIỮ F" else "") + binding if keyed else ""
-	%PromptKey.custom_minimum_size.x = 48 if parts[0] == "GIỮ F" else 20
+	%PromptKey.text = (ArenaText.t("GIỮ ") if parts[0] == ArenaText.t("GIỮ F") else "") + binding if keyed else ""
+	%PromptKey.custom_minimum_size.x = 48 if parts[0] == ArenaText.t("GIỮ F") else 20
 	%PickupLabel.text = parts[1] if keyed else message
 	_center_prompt.call_deferred()
 

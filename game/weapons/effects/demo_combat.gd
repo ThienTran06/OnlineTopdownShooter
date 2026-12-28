@@ -4,6 +4,7 @@ extends Node2D
 var pawns: Array[DemoPawn]
 var boss: CharacterBody2D
 var smokes: Array[SmokeCloud] = []
+var _wall_ray := PhysicsRayQueryParameters2D.new()
 
 
 func damage_targets() -> Array[PhysicsBody2D]:
@@ -28,33 +29,53 @@ func _extra_radius(target: PhysicsBody2D) -> float:
 func wall_hit(from: Vector2, to: Vector2, mask := 1) -> Dictionary:
 	if from.is_equal_approx(to):
 		return {}
-	var query := PhysicsRayQueryParameters2D.create(from, to, mask)
-	query.hit_from_inside = true
-	return get_world_2d().direct_space_state.intersect_ray(query)
+	_wall_ray.from = from
+	_wall_ray.to = to
+	_wall_ray.collision_mask = mask
+	_wall_ray.hit_from_inside = true
+	return get_world_2d().direct_space_state.intersect_ray(_wall_ray)
 
 
 func can_see_boss_target(origin: Vector2, pawn: DemoPawn) -> bool:
-	return wall_hit(origin, pawn.global_position).is_empty() and pawn_visible(origin, pawn)
+	return not pawn.is_stealthed() and wall_hit(origin, pawn.global_position).is_empty() and pawn_visible(origin, pawn)
 
 
 func can_see(viewer: DemoPawn, target: DemoPawn) -> bool:
-	if not target.alive:
+	if not target.alive or (viewer.team_id != target.team_id and target.is_stealthed()):
 		return false
 	if not wall_hit(viewer.global_position, target.global_position).is_empty():
 		return false
 	return pawn_visible(viewer.global_position, target)
 
 
-func pawn_visible(from: Vector2, target: DemoPawn) -> bool:
+func exposure(target: DemoPawn) -> float:
 	if smokes.is_empty():
-		return true
-	# Test exposed edges, then let the smoke sprite cover only the pixels inside.
+		return 1.0
+	var center := target.global_position
 	var radius := (target.get_node("Collider").shape as CircleShape2D).radius * target.global_scale.x
-	for offset in [Vector2.ZERO, Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-		var point: Vector2 = target.global_position + offset * radius
-		if smoke_visible(from, point):
-			return true
-	return false
+	var partial: Array[SmokeCloud] = []
+	for cloud in smokes:
+		var distance := center.distance_to(cloud.global_position)
+		if distance + radius <= cloud.current_radius():
+			return 0.0
+		if distance < cloud.current_radius() + radius:
+			partial.append(cloud)
+	if partial.is_empty():
+		return 1.0
+	# Opposite pairs sample equal areas. Overlapping puffs count once.
+	var exposed := 32
+	for i in 16:
+		var offset := Vector2.from_angle(i * 2.39996) * radius * sqrt((i + 0.5) / 16.0)
+		for sign_value: float in [-1.0, 1.0]:
+			for cloud in partial:
+				if cloud.contains(center + offset * sign_value):
+					exposed -= 1
+					break
+	return exposed / 32.0
+
+
+func pawn_visible(_from: Vector2, target: DemoPawn) -> bool:
+	return exposure(target) >= 0.5
 
 
 func smoke_depth(point: Vector2) -> float:
@@ -65,23 +86,16 @@ func smoke_depth(point: Vector2) -> float:
 	return depth
 
 
-func smoke_visible(from: Vector2, to: Vector2) -> bool:
-	for cloud in smokes:
-		if cloud.blocks(from, to):
-			return false
-	return true
-
-
-func vision_radius_at(point: Vector2) -> float:
-	var radius := INF
+func in_smoke(point: Vector2) -> bool:
 	for cloud in smokes:
 		if cloud.contains(point):
-			radius = minf(radius, cloud.definition.inner_vision)
-	return radius if is_finite(radius) else 0.0
+			return true
+	return false
 
 
 func throw_grenade(pawn: DemoPawn, definition: GrenadeDefinition, aim: Vector2, power := 1.0, remaining := -1.0) -> void:
-	var attack := HitDamage.origin(pawn, &"frag", true, definition)
+	var kind := &"frag" if definition.kind == GrenadeDefinition.Kind.FRAG else &"grenade"
+	var attack := HitDamage.origin(pawn, kind, true, definition)
 	if remaining == 0.0:
 		detonate(pawn.global_position, definition, attack)
 		return
@@ -93,11 +107,21 @@ func throw_grenade(pawn: DemoPawn, definition: GrenadeDefinition, aim: Vector2, 
 	var direction := pawn.global_position.direction_to(aim)
 	if direction.is_zero_approx():
 		direction = pawn.visual.global_transform.y.normalized()
-	grenade.launch(direction, power, remaining if remaining > 0.0 else definition.fuse)
+	grenade.launch(direction, power, remaining if remaining > 0.0 else definition.fuse, pawn.global_position.distance_to(aim))
 	add_child(grenade)
+	OutpostAudio.play_grenade_throw(self, pawn.global_position)
 
 
 func detonate(point: Vector2, definition: GrenadeDefinition, attack: Dictionary) -> void:
+	OutpostAudio.play_grenade_detonate(self, point, definition.kind)
+	if definition.kind in [GrenadeDefinition.Kind.HIGH_EXPLOSIVE, GrenadeDefinition.Kind.INCENDIARY, GrenadeDefinition.Kind.CRYO]:
+		var field := preload("res://game/weapons/effects/grenade_field.gd").new()
+		field.position = to_local(point)
+		field.definition = definition
+		field.attack = attack
+		add_child(field)
+		grenade_pulse(point, definition, attack)
+		return
 	if definition.kind == GrenadeDefinition.Kind.SMOKE:
 		var cloud := SmokeCloud.new()
 		cloud.position = to_local(point)
@@ -118,7 +142,39 @@ func detonate(point: Vector2, definition: GrenadeDefinition, attack: Dictionary)
 		add_child(shard)
 
 
-func show_blast(point: Vector2, spell: SpellCardDefinition, lifetime: float, warning := false) -> DemoBlast:
+## Recheck cover and targets for every fire pulse, including actors that just entered.
+func grenade_pulse(point: Vector2, definition: GrenadeDefinition, attack: Dictionary) -> void:
+	for target in damage_targets():
+		if target is DemoPawn and not target.alive:
+			continue
+		var offset := target.global_position - point
+		var distance := maxf(0, offset.length() - _extra_radius(target))
+		if distance > definition.radius or not wall_hit(point, target.global_position).is_empty():
+			continue
+		if definition.kind == GrenadeDefinition.Kind.CRYO:
+			if target is DemoPawn:
+				if target.team_id == attack.team or target.spawn_protection > 0 or target.dev_invincible:
+					continue
+			elif target != boss:
+				continue
+			target.frost.apply(definition.slow_fraction, definition.duration)
+			continue
+		var amount := float(definition.area_damage)
+		if definition.kind == GrenadeDefinition.Kind.HIGH_EXPLOSIVE:
+			amount *= lerpf(1.0, definition.edge_damage_ratio, distance / definition.radius)
+		if HitDamage.apply(target, attack, amount, point, offset) and target is DemoPawn and target.alive:
+			if definition.kind == GrenadeDefinition.Kind.INCENDIARY:
+				target.burn_left = definition.tick_seconds
+
+
+const SpellArea := preload("res://game/weapons/effects/spell_area.gd")
+
+
+func spell_parts(spell: SpellCardDefinition, point: Vector2, angle := 0.0) -> Array:
+	return SpellArea.pieces(self, spell, point, angle)
+
+
+func show_blast(point: Vector2, spell: SpellCardDefinition, lifetime: float, warning := false, angle := 0.0) -> DemoBlast:
 	var burst := DemoBlast.new()
 	burst.position = to_local(point)
 	burst.extents = spell.half_extents()
@@ -126,6 +182,8 @@ func show_blast(point: Vector2, spell: SpellCardDefinition, lifetime: float, war
 	burst.ice = spell.effect == SpellCardDefinition.Effect.ICE_WALL
 	burst.lifespan = lifetime
 	burst.warning = warning
+	burst.rotation = angle
+	burst.parts = spell_parts(spell, point, angle)
 	add_child(burst)
 	return burst
 
@@ -153,34 +211,44 @@ func cast_ice_wall(pawn: DemoPawn, spell: SpellCardDefinition, point: Vector2, a
 		if HitDamage.apply(actor, attack, spell.damage, start, direction) and actor.health > 0.0:
 			actor.frost.apply(spell.slow_fraction, spell.slow_seconds)
 	for target in damage_targets():
-		if target is PlaytestDummy and spell.covers((target.global_position - point).rotated(-angle), _extra_radius(target)):
+		if target is PlaytestDummy and SpellArea.touches(plan.parts, (target.global_position - point).rotated(-angle), _extra_radius(target)):
 			HitDamage.apply(target, attack, spell.damage, point)
 	var wall := preload("res://game/weapons/effects/ice_wall.gd").new()
 	wall.position = to_local(point)
 	wall.rotation = angle
-	wall.setup(spell)
+	wall.setup(spell, plan.parts)
 	add_child(wall)
 	return true
 
 
-func cast_explosion(pawn: DemoPawn, definition: SpellCardDefinition, point: Vector2) -> void:
+func cast_explosion(pawn: DemoPawn, definition: SpellCardDefinition, point: Vector2) -> bool:
+	var parts := spell_parts(definition, point)
+	if parts.is_empty():
+		return false
 	var damage := HitDamage.origin(pawn, &"spell", false, definition)
 	for target in damage_targets():
-		if definition.covers(target.global_position - point, _extra_radius(target)):
-			if wall_hit(point, target.global_position).is_empty():
-				HitDamage.apply(target, damage, definition.damage, point, point.direction_to(target.global_position))
+		var margin := _extra_radius(target)
+		if target is DemoPawn:
+			var collider: CollisionShape2D = target.get_node("Collider")
+			margin = (collider.shape as CircleShape2D).radius * collider.global_scale.x
+		if SpellArea.touches(parts, target.global_position - point, margin):
+			HitDamage.apply(target, damage, definition.damage, point, point.direction_to(target.global_position))
 	if definition.effect_frames == null:
 		show_blast(point, definition, 0.24)
-		return
+		return true
+	var mask := preload("res://game/weapons/effects/spell_mask.gd").new()
+	mask.parts = parts
+	mask.position = to_local(point)
+	mask.z_index = 8
+	add_child(mask)
 	var art := AnimatedSprite2D.new()
 	art.sprite_frames = definition.effect_frames
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	art.position = to_local(point)
 	art.scale = Vector2.ONE * definition.effect_scale
-	art.z_index = 8
-	add_child(art)
-	art.animation_finished.connect(art.queue_free)
+	mask.add_child(art)
+	art.animation_finished.connect(mask.queue_free)
 	art.play(&"explode", definition.effect_fps / definition.effect_frames.get_animation_speed(&"explode"))
+	return true
 
 
 func stab(pawn: DemoPawn, definition: MeleeDefinition, direction: Vector2) -> bool:

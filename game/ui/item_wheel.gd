@@ -11,6 +11,7 @@ const HEAD := MatchHud.HEADING
 const OUTER := 150.0
 const DROP_EDGE := OUTER + 18.0
 
+var background_alpha := 1.0
 var box: ConsumableBox
 var is_open := false
 var _glyph := 2
@@ -96,7 +97,7 @@ func _draw() -> void:
 	var outside := dragging and _cursor.distance_to(center) > DROP_EDGE
 	var step := TAU / box.slots.size()
 	var font := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf")
-	draw_circle(center, INNER - 3.0, Color(Style.INK, 0.96), true, -1.0, true)
+	draw_circle(center, INNER - 3.0, Color(Style.INK, 0.96 * background_alpha), true, -1.0, true)
 	for index in box.slots.size():
 		var angle := -PI / 2.0 + index * step
 		var remaining := _preview_count(index, outside)
@@ -113,7 +114,9 @@ func _draw() -> void:
 					factor = 1.0 - factor
 				var dir := Vector2.from_angle(angle + (step * 0.44) * (2.0 * factor - 1.0))
 				polygon.append(center + dir * (radius if side == 0 else INNER))
-		draw_colored_polygon(polygon, Style.fill(item, active or hovered))
+		var fill := Style.fill(item, active or hovered)
+		fill.a *= background_alpha
+		draw_colored_polygon(polygon, fill)
 		polygon.append(polygon[0])
 		draw_polyline(polygon, Color(tint, 1.0 if active or hovered else 0.68 if item else 0.33), 2.0 if active else 1.2, true)
 		if active:
@@ -125,15 +128,15 @@ func _draw() -> void:
 			if item.inventory_icon != null:
 				_draw_item(item, icon_center - Vector2(0, 6), 40.0 if hovered else 35.0)
 			else:
-				draw_string(font, icon_center + Vector2(-40, 0), item.display_name.get_slice(" ", 0), HORIZONTAL_ALIGNMENT_CENTER, 80, 14)
+				draw_string(font, icon_center + Vector2(-40, 0), Style.item_name(item).get_slice(" ", 0), HORIZONTAL_ALIGNMENT_CENTER, 80, 14)
 			draw_string(font, icon_center + Vector2(-25, 26), "×%d" % remaining, HORIZONTAL_ALIGNMENT_CENTER, 50, 14, tint)
 	var selected := box.selected_item()
-	var name_label := "ĐÃ CHỌN" if selected != null else "ĐÓNG"
-	var detail := Style.item_name(selected).get_slice(" · ", 0).strip_edges() if selected != null else "Chuột phải"
+	var name_label := ArenaText.t("ĐÃ CHỌN") if selected != null else ArenaText.t("ĐÓNG")
+	var detail := Style.item_name(selected).get_slice(" · ", 0).strip_edges() if selected != null else ArenaText.t("Chuột phải")
 	var accent := Style.tint(selected)
 	if dragging:
-		name_label = "THẢ ×%d" % (1 if _shift else box.count_at(_grabbed))
-		detail = "Nhả chuột" if outside else "Kéo ra ngoài"
+		name_label = ArenaText.t("THẢ ×%d") % (1 if _shift else box.count_at(_grabbed))
+		detail = ArenaText.t("Nhả chuột") if outside else ArenaText.t("Kéo ra ngoài")
 		accent = Color("#ffd280") if outside else Color("#bbd6ea")
 		draw_arc(center, DROP_EDGE, 0, TAU, 96, Color(accent, 0.7), 1.5, true)
 	draw_arc(center, INNER - 4, 0, TAU, 96, Color(accent, 0.54), 1.3, true)
@@ -145,8 +148,8 @@ func _draw() -> void:
 		hovered_item = selected
 	if not dragging and hovered_item != null:
 		var baseline := center + Vector2(-170, OUTER + 39)
-		draw_string_outline(font, baseline, hovered_item.display_name, HORIZONTAL_ALIGNMENT_CENTER, 340, 16, 5, Style.INK)
-		draw_string(font, baseline, hovered_item.display_name, HORIZONTAL_ALIGNMENT_CENTER, 340, 16, Style.tint(hovered_item))
+		draw_string_outline(font, baseline, Style.item_name(hovered_item), HORIZONTAL_ALIGNMENT_CENTER, 340, 16, 5, Style.INK)
+		draw_string(font, baseline, Style.item_name(hovered_item), HORIZONTAL_ALIGNMENT_CENTER, 340, 16, Style.tint(hovered_item))
 	if dragging:
 		var mouse := _cursor
 		var item := box.item_at(_grabbed)

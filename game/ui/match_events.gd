@@ -10,6 +10,7 @@ const PALE := Color("#e7eff7")
 var entries: Array[Dictionary] = []
 var last_id := -1
 var _latest := Vector2i.ZERO
+var scored := false
 var award := ""
 var caption := ""
 var age := 3.0
@@ -24,48 +25,46 @@ var reduce_motion := false:
 var _cue: AudioStreamPlayer
 
 
+var feed_alpha := 1.0
+var feed_bg := 1.0
+var award_alpha := 1.0
+var award_bg := 1.0
+
+
+func configure_alpha(layer: CanvasLayer) -> void:
+	feed_alpha = layer._foreground("notifications")
+	feed_bg = layer._background("notifications")
+	award_alpha = layer._foreground("achievements")
+	award_bg = layer._background("achievements")
+	medal.modulate.a = award_alpha
+	queue_redraw()
+
+
 func _ready() -> void:
 	medal.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(medal)
 	medal.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	medal.hide()
-	medal.locked.connect(_ring)
-	if DisplayServer.get_name() == "headless":
-		return
-	var cue := AudioStreamWAV.new()
-	cue.mix_rate = 22050
-	cue.format = AudioStreamWAV.FORMAT_16_BITS
-	var samples := PackedByteArray()
-	var count := int(cue.mix_rate * 0.23)
-	samples.resize(count * 2)
-	for i in count:
-		var t := i / float(cue.mix_rate)
-		var body := sin(TAU * (710.0 * t + 180.0 * t*t)) * exp(-23.0*t)
-		var echo_t := maxf(t - 0.038, 0)
-		var ring := sin(TAU * 1065 * echo_t) * exp(-25.0*echo_t)
-		var envelope := minf(t * 400.0, 1.0) * minf(1.0, (0.23-t)*70)
-		samples.encode_s16(i*2, roundi(7100.0 * (body + ring*0.68) * envelope))
-	cue.data = samples
-	_cue = AudioStreamPlayer.new()
-	_cue.stream = cue
-	_cue.max_polyphony = 3
-	_cue.bus = "OutpostUI"
-	add_child(_cue)
+	medal.locked.connect(_on_medal_locked)
+	# Đã bỏ tiếng ting synth mặc định khi hiện huy hiệu kill (chỉ phát từ Double Kill trở lên).
 
 
-func _ring(level: int) -> void:
-	if _cue:
-		_cue.pitch_scale = pow(2.0,(level-1)*2.0/12.0)
-		_cue.play()
+func _on_medal_locked(level: int) -> void:
+	OutpostAudio.play_kill_medal(self, level)
 
 
-func _achievement(subject: Array, title: String, tier: int) -> void:
+func _ring(_level: int) -> void:
+	pass
+
+
+func _achievement(subject: Array, title: String, tier: int, streak := false) -> void:
 	# Keep the latest milestone of each kind when one player chains kills quickly.
 	for i in range(entries.size()-1,-1,-1):
 		var old := entries[i]
-		if old.tier and old.fields[0] == subject and old.fields[1][0].ends_with("LIÊN TIẾP") == title.ends_with("LIÊN TIẾP"):
+		if old.tier and old.fields[0] == subject and old.get("streak",false) == streak:
 			entries.remove_at(i)
 	_line([subject,[title,GOLD]],Color("#ff4450"),Glyph.Kind.NONE,4,tier)
+	if not entries.is_empty(): entries[0].streak = streak
 
 
 func _remember(text: String) -> void:
@@ -85,117 +84,177 @@ func _line(fields: Array, accent: Color, icon := Glyph.Kind.NONE, priority := 1,
 		if entries[oldest].priority > priority and entries[oldest].age < 2.0:
 			return
 		entries.remove_at(oldest)
-	entries.push_front({"fields": fields, "accent": accent, "icon": icon, "age": 0.0, "priority": priority, "tier": tier})
+	# Feed text is fixed for the lifetime of a row. Measure it once, even
+	# when a neighbouring achievement keeps animating.
+	var widths := PackedFloat32Array()
+	var total := 57.0 if icon else 16.0
+	if not tier:
+		for part in fields:
+			var span := BOLD.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			if icon:
+				span = minf(139.0, span)
+			widths.append(span)
+			total += span + 9
+	entries.push_front({"id":last_id,"fields": fields, "accent": accent, "icon": icon, "age": 0.0,
+			"priority": priority, "tier": tier, "widths": widths, "total": total})
 	queue_redraw()
 
 
-func _celebrate(title: String, detail: String) -> void:
-	if age < 1.5 and award == "GHI ĐIỂM  +1" and title != award:
+func _celebrate(title: String, detail: String, goal := false) -> void:
+	if replaying: return
+	if age < 1.5 and scored and title != award:
 		return
 	if medal.visible:
 		pending = _latest
 		medal.hide()
 	age = 0.0
+	scored = goal
 	award = title
 	caption = detail
 
+
+var recent: Array[Dictionary] = []
+var replaying := false
+
+func retranslate() -> void:
+	var ages := {}
+	for entry in entries: ages[entry.id] = entry.age
+	history.clear()
+	entries.clear()
+	last_id = -1
+	replaying = true
+	for event in recent: report(event)
+	replaying = false
+	for entry in entries: entry.age = ages.get(entry.id, 10.0)
+	age = 3.0
+	queue_redraw()
 
 func report(event: Dictionary) -> void:
 	if event.id <= last_id:
 		return
 	last_id = event.id
+	if not replaying:
+		recent.append(event.duplicate())
+		if recent.size() > 64: recent.pop_front()
 	var ink: Color = GOLD if event.team < 0 else COLORS[event.team]
-	var who := String(event.actor).left(17)
+	var who := (ArenaText.t("Bạn") if event.get("is_solo_self",false) else String(event.actor)).left(17)
 	var subject := [who, ink]
-	var team_name := "xanh" if event.team == 0 else "đỏ"
-	var other := "đỏ" if event.team == 0 else "xanh"
+	var team_name := ArenaText.t("xanh") if event.team == 0 else ArenaText.t("đỏ")
+	var other := ArenaText.t("đỏ") if event.team == 0 else ArenaText.t("xanh")
 	var run := int(event.get("streak", 0))
 	match event.kind:
 		&"kill":
-			if event.get("local_victim", false):
+			if not replaying and event.get("local_victim", false):
 				pending = Vector2i.ZERO
 				medal.hide()
 			var item: ItemDefinition = event.item
-			var victim := String(event.victim).left(17)
+			var victim := (ArenaText.t("Bạn") if event.get("solo_victim",false) else String(event.victim)).left(17)
 			var target := [victim, COLORS[event.target_team]]
 			if event.get("source_boss", false):
 				_line([["Gorilla", GOLD], target], GOLD, Glyph.Kind.MINIGUN)
 				return
 			if event.self or who.is_empty():
-				_line([["Tự hạ" if event.self else "Đấu trường", PALE], target], ink, Glyph.classify(item))
+				_line([[ArenaText.t("Tự hạ") if event.self else ArenaText.t("Đấu trường"), PALE], target], ink, Glyph.classify(item))
 				return
 			_line([subject, target], ink, Glyph.classify(item), 3 if event.local else 1)
 			var kills := int(event.get("total",run))
 			if event.get("stopped_carrier", false):
-				_line([subject, ["đã chặn cướp cờ", GOLD]], GOLD, Glyph.Kind.NONE, 3)
+				_line([subject, [ArenaText.t("đã chặn cướp cờ"), GOLD]], GOLD, Glyph.Kind.NONE, 3)
 			var stage := [3,4,5,7].find(run)
 			if stage >= 0:
-				_achievement(subject, ("%s · %d LIÊN TIẾP" % [Medal.LIFE[run] if run<=5 else "DOMINATING",run]),stage+1)
+				_achievement(subject, (ArenaText.t("%s · %d LIÊN TIẾP") % [Medal.LIFE[run] if run<=5 else "DOMINATING",run]),stage+1,true)
 			if kills in [5,10,15,20]:
 				var milestone := floori(kills/5.)
-				_achievement(subject,"%s · %d HẠ GỤC" % [Medal.TOTAL[milestone],kills],milestone)
-			if event.local and run > 0:
+				_achievement(subject,ArenaText.t("%s · %d HẠ GỤC") % [Medal.TOTAL[milestone],kills],milestone)
+			if not replaying and event.local and run > 0:
+				if not replaying: OutpostAudio.play_ui(self, &"kill_confirm", 0.02, -0.5)
 				_latest = Vector2i(run,kills)
-				if age < 1.5 and award.begins_with("GHI"):
+				if age < 1.5 and scored:
 					pending = _latest
 				else:
-					award = "HẠ GỤC"
+					scored = false
+					award = ArenaText.t("HẠ GỤC")
 					age = 0
 					medal.play(run,kills)
 		&"reward":
-			_line([subject,["nhận thưởng",PALE],["RANK %d" % event.tier,ItemDrop.COLORS[event.tier-1]]],GOLD,Glyph.Kind.NONE,3)
+			_line([subject,[ArenaText.t("nhận thưởng"),PALE],["RANK %d" % event.tier,ItemDrop.COLORS[event.tier-1]]],GOLD,Glyph.Kind.NONE,3)
 		&"reward_error":
-			_line([[event.reason,GOLD]],GOLD,Glyph.Kind.NONE,3)
+			_line([[ArenaText.t(event.reason),GOLD]],GOLD,Glyph.Kind.NONE,3)
+			if event.get("local", false):
+				if not replaying: OutpostAudio.play_ui(self, &"ui_error_deny", 0.0, -1.0)
 		&"score":
+			if not replaying: OutpostAudio.play_ui(self, &"flag_capture_score", 0.0, -0.5)
 			if run >= 2:
-				_line([subject, ["ghi điểm %d lần liên tiếp" % run, GOLD]], GOLD)
-			_line([subject, ["ghi điểm cho đội " + team_name, PALE]], ink, Glyph.Kind.NONE, 3)
+				_line([subject, [ArenaText.t("ghi điểm %d lần liên tiếp") % run, GOLD]], GOLD)
+			_line([subject, [ArenaText.t("ghi điểm cho đội ") + team_name, PALE]], ink, Glyph.Kind.NONE, 3)
 			if event.local:
-				_celebrate("GHI ĐIỂM  +1", "Chuỗi %d lần ghi điểm" % run if run > 1 else "Đã nộp cờ thành công")
+				_celebrate(ArenaText.t("GHI ĐIỂM  +1"), ArenaText.t("Chuỗi %d lần ghi điểm") % run if run > 1 else ArenaText.t("Đã nộp cờ thành công"), true)
 		&"steal", &"recover", &"return", &"drop":
-			var verb: String = {&"steal": "đã lấy cờ " + other, &"recover": "đang thu hồi cờ " + team_name,
-				&"return": "đã trả cờ " + team_name + " về bia", &"drop": "làm rơi cờ " + ("xanh" if event.get("flag_team") == 0 else "đỏ")}[event.kind]
+			var verb: String = {&"steal": ArenaText.t("đã lấy cờ ") + other, &"recover": ArenaText.t("đang thu hồi cờ ") + team_name,
+				&"return": ArenaText.t("đã trả cờ ") + team_name + ArenaText.t(" về bia"), &"drop": ArenaText.t("làm rơi cờ ") + (ArenaText.t("xanh") if event.get("flag_team") == 0 else ArenaText.t("đỏ"))}[event.kind]
 			_line([subject, [verb, PALE]], ink, Glyph.Kind.NONE, 2)
+			if event.kind == &"steal":
+				if not replaying: OutpostAudio.play_ui(self, &"flag_steal_alert", 0.0, -0.5)
+			elif event.kind == &"return":
+				if not replaying: OutpostAudio.play_ui(self, &"flag_return_safe", 0.0, -0.5)
+			elif event.kind == &"drop":
+				if not replaying: OutpostAudio.play_ui(self, &"flag_drop", 0.0, -1.0)
 			if event.local and event.kind == &"steal":
-				_celebrate("ĐÃ LẤY CỜ " + other.to_upper(), "Đưa cờ về vòng nộp")
+				_celebrate(ArenaText.t("ĐÃ LẤY CỜ ") + other.to_upper(), ArenaText.t("Đưa cờ về vòng nộp"))
 			elif event.local and event.kind == &"return":
-				_celebrate("ĐÃ TRẢ CỜ", "Cờ nhà đã an toàn")
+				_celebrate(ArenaText.t("ĐÃ TRẢ CỜ"), ArenaText.t("Cờ nhà đã an toàn"))
 		&"loot":
-			_line([[("Đội " + team_name).to_upper(), ink], ["chỉnh loot" if event.get("manual", false) else "nâng cấp loot", PALE], ["TIER %d" % event.tier, ItemDrop.COLORS[event.tier - 1]]], ink, Glyph.Kind.NONE, 2)
+			if not replaying: OutpostAudio.play_ui(self, &"loot_tier_upgrade", 0.0, -0.5)
+			_line([[(ArenaText.t("Đội ") + team_name).to_upper(), ink], [ArenaText.t("chỉnh loot") if event.get("manual", false) else ArenaText.t("nâng cấp loot"), PALE], ["TIER %d" % event.tier, ItemDrop.COLORS[event.tier - 1]]], ink, Glyph.Kind.NONE, 2)
 		&"time":
-			var remaining := "%d giây" % event.seconds if event.seconds < 60 else "%d phút" % (event.seconds / 60.0)
-			_line([["THỜI GIAN", GOLD], ["Còn " + remaining, PALE]], GOLD)
+			var remaining := ArenaText.t("%d giây") % event.seconds if event.seconds < 60 else ArenaText.t("%d phút") % (event.seconds / 60.0)
+			_line([[ArenaText.t("THỜI GIAN"), GOLD], [ArenaText.t("Còn ") + remaining, PALE]], GOLD)
 		&"boss_spawn":
-			_line([["BOSS", GOLD], ["Đã xuất hiện ở đảo trung tâm", PALE]], GOLD, Glyph.Kind.NONE, 2)
+			if not replaying: OutpostAudio.play_ui(self, &"boss_spawn_roar", 0.0, -1.5)
+			_line([["BOSS", GOLD], [ArenaText.t("Đã xuất hiện ở đảo trung tâm"), PALE]], GOLD, Glyph.Kind.NONE, 2)
 		&"boss_down":
+			if not replaying: OutpostAudio.play_ui(self, &"boss_death_roar", 0.0, -1.5)
 			if who.is_empty():
-				_line([["BOSS", GOLD], ["đã bị hạ gục", PALE]], GOLD, Glyph.Kind.NONE, 2)
+				_line([["BOSS", GOLD], [ArenaText.t("đã bị hạ gục"), PALE]], GOLD, Glyph.Kind.NONE, 2)
 			else:
-				_line([subject, ["đã hạ gục", PALE], ["BOSS", GOLD]], GOLD, Glyph.Kind.NONE, 2)
+				_line([subject, [ArenaText.t("đã hạ gục"), PALE], ["BOSS", GOLD]], GOLD, Glyph.Kind.NONE, 2)
 
 
 func _process(delta: float) -> void:
 	if not get_tree().paused and pending.x > 0 and age >= 1.55:
-		award = "HẠ GỤC"
+		scored = false
+		award = ArenaText.t("HẠ GỤC")
 		age = 0
 		medal.play(pending.x,pending.y)
 		pending = Vector2i.ZERO
 	if entries.is_empty() and age > 2.25:
 		return
-	if not get_tree().paused:
-		age += delta
-		for i in range(entries.size() - 1, -1, -1):
-			entries[i].age += delta
-			if entries[i].age >= (5.5 if entries[i].tier else 4.8):
-				entries.remove_at(i)
-	queue_redraw()
+	if get_tree().paused:
+		return
+	var redraw := age <= 2.2 and not award.is_empty() and award != ArenaText.t("HẠ GỤC")
+	age += delta
+	for i in range(entries.size() - 1, -1, -1):
+		var line := entries[i]
+		var lifetime := 5.5 if line.tier else 4.8
+		var entering: bool = line.age < 0.19
+		line.age += delta
+		# Keep the last entrance frame and the entire fade. Achievements
+		# have a moving highlight even in the middle of their lifetime.
+		if entering or line.tier or line.age >= lifetime - 0.38:
+			redraw = true
+		if line.age >= lifetime:
+			entries.remove_at(i)
+	if redraw:
+		queue_redraw()
 
 
 func _draw() -> void:
 	var y := 15.0
 	for line in entries:
+		if feed_alpha <= 0:
+			break
 		var lifetime := 5.5 if line.tier else 4.8
-		var opacity := smoothstep(0.0, 0.12, line.age) * (1.0 - smoothstep(lifetime-.38, lifetime, line.age))
+		var opacity := feed_alpha * smoothstep(0.0, 0.12, line.age) * (1.0 - smoothstep(lifetime-.38, lifetime, line.age))
 		var x := 16.0 - (0.0 if reduce_motion else 65.0 * pow(1.0 - minf(line.age / 0.19, 1), 3))
 		if line.tier:
 			draw_set_transform(Vector2(x,y))
@@ -203,16 +262,10 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 			y += 46
 			continue
-		var widths := PackedFloat32Array()
-		var total := 16.0
-		for part in line.fields:
-			var span := minf(139.0, BOLD.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) if line.icon else BOLD.get_string_size(part[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			widths.append(span)
-			total += span + 9
-		if line.icon:
-			total += 41
+		var widths: PackedFloat32Array = line.widths
+		var total: float = line.total
 		draw_set_transform(Vector2(x, y))
-		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(total,0), Vector2(total,22), Vector2(total-9,31), Vector2(0,31)]), Color(INK, 0.81 * opacity))
+		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(total,0), Vector2(total,22), Vector2(total-9,31), Vector2(0,31)]), Color(INK, 0.81 * opacity * feed_bg))
 		draw_rect(Rect2(0,0,3,31), Color(line.accent,opacity))
 		var left := 12.0
 		for j in line.fields.size():
@@ -226,14 +279,14 @@ func _draw() -> void:
 			left += widths[j] + 9
 		draw_set_transform(Vector2.ZERO)
 		y += 37
-	if age <= 2.2 and not award.is_empty() and award != "HẠ GỤC":
+	if age <= 2.2 and not award.is_empty() and award != ArenaText.t("HẠ GỤC"):
 		_draw_award()
 
 
 func _draw_award() -> void:
-	var alpha := smoothstep(0, 0.10, age) * (1.0 - smoothstep(1.78, 2.2, age))
-	var ink := Color(GOLD if award in ["HẠ GỤC","GHI ĐIỂM  +1"] else COLORS[0], alpha)
-	var bg := Color(INK, alpha * 0.87)
+	var alpha := award_alpha * smoothstep(0, 0.10, age) * (1.0 - smoothstep(1.78, 2.2, age))
+	var ink := Color(GOLD if award in [ArenaText.t("HẠ GỤC"),ArenaText.t("GHI ĐIỂM  +1")] else COLORS[0], alpha)
+	var bg := Color(INK, alpha * 0.87 * award_bg)
 	var zoom := 1.0 if reduce_motion else 1.0 - 0.35 * exp(-9.0 * age) * cos(15.0 * age)
 	var p := Vector2(roundf(size.x * 0.5), roundf(size.y * 0.645))
 	draw_set_transform(p, 0, Vector2.ONE * zoom)
@@ -247,7 +300,7 @@ func _draw_award() -> void:
 				draw_line(ray * (26+age*175), ray * (39+age*175), Color(ink, alpha*(1-age/0.48)), 2)
 	draw_circle(Vector2.ZERO, 23, bg, true, -1, true)
 	draw_circle(Vector2.ZERO, 23, ink, false, 1.3, true)
-	if award.begins_with("GHI"):
+	if scored:
 		var points := PackedVector2Array()
 		for i in 10:
 			points.append(Vector2.from_angle(-PI/2+i*PI/5)*(15 if i%2==0 else 7))
@@ -272,7 +325,7 @@ func _draw_achievement(line: Dictionary, opacity: float) -> void:
 	var red := Color("#ff5062",opacity)
 	var trim := Color(GOLD if tier>=3 else Color("#ffc3bc"),opacity)
 	var frame := PackedVector2Array([Vector2.ZERO,Vector2(w-10,0),Vector2(w,10),Vector2(w,40),Vector2(10,40),Vector2(0,30),Vector2.ZERO])
-	draw_colored_polygon(frame,Color("#230d1b",opacity*.94))
+	draw_colored_polygon(frame,Color("#230d1b",opacity*.94*feed_bg))
 	draw_polyline(frame,red,2 if tier>=3 else 1,true)
 	if tier>=3:
 		draw_line(Vector2(1,2),Vector2(w*.58,2),trim,1)

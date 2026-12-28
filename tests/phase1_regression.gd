@@ -52,7 +52,9 @@ func test_loot() -> void:
 		check(table.items.has(item), "catalog includes " + item.resource_path)
 	for gun in game.respawn_guns:
 		check(approved.has(gun), "respawn weapon is in demo loot")
-	check(table.missing_cells().size() == 11, "11 missing strict cells")
+	check(table.missing_cells() == PackedStringArray(["Melee-R2", "Melee-R3",
+			"Card-R4", "Grenade-R4", "Melee-R4", "Card-R5", "Grenade-R5", "Melee-R5"]),
+			"strict loot covers cards and grenades through rank 3")
 	var points := game.get_node("RandomLoot").find_children("*", "Marker2D", true, false)
 	check(not points.is_empty() and get_nodes_in_group(ItemDrop.GROUP).size() == points.size(), "one active drop per editable marker")
 	var areas := {}
@@ -68,9 +70,12 @@ func test_loot() -> void:
 		check(location.current_drop != null and location.current_drop.definition.inventory_icon != null, "playtest item")
 		for flag in game.flags:
 			check(game.navigation.point_is_clear(at) and not game.navigation.destination_path(flag.base_point, at).is_empty(), "inaccessible %s %s" % [location.get_path(), at])
+	var expected_starters := ["pistol_standard", "pistol_rapid_t2", "rifle_t1_navy_copper", "rifle_t1_ice_blue", "rifle_t2_ak_47"]
+	var expected_tiers := [1, 2, 1, 2, 2]
 	for rank in range(1, 6):
 		check(table.select_item(rank, game.loot_rng).drop_rank == rank, "boss pool")
-		check(game.respawn_guns[rank-1].tier == [1,1,2,3,4][rank-1], "respawn tier")
+		var starter := game.respawn_guns[rank - 1]
+		check(starter.tier == expected_tiers[rank - 1] and starter.resource_path.get_file().get_basename() == expected_starters[rank - 1], "respawn gun %d" % rank)
 	for center in [true,false]:
 		var matrix := table.CENTER if center else table.SIDE
 		for phase in matrix.size():

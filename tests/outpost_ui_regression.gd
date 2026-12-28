@@ -74,10 +74,10 @@ func run() -> void:
 	check(map._focus().is_equal_approx(map.arena_size / 2), "map fixed at arena center")
 	enemy.revealed_for = 0.0
 	map.set_contacts(pawn, game.combat.pawns, game.boss)
-	check(map._contacts.size() == 2 and map._contacts[0].z == 0 and map._contacts[1].z == 0, "full map cannot see hidden enemies")
+	check(map._contacts.size() == 4 and Array(map._contacts).all(func(contact): return contact.z == 0), "full map cannot see hidden enemies")
 	enemy.revealed_for = 3
 	map.set_contacts(pawn, game.combat.pawns, game.boss)
-	check(map._contacts.size() == 3, "active reveal on full map")
+	check(map._contacts.size() == 5, "active reveal on full map")
 	keypress(KEY_M)
 	check(not map.visible and not goals.visible, "M remembers H")
 	keypress(KEY_H)

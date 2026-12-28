@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c0ccp2b4tgc31"
+path="res://.godot/imported/card_ice_wall_cast.wav-f32fe67f185ed0c23f374d6f37307192.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/card_ice_wall_cast.wav"
+dest_files=["res://.godot/imported/card_ice_wall_cast.wav-f32fe67f185ed0c23f374d6f37307192.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

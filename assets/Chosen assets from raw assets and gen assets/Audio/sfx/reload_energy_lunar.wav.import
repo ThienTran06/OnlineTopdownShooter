@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dp4osv08o14ab"
+path="res://.godot/imported/reload_energy_lunar.wav-f3cad13e026178a95ad48f542529b7d0.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/reload_energy_lunar.wav"
+dest_files=["res://.godot/imported/reload_energy_lunar.wav-f3cad13e026178a95ad48f542529b7d0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

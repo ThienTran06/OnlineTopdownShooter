@@ -44,15 +44,25 @@ var phases := PackedInt32Array([0, 0])
 var center_phase := 0
 var flags: Array[DemoFlag] = []
 var navigation := DemoNavigation.new()
+var _drops_changed := false
 var bots: Array[DemoPawn] = []
 var bot_brains: Array[DemoBot] = []
 var capture_time := PackedFloat64Array([0, 0])
 var winner := -1
 var player_drop_target: ItemDrop
 var player_flag_target: DemoFlag
+@export_enum("Medium", "Hard", "Insane") var bot_difficulty := 1
+var combat_time := 0.0
 var wheel_open := false
+# Empty for the original single-player scene. The host supplies the two remote seats.
+var remote_driver: Callable
+var replica := false
+signal rematch_requested
+signal stack_chosen(index: int)
 
 var _objectives: Array[Node2D] = []
+var _team_areas: Array[CollisionShape2D] = []
+var _capture_zones: Array[Area2D] = []
 var _initialized := false
 var _bot_fire_in: Array[float] = []
 var _capture_pawns: Array[DemoPawn] = [null, null]
@@ -67,22 +77,62 @@ var _pending_drop := Vector2i(-1, 0)
 var _pending_drop_slot := -1
 
 
+var blood_limits := Vector2(0, 1)
+
+
+var scroll_queue: Array[int] = []
+var human_slots := {0:true}
+var _tags := {}
+var _names := RandomNumberGenerator.new()
+
+func fresh_tag() -> String:
+	const FIRST := ["Quiet","Mint","Frost","Swift","Night","Nova","Jet","Amber","Neon","Iron","Solar","Blue","Rapid","Steel","Echo","Tiny"]
+	const LAST := ["Hawk","Lynx","Wolf","Orca","Pine","Rune","Fang","Star","Ash","Byte","Fox","Ray","Rain","Rush","Atlas","Drift"]
+	var tag := ""
+	while tag == "" or _tags.has(tag):
+		tag = FIRST[_names.randi_range(0,FIRST.size()-1)] + LAST[_names.randi_range(0,LAST.size()-1)] + str(_names.randi_range(1,99))
+	_tags[tag] = true
+	return tag
+
+
+func difficulty_for(pawn: DemoPawn) -> int:
+	if OS.is_debug_build() and not remote_driver.is_valid() and not OS.has_feature("web"):
+		return bot_difficulty
+	for i in combat.pawns.size():
+		if not human_slots.has(i) and combat.pawns[i].team_id == pawn.team_id:
+			return int(combat.pawns[i] == pawn)
+	return 0
+
+
+func result_rows() -> Array:
+	var rows := []
+	for unit in combat.pawns:
+		rows.append({"name":unit.callsign,"team":unit.team_id,"kills":unit.kills,"deaths":unit.deaths,"self":unit == player})
+	return rows
+
+
 func _ready() -> void:
+	_names.randomize()
+	if not replica:
+		world_drops.child_entered_tree.connect(_on_drop_added)
+	blood_limits = BloodOoze.damage_range(loot_table.items)
 	time_left = match_seconds
 	countdown = countdown_seconds
-	player.callsign = "Bạn"
+	player.callsign = ArenaText.t("Bạn")
 	combat.pawns.assign([player])
-	var counts := [0, 0]
 	for child in get_children():
 		if child is DemoPawn and child != player:
+			child.move_speed = player.move_speed
+			child.max_health = player.max_health
 			bots.append(child)
-			counts[child.team_id] += 1
-			child.callsign = "Bot %s %d" % ["đỏ" if child.team_id == 1 else "xanh", counts[child.team_id]]
+			child.callsign = fresh_tag()
 			bot_brains.append(DemoBot.new())
 			_bot_fire_in.append(0.0)
 			combat.pawns.append(child)
 	_objectives.assign([arena.get_node("Objectives/Blue"), arena.get_node("Objectives/Red")])
 	for team in 2:
+		_team_areas.append(_objectives[team].get_node("TeamArea/Collider"))
+		_capture_zones.append(_objectives[team].get_node("CaptureZone"))
 		var flag := DemoFlag.new()
 		flag.team = team
 		flag.base_point = _objectives[team].get_node("FlagBase").global_position
@@ -93,12 +143,21 @@ func _ready() -> void:
 		_last_ground[pawn] = pawn.global_position
 
 
+func _on_drop_added(child: Node) -> void:
+	if child is ItemDrop:
+		_drops_changed = true
+
+
 func _physics_process(delta: float) -> void:
+	combat_time += delta
 	if not _initialized:
 		var shape := player.get_node("Collider").shape as CircleShape2D
 		var size: Vector2 = arena.get_node("MinimalVisuals").map_size
 		navigation.build(arena, size, shape.radius * player.global_scale.x)
 		_initialized = true
+	if _drops_changed and not replica:
+		_drops_changed = false
+		preload("res://game/weapons/pickups/drop_spacing.gd").resolve(self)
 	if state == State.COUNTDOWN:
 		countdown = maxf(0.0, countdown - delta)
 		if countdown <= 0.0:
@@ -108,9 +167,20 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var tick_length := minf(delta, time_left)
-	_tick_player(tick_length)
+	var camera := $Player/PreviewCamera
+	if not remote_driver.is_valid():
+		player.view_aspect = get_viewport_rect().size.aspect()
+	for actor in combat.pawns:
+		actor.view_rect = camera.simulated_view(actor, combat.smoke_depth(actor.global_position), tick_length)
+	if remote_driver.is_valid():
+		remote_driver.call(player, 0, tick_length)
+	else:
+		_tick_player(tick_length)
 	for index in bots.size():
-		_tick_bot(index, tick_length)
+		if remote_driver.is_valid():
+			remote_driver.call(bots[index], index+1, tick_length)
+		else:
+			_tick_bot(index, tick_length)
 	for flag in flags:
 		flag.sync_position()
 		if flag.carrier != null and flag.carrier.team_id == flag.team:
@@ -118,11 +188,9 @@ func _physics_process(delta: float) -> void:
 			if flag.global_position.distance_to(flag.base_point) <= return_radius:
 				_report(&"return", flag.carrier)
 				flag.set_base()
-	$Player/PreviewCamera.update_smoke(combat.smoke_depth(player.global_position), tick_length, not player.alive)
-	for bot in bots:
-		bot.visual.visible = bot.alive and combat.pawn_visible(player.global_position, bot)
-		bot.get_node("FootShadow").visible = bot.visual.visible
+	camera.update_smoke(combat.smoke_depth(player.global_position), tick_length, not player.alive)
 	for pawn in combat.pawns:
+		pawn.update_visibility(player, combat)
 		if _capture_pawns[pawn.team_id] == pawn and capture_time[pawn.team_id] >= CAPTURE_SECONDS - 0.000001 and pawn.alive and inside_capture(pawn):
 			var flag := carried_flag(pawn)
 			if flag != null and flag.team != pawn.team_id:
@@ -164,6 +232,7 @@ func start_round() -> void:
 			print("Strict loot placeholders: ", ", ".join(missing))
 	for marker in points.find_children("*", "Marker2D", true, false):
 		if marker is ItemDropLocation:
+			marker.child_entered_tree.connect(_on_drop_added)
 			marker.start(Callable() if fixed else _roll_item)
 
 
@@ -173,6 +242,21 @@ func _roll_item(area: int) -> ItemDefinition:
 	return loot_table.roll(center, phase, loot_mode == LootMode.STRICT, loot_rng)
 
 
+func equipment_input() -> Vector2i:
+	const SLOTS = preload("res://game/ui/bindings.gd").SLOTS
+	var slot := -1
+	for i in SLOTS.size():
+		if Input.is_action_just_pressed(SLOTS[i]):
+			slot = i
+	if wheel_open and $HUD/ItemWheel._grabbed >= 0 and (slot < 0 or slot == player.equipped_slot):
+		return Vector2i(-1, 0)
+	if wheel_open or slot >= 0:
+		scroll_queue.clear()
+	elif not scroll_queue.is_empty():
+		slot = scroll_queue.pop_front()
+	return Vector2i(slot, int(Input.is_action_just_pressed(&"reload")))
+
+
 func _tick_player(delta: float) -> void:
 	if not _tick_life(player, delta):
 		return
@@ -180,10 +264,10 @@ func _tick_player(delta: float) -> void:
 	var move := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") if enabled else Vector2.ZERO
 	var aim := get_global_mouse_position()
 	if enabled:
-		var actions: Array[StringName] = [&"equip_primary", &"equip_secondary", &"equip_melee", &"equip_cards", &"equip_grenades"]
-		for index in actions.size():
-			if Input.is_action_just_pressed(actions[index]):
-				player.equip(index)
+		var equipment := equipment_input()
+		player.handle_equipment_input(equipment.x, equipment.y == 1)
+		if Input.is_action_just_pressed(&"swap_guns"): player.swap_guns()
+		if Input.is_action_just_pressed(&"previous_item"): player.equip_previous()
 		if Input.is_action_just_pressed(&"claim_reward"):
 			claim_reward()
 		if Input.is_action_just_pressed(&"drop_flag"):
@@ -194,8 +278,6 @@ func _tick_player(delta: float) -> void:
 		_pending_drop.x = -1
 	_refresh_player_targets()
 	_tick_pawn(player, move, aim, enabled and Input.is_action_pressed(&"interact"), enabled and Input.is_action_just_pressed(&"interact"), player_drop_target, delta)
-	if enabled and Input.is_action_just_pressed(&"reload") and player.equipped_gun != null:
-		player.equipped_gun.start_reload()
 	var held := Input.is_action_pressed(&"fire")
 	if not held:
 		player._fire_blocked_until_release = false
@@ -209,22 +291,47 @@ func request_stack_drop(index: int, single: bool) -> void:
 	_pending_drop_slot = player.equipped_slot
 
 
+func allowed_followup(pawn: DemoPawn) -> bool:
+	var index := bots.find(pawn)
+	if index < 0 or (index == 0 and remote_driver.is_valid()):
+		return true
+	return state == State.PLAYING and not dev_freeze_bots and bot_brains[index].valid_attack(self, pawn)
+
+
 func _tick_bot(index: int, delta: float) -> void:
-	var bot := bots[index]
+	var bot := bots[index] if index < bots.size() else player
 	if not _tick_life(bot, delta):
 		return
 	if OS.is_debug_build() and dev_freeze_bots:
 		bot.velocity = Vector2.ZERO
+		if bot.equipped_gun != null:
+			bot.equipped_gun.cancel_trigger()
+			bot.equipped_gun._cancel_burst()
 		_reset_capture(bot.team_id, bot)
 		return
 	var bot_brain := bot_brains[index]
 	bot_brain.update(delta, self, bot, player)
-	var target := bot_brain.target_drop
-	if not is_instance_valid(target) or target.is_queued_for_deletion() or not can_reach(bot, target.global_position, ItemDrop.PICKUP_DISTANCE):
-		target = nearby_drop(bot)
+	if not bot_brain.has_shot and bot.equipped_gun != null:
+		bot.equipped_gun._cancel_burst()
+	# A moving bot still chooses its loot goal in update(). Only perform the
+	# second, close-range pickup search when it actually presses interact.
+	var target: ItemDrop
+	if bot_brain.interact:
+		var desired := bot_brain.target_drop
+		if is_instance_valid(desired) and not desired.is_queued_for_deletion() and can_reach(bot, desired.global_position, ItemDrop.PICKUP_DISTANCE):
+			target = desired
+		else:
+			target = nearby_drop(bot)
 	_tick_pawn(bot, bot_brain.direction, bot_brain.aim, bot_brain.interact, bot_brain.interact, target, delta)
+	if bot_brain.has_shot and not bot_brain.valid_attack(self, bot):
+		bot_brain.fire = false
+		if bot.equipped_gun != null:
+			bot.equipped_gun._cancel_burst()
 	if bot_brain.reload and bot.equipped_gun != null:
 		bot.equipped_gun.start_reload()
+	if bot.equipped_slot >= 2:
+		bot.attack(bot_brain.aim, bot_brain.fire and bot.primed == null, bot_brain.fire, combat)
+		return
 	var gun := bot.equipped_gun
 	if gun != null and gun.definition.charge_shot != null:
 		if bot_brain.fire:
@@ -298,7 +405,7 @@ func _spawn(pawn: DemoPawn, protection: float) -> void:
 			if _spawn_is_clear(pawn, marker.global_position):
 				point = marker.global_position
 				break
-	var index := mini(phases[pawn.team_id], respawn_guns.size() - 1)
+	var index := respawn_gun_tier(pawn.team_id)
 	pawn.spawn_at(point, respawn_guns[index], protection)
 	pawn.base_team = _team_area_at(point)
 	_last_ground[pawn] = point
@@ -320,11 +427,20 @@ func loot_tier(team: int) -> int:
 	return phases[team] + 1
 
 
+func respawn_gun_tier(team: int) -> int:
+	if respawn_guns.is_empty():
+		return 0
+	var elapsed := maxf(0.0, match_seconds - time_left)
+	var time_tier := clampi(int(floorf(elapsed / 120.0)), 0, respawn_guns.size() - 1)
+	return mini(maxi(phases[team], time_tier), respawn_guns.size() - 1)
+
+
 func _report(kind: StringName, actor: DemoPawn = null, extra := {}) -> void:
 	_event_number += 1
 	var event := {
 		"id": _event_number, "kind": kind, "tick": Engine.get_physics_frames(),
-		"actor": actor.callsign if actor != null else "",
+		"is_solo_self": not remote_driver.is_valid() and actor == player,
+		"actor_slot": combat.pawns.find(actor), "actor": actor.callsign if actor != null else "",
 		"team": actor.team_id if actor != null else -1, "local": actor != null and actor == player,
 	}
 	event.merge(extra, true)
@@ -349,8 +465,8 @@ func _tick_boss(delta: float) -> void:
 			if flags[team].state != DemoFlag.State.AT_BASE:
 				continue
 			var available: Array[DemoPawn] = []
-			for bot in bots:
-				if bot.team_id == team and bot.alive and carried_flag(bot) == null:
+			for bot in combat.pawns:
+				if not human_slots.has(combat.pawns.find(bot)) and bot.team_id == team and bot.alive and carried_flag(bot) == null:
 					available.append(bot)
 			available.sort_custom(func(a: DemoPawn, b: DemoPawn) -> bool:
 				return a.global_position.distance_squared_to(boss.global_position) < b.global_position.distance_squared_to(boss.global_position))
@@ -432,7 +548,8 @@ func on_pawn_killed(pawn: DemoPawn, source: int, attack := {}) -> void:
 			killer.reward_charge = mini(5, killer.reward_charge + 1)
 			streak = killer.kill_streak
 	_report(&"kill", killer, {
-		"local_victim": pawn == player, "stopped_carrier": stopped_carrier, "victim": pawn.callsign, "target_team": pawn.team_id, "self": killer == pawn,
+		"solo_victim": not remote_driver.is_valid() and pawn == player,
+		"victim_slot": combat.pawns.find(pawn), "local_victim": pawn == player, "stopped_carrier": stopped_carrier, "victim": pawn.callsign, "target_team": pawn.team_id, "self": killer == pawn,
 		"source_boss": attack.get("kind") == &"minigun",
 		"total": killer.kills if valid else 0,
 		"item": attack.get("item"), "streak": streak, "local": valid and killer == player,
@@ -440,11 +557,15 @@ func on_pawn_killed(pawn: DemoPawn, source: int, attack := {}) -> void:
 
 
 func claim_reward() -> bool:
-	if state != State.PLAYING or get_tree().paused or wheel_open or not player.alive or not player._controls_enabled or player.reward_charge < 5:
+	return claim_reward_for(player)
+
+
+func claim_reward_for(user: DemoPawn) -> bool:
+	if state != State.PLAYING or get_tree().paused or wheel_open or not user.alive or not user._controls_enabled or user.reward_charge < 5:
 		return false
-	var center := player.global_position
+	var center := user.global_position
 	var location := Vector2.INF
-	var bounds := Rect2(Vector2.ZERO,arena.get_node("MinimalVisuals").map_size).grow(-68.0)
+	var bounds := Rect2(Vector2.ZERO,arena.get_node("MinimalVisuals").map_size).grow(-ItemDrop.ICON_RADIUS)
 	var drops := get_tree().get_nodes_in_group(ItemDrop.GROUP)
 	for radius: float in [132.0, 198.0, 252.0]:
 		for index in 12:
@@ -452,8 +573,8 @@ func claim_reward() -> bool:
 			if not bounds.has_point(arena.to_local(point)) or not navigation.point_is_clear(point) or not combat.wall_hit(center, point, WORLD_MASK).is_empty():
 				continue
 			var free_space := true
-			for drop in drops:
-				if not drop.is_queued_for_deletion() and point.distance_squared_to(drop.global_position) < 138.0 ** 2:
+			for drop: ItemDrop in drops:
+				if is_ancestor_of(drop) and not drop.is_queued_for_deletion() and point.distance_squared_to(drop.resting_point()) < ItemDrop.SPACING ** 2:
 					free_space = false
 					break
 			if free_space:
@@ -462,20 +583,20 @@ func claim_reward() -> bool:
 		if location.is_finite():
 			break
 	if not location.is_finite():
-		_report(&"reward_error", player, {"reason": "Cần thêm khoảng trống để nhận đồ"})
+		_report(&"reward_error", user, {"reason": "Cần thêm khoảng trống để nhận đồ"})
 		return false
 	if loot_table.pool(4).is_empty() or loot_table.pool(5).is_empty():
-		_report(&"reward_error", player, {"reason": "Kho thưởng chưa đủ vật phẩm"})
+		_report(&"reward_error", user, {"reason": "Kho thưởng chưa đủ vật phẩm"})
 		return false
 	var rank := 4 if loot_rng.randf() < 0.6 else 5
 	var item := loot_table.select_item(rank, loot_rng)
-	player.reward_charge = 0
-	var drop := ItemDrop.spawn(world_drops, location, item, 1, null, ItemDrop.PLAYER_DROP_LIFETIME)
+	user.reward_charge = 0
+	var drop := ItemDrop.spawn(world_drops, location, item, 1, null, ItemDrop.STREAK_REWARD_LIFETIME)
 	drop.set_meta(&"streak_reward", true)
 	var beacon := preload("res://game/weapons/pickups/reward_light.gd").new()
 	beacon.tint = ItemDrop.COLORS[rank - 1]
 	drop.add_child(beacon)
-	_report(&"reward", player, {"tier": rank})
+	_report(&"reward", user, {"tier": rank})
 	return true
 
 
@@ -495,17 +616,28 @@ func nearby_flag(pawn: DemoPawn) -> DemoFlag:
 	return best
 
 
-func nearby_drop(pawn: DemoPawn, include_blocked := false) -> ItemDrop:
+func nearby_drop(pawn: DemoPawn, include_blocked := false, fallback_to_blocked := false) -> ItemDrop:
 	var found: ItemDrop
+	var fallback: ItemDrop
 	var nearest := ItemDrop.PICKUP_DISTANCE ** 2
-	for node in get_tree().get_nodes_in_group(ItemDrop.GROUP):
-		var drop := node as ItemDrop
-		var distance := pawn.global_position.distance_squared_to(drop.global_position)
-		if distance < nearest and LootTable.category(drop.definition) >= 0 and not drop.is_queued_for_deletion() and (include_blocked or pawn.can_take(drop.definition)):
-			if can_reach(pawn, drop.global_position, ItemDrop.PICKUP_DISTANCE):
-				nearest = distance
-				found = drop
-	return found
+	var blocked_distance := nearest
+	var point := pawn.global_position
+	for drop: ItemDrop in get_tree().get_nodes_in_group(ItemDrop.GROUP):
+		var distance := point.distance_squared_to(drop.global_position)
+		if distance >= nearest or not is_ancestor_of(drop) or drop.is_queued_for_deletion() or LootTable.category(drop.definition) < 0:
+			continue
+		var eligible := include_blocked or pawn.can_take(drop.definition)
+		if not eligible and (not fallback_to_blocked or found != null or distance >= blocked_distance):
+			continue
+		if not can_reach(pawn, drop.global_position, ItemDrop.PICKUP_DISTANCE):
+			continue
+		if eligible:
+			nearest = distance
+			found = drop
+		else:
+			blocked_distance = distance
+			fallback = drop
+	return found if found != null else fallback
 
 
 func closest_gun_drop(pawn: DemoPawn) -> ItemDrop:
@@ -513,6 +645,8 @@ func closest_gun_drop(pawn: DemoPawn) -> ItemDrop:
 	var nearest := INF
 	for node in get_tree().get_nodes_in_group(ItemDrop.GROUP):
 		var drop := node as ItemDrop
+		if not is_ancestor_of(drop):
+			continue
 		if not drop.definition is GunDefinition or drop.is_queued_for_deletion():
 			continue
 		if drop.gun != null and drop.gun.magazine_ammo + drop.gun.reserve_ammo == 0:
@@ -544,6 +678,10 @@ func carried_flag(pawn: DemoPawn) -> DemoFlag:
 
 
 func place_player_drop(point: Vector2, item: ItemDefinition, count: int, gun: Gun) -> void:
+	if gun != null and gun.magazine_ammo <= 0 and gun.reserve_ammo <= 0:
+		gun.holster()
+		gun.queue_free()
+		return
 	ItemDrop.spawn(world_drops, drop_position(point), item, count, gun, ItemDrop.PLAYER_DROP_LIFETIME)
 
 
@@ -558,17 +696,17 @@ func drop_position(center: Vector2) -> Vector2:
 
 
 func capture_center(team: int) -> Vector2:
-	return _objectives[team].get_node("CaptureZone").global_position
+	return _capture_zones[team].global_position
 
 
 func inside_capture(pawn: DemoPawn) -> bool:
-	var zone: Area2D = _objectives[pawn.team_id].get_node("CaptureZone")
+	var zone := _capture_zones[pawn.team_id]
 	return pawn.global_position.distance_squared_to(zone.global_position) <= area_radius(zone) ** 2
 
 
 func _team_area_at(point: Vector2) -> int:
 	for team in 2:
-		var collider: CollisionShape2D = _objectives[team].get_node("TeamArea/Collider")
+		var collider := _team_areas[team]
 		var size := (collider.shape as RectangleShape2D).size
 		if Rect2(-size / 2.0, size).has_point(collider.to_local(point)):
 			return team
@@ -579,9 +717,7 @@ func _refresh_player_targets() -> void:
 	# A freed Object can compare equal to null while still failing a typed argument check.
 	if not is_instance_valid(player_drop_target):
 		player_drop_target = null
-	var drop := nearby_drop(player)
-	if drop == null:
-		drop = nearby_drop(player, true)
+	var drop := nearby_drop(player, false, true)
 	if drop != player_drop_target:
 		if is_instance_valid(player_drop_target):
 			player_drop_target.highlighted = false
@@ -625,7 +761,8 @@ func _finish_round() -> void:
 		pawn.velocity = Vector2.ZERO
 		pawn.set_controls_enabled(false)
 	combat.process_mode = Node.PROCESS_MODE_DISABLED
-	get_tree().paused = true
+	if not remote_driver.is_valid():
+		get_tree().paused = true
 
 
 static func area_radius(area: Area2D) -> float:

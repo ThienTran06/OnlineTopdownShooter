@@ -1,6 +1,6 @@
 extends RefCounted
 ## Single-colour silhouettes in a 32 × 18 box. Gun variants share their class glyph.
-enum Kind { NONE, PISTOL, RIFLE, SNIPER, SMG, SHOTGUN, LAUNCHER, FLAME, MINIGUN, KNIFE, FRAG, SMOKE, BLAST, ICE, SPELL, WORLD }
+enum Kind { NONE, PISTOL, RIFLE, SNIPER, SMG, SHOTGUN, LAUNCHER, FLAME, MINIGUN, KNIFE, FRAG, SMOKE, BLAST, ICE, SPELL, WORLD, HE, FIRE }
 const GUN := [Kind.PISTOL, Kind.RIFLE, Kind.SNIPER, Kind.SMG, Kind.SHOTGUN, Kind.LAUNCHER, Kind.FLAME]
 
 
@@ -10,7 +10,11 @@ static func classify(item: ItemDefinition) -> Kind:
 	if item is MeleeDefinition:
 		return Kind.KNIFE
 	if item is GrenadeDefinition:
-		return Kind.FRAG if item.kind == GrenadeDefinition.Kind.FRAG else Kind.SMOKE
+		match item.kind:
+			GrenadeDefinition.Kind.SMOKE: return Kind.SMOKE
+			GrenadeDefinition.Kind.INCENDIARY: return Kind.FIRE
+			GrenadeDefinition.Kind.HIGH_EXPLOSIVE: return Kind.HE
+		return Kind.FRAG
 	if item is SpellCardDefinition:
 		match item.effect:
 			SpellCardDefinition.Effect.ICE_WALL: return Kind.ICE
@@ -70,6 +74,13 @@ static func draw(canvas: Control, kind: Kind, opacity: float) -> void:
 			else:
 				canvas.draw_rect(Rect2(11,5,10,4),ink)
 				canvas.draw_rect(Rect2(11,11,10,6),ink)
+		Kind.HE:
+			canvas.draw_polyline([Vector2(18,1), Vector2(22,1), Vector2(25,6)],ink,2)
+			canvas.draw_rect(Rect2(10,1,10,3),ink)
+			for y in [6,11]:
+				canvas.draw_polyline([Vector2(9,y+4),Vector2(15,y),Vector2(21,y+4)],ink,3)
+		Kind.FIRE:
+			_shape(canvas,ink,[13,17, 9,14, 8,7, 12,10, 15,5, 14,0, 20,4, 21,9, 24,6, 24,12, 20,17, 19,12, 16,9])
 		Kind.ICE:
 			_shape(canvas,ink,[12,7, 16,0, 20,7, 18,17, 14,17])
 			_shape(canvas,ink,[6,5, 11,9, 13,17, 9,15])

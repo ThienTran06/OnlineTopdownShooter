@@ -1,0 +1,74 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+import {gzipSync} from 'node:zlib';
+import {once} from 'node:events';
+import {fileURLToPath} from 'node:url';
+import express from 'express';
+import {mountGame} from '../server/game-assets.mjs';
+import {version} from '../protocol.mjs';
+
+const dir=mkdtempSync(join(tmpdir(),'outpost-ops-'));
+process.env.TOPDOWNFLAG_DB=join(dir,'source.sqlite');
+const {db}=await import('../server/database.mjs');
+const {resultInbox}=await import('../server/results.mjs');
+const original=process.env.TOPDOWNFLAG_DB;
+
+test('retry after restart, duplicate result and verified WAL backup/restore',()=>{
+  const user=randomUUID(),owner=randomUUID(),id=randomUUID(),started=new Date().toISOString();
+  db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run(user,'unit@example.test','Test','fixture',started);
+  const members=new Map([[owner,{entered:true,user,team:0,ticket:'omit-me'}],['unused',{entered:false,user:'absent'}]]);
+  const result={owners:{0:owner},rows:[{name:'Test'}],scores:[1,0],elapsed:120};
+  const pending=join(dir,'spool');
+  const first=resultInbox(pending,()=>{throw Object.assign(Error('fixture'),{code:'TEST_BUSY'});});
+  first.record({id,members,started},result);
+  assert.equal(first.pending().size,1);
+  assert.doesNotMatch(readFileSync(join(pending,id+'.json'),'utf8'),/omit-me|absent/);
+  const next=resultInbox(pending);
+  next.retry();
+  assert.equal(next.pending().size,0);
+  next.record({id,members,started},result);
+  const count="SELECT count(*) n FROM matches WHERE mode='pvp'";
+  assert.equal(db.prepare(count).get().n,1);
+  const backup=join(dir,'backup.sqlite'),copy=join(dir,'restored.sqlite');
+  const call=(mode,database)=>spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/backup.mjs',import.meta.url)),mode,backup],
+    {windowsHide:true,env:{...process.env,TOPDOWNFLAG_DB:database}});
+  const firstCopy=call('backup',original);
+  assert.equal(firstCopy.status,0,String(firstCopy.stderr));
+  assert.equal(call('restore',original).status,1);
+  assert.equal(call('restore',copy).status,0);
+  const restored=new DatabaseSync(copy,{readOnly:true});
+  assert.equal(restored.prepare(count).get().n,1);
+  restored.close();
+  db.close();
+});
+
+test('game version, gzip negotiation and cache directives',async t=>{
+  const app=express();
+  const raw=Buffer.from('fixture');
+  for(const f of ['index.js','index.html','index.pck','index.wasm','outpost-bridge.js']) writeFileSync(join(dir,f),raw);
+  writeFileSync(join(dir,'index.wasm.gz'),gzipSync(raw));
+  writeFileSync(join(dir,'release.json'),JSON.stringify({build:'test',version}));
+  const game=mountGame(app,dir+'/');
+  assert.ok(game.available());
+  const server=app.listen(0,'127.0.0.1');
+  t.after(()=>server.close());
+  await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port;
+  const response=await fetch(base+game.prefix+'/index.wasm',{headers:{'Accept-Encoding':'gzip'}});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-encoding'),'gzip');
+  assert.match(response.headers.get('cache-control'),/immutable/);
+  assert.match(response.headers.get('content-type'),/application\/wasm/);
+  assert.match(response.headers.get('vary'),/Accept-Encoding/i);
+  assert.equal(await response.text(),'fixture');
+  const plain=await fetch(base+'/game/index.wasm',{headers:{'Accept-Encoding':'identity'}});
+  assert.equal(plain.headers.get('content-encoding'),null);
+  assert.doesNotMatch(plain.headers.get('cache-control'),/immutable/);
+  assert.equal((await fetch(base+'/game/v/missing/index.wasm')).status,404);
+});

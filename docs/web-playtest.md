@@ -21,7 +21,7 @@ Mở [http://127.0.0.1:8096/](http://127.0.0.1:8096/). Giữ PowerShell mở và
 
 ### Chơi thử trong 2 phút
 
-- Di chuyển bằng **WASD**, nhắm chuột, bắn chuột trái và **R** nạp đạn. Đi gần đồ và bấm **F**. Dùng **1–5** chọn ô. **Tab** bật bảng điểm, **Esc** mở menu.
+- Di chuyển bằng **WASD**, nhắm chuột, bắn chuột trái và **R** nạp đạn. Đi gần đồ và bấm **F**. Dùng **1–5** chọn ô. **Tab** bật bảng điểm, **Esc** mở và đóng menu. Trên Chrome Windows, dùng **F11** để bật hoặc tắt toàn màn hình trình duyệt. **Mở rộng** chỉ phóng khung chơi trong trang. Nếu trình duyệt tích hợp không hỗ trợ F11, mở cùng địa chỉ trong Chrome.
 - Trong bản Debug đợt 1, nhấn **I**, lọc **Lựu đạn** rồi chọn Frag hoặc Smoke. Nếu nhặt trên map, dùng **F** rồi bấm **5**. Chuột phải mở vòng chọn, chuột trái chọn loại. Giữ chuột trái để kéo lùi, đủ lực sau 1,5 giây. Thả để ném, đổi ô hoặc mở vòng chọn để hủy. Hết 4 giây tính từ khi giữ thì kích hoạt ngay cả khi còn trên tay, trừ một quả.
 - **F** nhặt cờ. **G** thả cờ. Khi mang cờ địch, đứng yên trong vòng ghi điểm của đội mình, giữ F đủ 5 giây. Khi mang cờ nhà, chạm bia nhà để gắn lại. Điểm, loot, thông báo và minimap cập nhật theo diễn biến.
 - Để xem 10 giây cuối trong Godot, bấm **I → 00:10 → I** khi đã vào trận.
@@ -29,7 +29,7 @@ Mở [http://127.0.0.1:8096/](http://127.0.0.1:8096/). Giữ PowerShell mở và
 ## 2. Tự xuất và chia sẻ bản chơi với bot
 
 1. Mở `project.godot` bằng Godot **4.7.2 Standard**. Trong **Editor → Manage Export Templates**, kiểm tra bộ template cùng phiên bản. Dùng bản Standard cho quy trình GDScript này.
-2. Vào **Project → Export → Web Demo**. Preset có sẵn dùng Compatibility, WebGL 2.0 và tắt **Thread Support**. Web dùng khung 1280 × 720, **Viewport / Keep**, còn desktop dùng **Canvas Items / Expand**. Màn hình khác 16:9 có thể có dải trống ở cạnh. [Tài liệu xuất Web của Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html).
+2. Vào **Project → Export → Web Demo**. Preset có sẵn dùng Compatibility, WebGL 2.0 và tắt **Thread Support**. Web dùng **Canvas Items / Keep**. 1280 × 720 là khung bố cục. Godot vẽ trực tiếp theo số pixel của canvas trình duyệt. Desktop dùng **Canvas Items / Expand**. Màn hình khác 16:9 có thể có dải trống ở cạnh. [Tài liệu xuất Web của Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html).
 3. Nhấn **Export Project**, bỏ **Export With Debug** nếu muốn bản release. Chọn `../TopdownFlag-Web-Preview/index.html` ngoài thư mục project. Giữ chung tên gốc index cho toàn bộ file. Có thể xuất từ terminal bằng lệnh sau tại thư mục project, khi thư mục đầu ra đã có sẵn.
 
 ```powershell
@@ -82,3 +82,10 @@ WebSocket dễ thử trên trình duyệt nhưng đi qua TCP. Nếu gói chậm 
 2. Chọn một máy Linux gần nhóm thử, cấu hình tên miền và HTTPS. Phát Web tĩnh ở `/`, chuyển kết nối `wss://<tên-miền>/ws` tới dịch vụ nội bộ qua reverse proxy hỗ trợ WebSocket. Chỉ đưa bản client vào thư mục public. Dùng dịch vụ tự khởi động lại, có log theo phòng, bản build và lý do mất kết nối.
 3. Thử hai máy khác mạng rồi tăng người. Ghi ping trung vị và p95, lượng gửi/nhận, thời gian xử lý mỗi tick, độ dài hàng đợi, số lần sửa vị trí, CPU và RAM. Với 60 tick/s, mỗi tick có khoảng 16,7 ms. Đo cả lúc nhiều người bắn, ném frag và đi qua smoke.
 4. Chạy liên tiếp ít nhất ba trận 10 phút, thử đổi tab, rớt mạng, trở lại, vào giữa trận và chơi lại. So điểm cuối, số đồ, số sự kiện trùng hoặc mất và bộ nhớ sau mỗi trận. Nếu chưa ổn, ưu tiên sửa đồng bộ trước khi thêm súng, boss hay tank.
+
+## Kiểm tra độ nét khi chạy
+
+1. Kiểm tra cả khung nhúng và chế độ toàn màn hình. Thử tỉ lệ hiển thị 100% và 125%. Quan sát chữ tiếng Việt ở phần đếm ngược, đồng hồ, bảng điểm, ô vật phẩm và hai bia tập. Mở rồi đóng toàn màn hình trong lúc đếm ngược.
+2. Từ vị trí xuất phát bên xanh, đưa chuột sang phải và giữ D. Chọn một góc tường cố định. So các ảnh sau khi dịch lại theo độ dời của tường. Nét biên và các ô gạch phải giữ độ dày ổn định. Lặp lại khi vào đội đỏ. Khi xoay súng hoặc đi qua khói, hình có thể thay đổi theo góc và zoom.
+3. [Camera](../game/playtest/playtest_camera.gd) căn vị trí hiển thị vào lưới pixel vật lý trước khi vẽ. Điểm ngắm và tọa độ va chạm vẫn dùng số thực. [Bộ nhớ đệm HUD](../game/ui/web_hud_cache.gd) tính lại kích thước theo mật độ pixel của cửa sổ. Khi sửa thiết lập, xem [cách Godot xử lý độ phân giải](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html).
+4. Nếu Chrome báo lỗi `bindBuffer` khi chuyển toàn màn hình, kiểm tra Polygon2D mới thêm. Godot 4.7.2 có [lỗi cập nhật bộ đệm chỉ số trên WebGL](https://github.com/godotengine/godot/issues/124726). [WebStaticPolygon](../game/arena/web_static_polygon.gd) dùng lại các đỉnh của những đa giác tĩnh màu đơn ở bia tập và chớp đầu nòng boss. Chỉ dùng cách này cho đa giác không thay đổi hình và không có texture.

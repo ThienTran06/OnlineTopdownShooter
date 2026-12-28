@@ -106,6 +106,8 @@ func is_in_shallow_water() -> bool:
 
 
 func get_effective_move_speed() -> float:
+	if _water_zones.is_empty():
+		return move_speed * action_speed_scale()
 	var min_mult := 1.0
 	for mult_value: float in _water_zones.values():
 		min_mult = minf(min_mult, mult_value)

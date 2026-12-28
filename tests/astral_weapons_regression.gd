@@ -38,10 +38,11 @@ func run() -> void:
 					pawn.pick_up(point.current_drop, game)
 		check(markers == 2, "both bases")
 		check(item.impact_frames.get_frame_count("impact") == 4 and not item.impact_frames.get_animation_loop("impact"), "impact playback")
-		var expected := Vector2(5000,5000) if item == SOLAR else Vector2(3000,2500)
+		var expected := Vector2(6000,6000) if item == SOLAR else Vector2(3000,3500)
 		check(Vector2(item.projectile_speed, item.projectile_range) == expected, "range and speed "+item.display_name)
 		check(item.projectile_scale == 8 and item.impact_scale == 6, "sprite scale")
-		check(item.trail_length == 280 and item.trail_width == 14 and is_equal_approx(item.trail_linger_duration, 0.15), "tracer defaults")
+		var tracer := Vector2(814, 18) if item == SOLAR else Vector2(280, 14)
+		check(Vector2(item.trail_length, item.trail_width) == tracer and is_equal_approx(item.trail_linger_duration, 0.15), "tracer tuning " + item.display_name)
 	var target := game.bots[0]
 	var center: Vector2 = game.arena.get_node("Objectives/BossSpawn").global_position
 	pawn.global_position = center - Vector2.RIGHT * 390
@@ -71,6 +72,10 @@ func run() -> void:
 			for n in 6:
 				await physics_frame
 			check(projectile.frame == 1 and projectile.trail.visible and projectile.trail.get_child_count() == 1, "animated flight and ribbons")
+			check(is_equal_approx(projectile.trail.width, item.trail_width), "independent trail width " + item.display_name)
+			var trail := projectile.trail
+			var length := trail.get_point_position(0).distance_to(trail.get_point_position(1))
+			check(is_equal_approx(length, minf(projectile._travelled, item.trail_length)), "trail follows flight " + item.display_name)
 			for n in 10:
 				await physics_frame
 			check(target.health == hp - item.damage, "single hit on actor")

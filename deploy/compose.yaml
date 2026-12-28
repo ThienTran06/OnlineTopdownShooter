@@ -1,0 +1,43 @@
+name: topdownflag
+services:
+  app:
+    image: ${OUTPOST_IMAGE:?set OUTPOST_IMAGE in .env}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 13m
+    environment:
+      TOPDOWNFLAG_ORIGIN: https://${DOMAIN:?set DOMAIN in .env}
+      TRUSTED_PROXY: 172.30.70.2
+      MAX_ROOMS: 2
+    volumes:
+      - matches:/app/data
+    networks: [game]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ready',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 4
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+    networks:
+      game:
+        ipv4_address: 172.30.70.2
+    ports:
+      - "80:80"
+      - "443:443"
+networks:
+  game:
+    ipam:
+      config:
+        - subnet: 172.30.70.0/24
+volumes:
+  matches:
+  certs:
+  config:

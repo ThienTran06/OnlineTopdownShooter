@@ -1,20 +1,21 @@
+import { tr } from './locale.js';
 import React, { useEffect, useRef, useState } from 'react';
 import heroArt from './art/outpost-hero.webp';
 import heroArtSmall from './art/outpost-hero-small.webp';
 import mapArt from './art/outpost-aerial.webp';
-import gameplay from './outpost.jpg';
+
 import './landing.css';
 
-const locations = [
-  { name: 'Căn cứ Xanh', detail: 'Điểm xuất phát và nơi nộp cờ của đội Xanh.', x: '24%', y: '59%', team: 'blue' },
-  { name: 'Cầu trung tâm', detail: 'Nhịp cầu bắc qua kênh nối hai bờ Outpost.', x: '50%', y: '51%', team: 'bridge' },
-  { name: 'Căn cứ Đỏ', detail: 'Nơi đội Đỏ giữ lá cờ bạn cần mang về.', x: '77%', y: '45%', team: 'red' },
+const getLocations = () => [
+  { name: tr("Căn cứ Xanh"), detail: tr("Điểm xuất phát và nơi nộp cờ của đội Xanh."), x: '24%', y: '59%', team: 'blue' },
+  { name: tr("Cầu trung tâm"), detail: tr("Nhịp cầu bắc qua kênh nối hai bờ Outpost."), x: '50%', y: '51%', team: 'bridge' },
+  { name: tr("Căn cứ Đỏ"), detail: tr("Nơi đội Đỏ giữ lá cờ bạn cần mang về."), x: '77%', y: '45%', team: 'red' },
 ];
 
-const objectives = [
-  ['Tìm cờ đội Đỏ', 'Dùng WASD để di chuyển và nhìn minimap để định hướng. Nhấn F khi tới gần cờ.'],
-  ['Mang cờ về', 'Quay về căn cứ Xanh. Nếu cần thả cờ giữa đường, nhấn G.'],
-  ['Nộp cờ ghi điểm', 'Đứng trong vòng nộp của đội Xanh và giữ F trong 5 giây.'],
+const objectives = () => [
+  [tr("Tìm cờ đội Đỏ"), tr("Dùng WASD để di chuyển và nhìn minimap để định hướng. Nhấn F khi tới gần cờ.")],
+  [tr("Mang cờ về"), tr("Quay về căn cứ Xanh. Nếu cần thả cờ giữa đường, nhấn G.")],
+  [tr("Nộp cờ ghi điểm"), tr("Đứng trong vòng nộp của đội Xanh và giữ F trong 5 giây.")],
 ];
 
 function ScrollText({ as: Element, children }) {
@@ -37,6 +38,7 @@ function ScrollText({ as: Element, children }) {
 
 function OutpostMap({ scene }) {
   const [selected, setSelected] = useState(1);
+  const locations = getLocations();
   const location = locations[selected];
 
   function tilt(event) {
@@ -55,7 +57,7 @@ function OutpostMap({ scene }) {
   return <figure className="outpost-map">
     <div className="map-stage" ref={scene} onPointerMove={tilt} onPointerLeave={resetTilt}>
       <div className="map-plane">
-        <img src={mapArt} alt="Minh họa Outpost nhìn từ trên cao, có hai khu căn cứ nối qua một con kênh." loading="lazy" width="1672" height="941" />
+        <img src={mapArt} alt={tr("Minh họa Outpost nhìn từ trên cao, có hai khu căn cứ nối qua một con kênh.")} loading="lazy" width="1672" height="941" />
         <div className="map-grid" aria-hidden="true" />
         {locations.map(({ name, x, y, team }, index) => <span
           key={team}
@@ -66,7 +68,7 @@ function OutpostMap({ scene }) {
       </div>
     </div>
     <figcaption className="map-controls">
-      <div className="map-tabs" role="group" aria-label="Chọn vị trí ở Outpost">
+      <div className="map-tabs" role="group" aria-label={tr("Chọn vị trí ở Outpost")}>
         {locations.map(({ name, team }, index) => <button
           key={team}
           type="button"
@@ -171,14 +173,14 @@ export default function Landing() {
       <div className="cinema-scrim" />
       <div className="wrap cinema-inner">
         <div className="cinema-copy">
-          <p className="kicker"><i aria-hidden="true" /> Cướp cờ · Bắn súng góc nhìn từ trên xuống</p>
+          <p className="kicker"><i aria-hidden="true" /> {tr("Cướp cờ · Bắn súng góc nhìn từ trên xuống")}</p>
           <h1 id="game-title"><span>TOPDOWN</span><span>FLAG</span></h1>
-          <p className="cinema-intro">Vượt qua Outpost, lấy cờ đội Đỏ và mang về căn cứ Xanh.</p>
-          <a className="button cinema-cta" href="/play">Chơi ngay <span aria-hidden="true">→</span></a>
+          <p className="cinema-intro">{tr("Vượt qua Outpost, lấy cờ đội Đỏ và mang về căn cứ Xanh.")}</p>
+          <a className="button cinema-cta" href="/play">{tr("Chơi ngay")} <span aria-hidden="true">→</span></a>
         </div>
         <div className="cinema-caption">
-          <a href="#outpost"><span aria-hidden="true">↓</span> Khám phá Outpost</a>
-          <p>Outpost <span> / </span> Minh họa bối cảnh</p>
+          <a href="#outpost"><span aria-hidden="true">↓</span> {tr("Khám phá Outpost")}</a>
+          <p>Outpost <span> / </span> {tr("Minh họa bối cảnh")}</p>
         </div>
       </div>
     </section>
@@ -186,10 +188,10 @@ export default function Landing() {
       <div className="wrap">
         <div className="section-intro">
           <div>
-            <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">Bối cảnh</ScrollText></p>
-            <ScrollText as="h2">{['Tiền đồn', 'bên kia cầu.']}</ScrollText>
+            <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">{tr("Bối cảnh")}</ScrollText></p>
+            <ScrollText as="h2">{[tr("Tiền đồn"), tr("bên kia cầu.")]}</ScrollText>
           </div>
-          <ScrollText as="p">Outpost nằm hai bên một con kênh. Mỗi đội giữ cờ ở một bờ. Cây cầu giữa tiền đồn nối hai căn cứ và là nơi đường tiến công gặp đường rút về.</ScrollText>
+          <ScrollText as="p">{tr("Outpost nằm hai bên một con kênh. Mỗi đội giữ cờ ở một bờ. Cây cầu giữa tiền đồn nối hai căn cứ và là nơi đường tiến công gặp đường rút về.")}</ScrollText>
         </div>
         <OutpostMap scene={map} />
       </div>
@@ -197,30 +199,30 @@ export default function Landing() {
     <section id="cach-choi" className="briefing">
       <div className="wrap briefing-grid">
         <div>
-          <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">Cách chơi</ScrollText></p>
-          <ScrollText as="h2">{['Lấy cờ.', 'Đưa về.']}</ScrollText>
+          <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">{tr("Cách chơi")}</ScrollText></p>
+          <ScrollText as="h2">{[tr("Lấy cờ."), tr("Đưa về.")]}</ScrollText>
           <ol className="objectives">
-            {objectives.map(([title, detail]) => <li key={title}>
+            {objectives().map(([title, detail]) => <li key={title}>
               <ScrollText as="h3">{title}</ScrollText>
               <ScrollText as="p">{detail}</ScrollText>
             </li>)}
           </ol>
         </div>
         <figure className="gameplay-still" data-reveal>
-          <div><img src={gameplay} alt="Một trận TopdownFlag với minimap, hai đội và tỉ số ở phía trên." loading="lazy" width="1440" height="809" /></div>
-          <figcaption>Gameplay từ bản demo</figcaption>
+          <div><img src={heroArt} alt={tr("Tiền đồn Outpost")} loading="lazy" width="1440" height="809" /></div>
+          <figcaption>{tr("Outpost · Cướp cờ")}</figcaption>
         </figure>
       </div>
     </section>
     <section id="cam-hung" className="design-note">
       <div className="wrap section-intro">
         <div>
-          <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">Cảm hứng thiết kế</ScrollText></p>
-          <ScrollText as="h2">{['Trận đấu xoay', 'quanh lá cờ.']}</ScrollText>
+          <p className="kicker"><i aria-hidden="true" /> <ScrollText as="span">{tr("Cảm hứng thiết kế")}</ScrollText></p>
+          <ScrollText as="h2">{[tr("Trận đấu xoay"), tr("quanh lá cờ.")]}</ScrollText>
         </div>
         <div>
-          <ScrollText as="p">Góc nhìn từ trên xuống giúp người chơi đọc được lối đi và vật cản. Cướp cờ biến đường trở về thành nửa sau của cuộc rượt đuổi.</ScrollText>
-          <a className="button" href="/play">Vào Outpost <span aria-hidden="true">→</span></a>
+          <ScrollText as="p">{tr("Góc nhìn từ trên xuống giúp người chơi đọc được lối đi và vật cản. Cướp cờ biến đường trở về thành nửa sau của cuộc rượt đuổi.")}</ScrollText>
+          <a className="button" href="/play">{tr("Vào Outpost")} <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>

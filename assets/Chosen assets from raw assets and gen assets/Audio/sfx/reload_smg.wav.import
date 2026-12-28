@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bo7m5xi734wcv"
+path="res://.godot/imported/reload_smg.wav-3abe8aaa8dc8f791dff2ceb054d61460.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/reload_smg.wav"
+dest_files=["res://.godot/imported/reload_smg.wav-3abe8aaa8dc8f791dff2ceb054d61460.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

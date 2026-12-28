@@ -10,6 +10,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	visible = get_parent().visual.visible
+	modulate.a = get_parent().visual.modulate.a
 	_age += delta
 	if _age >= LIFETIME or not get_parent().alive:
 		queue_free()

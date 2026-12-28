@@ -1,18 +1,15 @@
 extends RefCounted
 ## Aim and cast use the same check. No actor moves until everyone has an exit.
+const Area := preload("res://game/weapons/effects/spell_area.gd")
 const TERRAIN := 5
 const PADDING := 8.0
 
 
 static func plan(combat: DemoCombat, spell: SpellCardDefinition, point: Vector2, angle := 0.0) -> Dictionary:
 	var space := combat.get_world_2d().direct_space_state
-	var footprint := RectangleShape2D.new()
-	footprint.size = spell.half_extents() * 2.0
 	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = footprint
-	query.transform = Transform2D(angle, point)
-	query.collision_mask = TERRAIN
-	if not space.intersect_shape(query, 1).is_empty():
+	var parts := Area.pieces(combat, spell, point, angle)
+	if parts.is_empty():
 		return {}
 
 	var moves: Array[Dictionary] = []
@@ -22,7 +19,7 @@ static func plan(combat: DemoCombat, spell: SpellCardDefinition, point: Vector2,
 			continue
 		var collider: CollisionShape2D = body.get_node("Collider")
 		var radius := (collider.shape as CircleShape2D).radius * collider.global_scale.x
-		if spell.covers((body.global_position - point).rotated(-angle), radius):
+		if Area.touches(parts, (body.global_position - point).rotated(-angle), radius):
 			moves.append({"body": body, "radius": radius})
 			exclude.append(body.get_rid())
 
@@ -32,7 +29,7 @@ static func plan(combat: DemoCombat, spell: SpellCardDefinition, point: Vector2,
 	for move in moves:
 		if not _reserve(space, query, moves, move, point, spell.half_extents(), angle):
 			return {}
-	return {"moves": moves}
+	return {"moves": moves, "parts": parts}
 
 
 static func _reserve(space: PhysicsDirectSpaceState2D, query: PhysicsShapeQueryParameters2D,

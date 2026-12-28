@@ -1,6 +1,8 @@
 class_name SustainedBeam
 extends Node2D
 
+const EffectView := preload("res://game/weapons/effects/effect_view.gd")
+
 var is_firing := false
 var _gun: Gun
 var _shooter: CharacterBody2D
@@ -16,6 +18,7 @@ var _has_contact := false
 var _contact_id := 0
 var _damage_time := 0.0
 var _debris_in := 0.0
+var _beam_audio: AudioStreamPlayer2D
 
 
 func begin(gun: Gun, shooter: CharacterBody2D, style: SustainedBeamDefinition, before_fire: Callable) -> void:
@@ -30,6 +33,12 @@ func begin(gun: Gun, shooter: CharacterBody2D, style: SustainedBeamDefinition, b
 
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(_gun):
+		queue_free()
+		return
+	if _shooter is DemoPawn and _shooter.get_parent() is DemoMatch and not _shooter.get_parent().allowed_followup(_shooter):
+		_gun.cancel_trigger()
+		return
 	_follow_muzzle()
 	_animation_time += delta
 	var charge_progress := clampf(_charge_time / _style.charge_duration, 0.0, 1.0)
@@ -41,14 +50,18 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			return
 		is_firing = true
+		_beam_audio = OutpostAudio.start_beam_loop(self, _shooter, _gun.definition)
+		# Release the shot into the world so hiding the wielder does not hide the beam.
+		if _shooter is DemoPawn:
+			reparent(_shooter.get_parent())
 		if _before_fire.is_valid():
 			_before_fire.call()
 		delta = maxf(0.0, delta - time_to_charge)
 
 	var burn_time := _gun.spend_beam_ammo(delta, _style.ammo_per_second)
 	if burn_time > 0.0:
-		if _shooter.has_method(&"reveal_use"):
-			_shooter.reveal_use()
+		if _shooter is DemoPawn:
+			_shooter.note_fire(_gun.muzzle.global_position)
 		_trace(burn_time)
 	if _gun.magazine_ammo == 0:
 		_gun.cancel_trigger()
@@ -103,15 +116,16 @@ func track_aim(target: Vector2, shooter_position: Vector2, current: float, delta
 
 
 func _draw() -> void:
-	if _style == null:
+	if _style == null or not is_instance_valid(_gun):
+		return
+	if not EffectView.intersects(self, maxf(175.0, _style.width * 2.5), _length):
 		return
 	var charge := clampf(_charge_time / _style.charge_duration, 0.0, 1.0)
-	var weapon_length := minf(115.0, global_position.distance_to(_gun.global_position))
-	_draw_ribbon(-weapon_length, 0.0, 10.0 + charge * 5.0, 40.0, 3.0)
-
 	var pulse := 1.0 + sin(_animation_time * 29.0) * 0.14
-	var core_radius := (5.0 + charge * 5.0) * pulse
-	_draw_core(core_radius)
+	if _gun.is_visible_in_tree():
+		var weapon_length := minf(115.0, global_position.distance_to(_gun.global_position))
+		_draw_ribbon(-weapon_length, 0.0, 10.0 + charge * 5.0, 40.0, 3.0)
+		_draw_core((5.0 + charge * 5.0) * pulse)
 	if not is_firing:
 		return
 	if _length > 0.0:
@@ -150,11 +164,11 @@ func _draw_ribbon(start: float, end: float, radius: float, wavelength: float, wi
 
 func _draw_core(radius: float) -> void:
 	var diamond := PackedVector2Array([Vector2(-radius, 0.0), Vector2(0.0, -radius), Vector2(radius, 0.0), Vector2(0.0, radius)])
-	draw_colored_polygon(diamond, _style.edge_color)
+	draw_primitive(diamond, [_style.edge_color], [])
 	var inner := PackedVector2Array()
 	for point in diamond:
 		inner.append(point * 0.62)
-	draw_colored_polygon(inner, _style.core_color)
+	draw_primitive(inner, [_style.core_color], [])
 
 
 func _draw_contact(pulse: float) -> void:

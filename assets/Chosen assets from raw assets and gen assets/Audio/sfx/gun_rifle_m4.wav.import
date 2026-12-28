@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dd5p2btnq2v14"
+path="res://.godot/imported/gun_rifle_m4.wav-70d1f468493cd64e13dfb83b8307f0b1.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/gun_rifle_m4.wav"
+dest_files=["res://.godot/imported/gun_rifle_m4.wav-70d1f468493cd64e13dfb83b8307f0b1.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

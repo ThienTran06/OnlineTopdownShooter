@@ -10,3 +10,8 @@
 public/*
 !public/game/
 !public/game/**
+!protocol.mjs
+!runtime/
+!runtime/**
+!scripts/
+!scripts/backup.mjs

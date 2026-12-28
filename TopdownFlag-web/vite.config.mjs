@@ -6,6 +6,7 @@ export default defineConfig({
     proxy: {
       // Express checks the browser origin against the original host for writes.
       '/api': { target: 'http://localhost:3001', changeOrigin: false },
+      '/arena': { target: 'ws://localhost:3001', ws: true, changeOrigin: false },
       '/game': 'http://localhost:3001',
     },
   },

@@ -5,16 +5,24 @@
 [ext_resource type="Resource" uid="uid://copybl7ig1vdm" path="res://game/weapons/pistols/pistol_violet_burst_t3.tres" id="burst"]
 [ext_resource type="Resource" uid="uid://xbewy4vg41is" path="res://game/weapons/pistols/pistol_violet_charge_t4.tres" id="charge"]
 [ext_resource type="Resource" uid="uid://bfx6kgvx0twj" path="res://game/weapons/rifles/rifle_t1_navy_copper.tres" id="copper"]
+[ext_resource type="Resource" uid="uid://p81cfoxs0a62" path="res://game/weapons/shared/cryo_t2.tres" id="cryo_t2"]
 [ext_resource type="Resource" uid="uid://bjskyp7a5cvyb" path="res://game/weapons/pistols/pistol_cyan_beam_t3.tres" id="cyan_beam"]
 [ext_resource type="Resource" uid="uid://wo313qnaryom" path="res://game/weapons/pistols/pistol_energy.tres" id="energy"]
+[ext_resource type="Resource" uid="uid://c83u21telmy1y" path="res://game/weapons/shared/explosion_card_t2.tres" id="explosion_card_t2"]
 [ext_resource type="Resource" uid="uid://f0vo756mfog" path="res://game/weapons/shared/frag_t1.tres" id="frag"]
+[ext_resource type="Resource" path="res://game/weapons/shared/haste_card_t2.tres" id="haste_card_t2"]
 [ext_resource type="Resource" path="res://game/weapons/shared/heal_card_t1.tres" id="heal_card"]
+[ext_resource type="Resource" path="res://game/weapons/shared/heal_card_t2.tres" id="heal_card_t2"]
 [ext_resource type="Resource" uid="uid://cr2nas3edak1x" path="res://game/weapons/pistols/pistol_violet_helix_t3.tres" id="helix"]
+[ext_resource type="Resource" uid="uid://cwvtu7thlitr" path="res://game/weapons/shared/he_t2.tres" id="he_t2"]
 [ext_resource type="Resource" uid="uid://d4nb1k0q74iof" path="res://game/weapons/rifles/rifle_t1_ice_blue.tres" id="ice"]
-[ext_resource type="Resource" path="res://game/weapons/shared/ice_wall_card_t2.tres" id="ice_card"]
+[ext_resource type="Resource" uid="uid://dgkwodkrxg31m" path="res://game/weapons/shared/ice_wall_card_t2.tres" id="ice_card"]
+[ext_resource type="Resource" uid="uid://dm2iubcm83dq" path="res://game/weapons/shared/ice_wall_card_t3.tres" id="ice_wall_card_t3"]
+[ext_resource type="Resource" uid="uid://cs4hx28p8gqw7" path="res://game/weapons/shared/incendiary_t3.tres" id="incendiary_t3"]
+[ext_resource type="Resource" path="res://game/weapons/shared/invisibility_card_t3.tres" id="invisibility_card_t3"]
 [ext_resource type="Resource" uid="uid://c54sdcy3p6hho" path="res://game/weapons/rifles/rifle_t2_jade_pulse.tres" id="jade"]
 [ext_resource type="Resource" uid="uid://d2eu838sxd5nm" path="res://game/weapons/shared/knife_t1.tres" id="knife"]
-[ext_resource type="Resource" path="res://game/weapons/rifles/rifle_t4_lunar_moth.tres" id="lunar"]
+[ext_resource type="Resource" uid="uid://bup6w8qvk3kgs" path="res://game/weapons/rifles/rifle_t4_lunar_moth.tres" id="lunar"]
 [ext_resource type="Resource" uid="uid://xgmyo8a8vjrh" path="res://game/weapons/pistols/pistol_t1_glock.tres" id="pistol_t1_glock"]
 [ext_resource type="Resource" uid="uid://b416si5ir8nq0" path="res://game/weapons/pistols/pistol_t2_beretta_92.tres" id="pistol_t2_beretta_92"]
 [ext_resource type="Resource" uid="uid://bhg0t0m1igme7" path="res://game/weapons/pistols/pistol_t2_m1911.tres" id="pistol_t2_m1911"]
@@ -33,7 +41,7 @@
 [ext_resource type="Resource" uid="uid://exq8yukhhbky" path="res://game/weapons/snipers/sniper_06_forest_green.tres" id="sniper6"]
 [ext_resource type="Resource" uid="uid://bsmw17jimtag3" path="res://game/weapons/snipers/sniper_07_olive_thumbhole.tres" id="sniper7"]
 [ext_resource type="Resource" uid="uid://dy2mc47wvgp4c" path="res://game/weapons/snipers/sniper_08_dark_steel.tres" id="sniper8"]
-[ext_resource type="Resource" path="res://game/weapons/snipers/sniper_t5_solar_phoenix.tres" id="solar"]
+[ext_resource type="Resource" uid="uid://by2j53sbjhe0y" path="res://game/weapons/snipers/sniper_t5_solar_phoenix.tres" id="solar"]
 [ext_resource type="Resource" uid="uid://cu60sidsndikt" path="res://game/weapons/shared/explosion_card_t1.tres" id="spell"]
 [ext_resource type="Resource" uid="uid://dwcutbqi68jkx" path="res://game/weapons/pistols/pistol_violet_t2.tres" id="violet"]
 
@@ -300,3 +308,67 @@ item_definition = ExtResource("pistol_t2_beretta_92")
 [node name="RedPistolBeretta92" parent="." unique_id=601496474 instance=ExtResource("point")]
 position = Vector2(15840, 2270)
 item_definition = ExtResource("pistol_t2_beretta_92")
+
+[node name="BlueMeteor" parent="." unique_id=1998475400 instance=ExtResource("point")]
+position = Vector2(780, 2530)
+item_definition = ExtResource("explosion_card_t2")
+
+[node name="RedMeteor" parent="." unique_id=574023429 instance=ExtResource("point")]
+position = Vector2(16590, 2530)
+item_definition = ExtResource("explosion_card_t2")
+
+[node name="BlueSanctuary" parent="." unique_id=56915649 instance=ExtResource("point")]
+position = Vector2(1010, 2530)
+item_definition = ExtResource("heal_card_t2")
+
+[node name="RedSanctuary" parent="." unique_id=1562449286 instance=ExtResource("point")]
+position = Vector2(16360, 2530)
+item_definition = ExtResource("heal_card_t2")
+
+[node name="BlueBastion" parent="." unique_id=1381439375 instance=ExtResource("point")]
+position = Vector2(1240, 2530)
+item_definition = ExtResource("ice_wall_card_t3")
+
+[node name="RedBastion" parent="." unique_id=1912486060 instance=ExtResource("point")]
+position = Vector2(16130, 2530)
+item_definition = ExtResource("ice_wall_card_t3")
+
+[node name="BlueVeil" parent="." unique_id=1790558438 instance=ExtResource("point")]
+position = Vector2(1470, 2530)
+item_definition = ExtResource("invisibility_card_t3")
+
+[node name="RedVeil" parent="." unique_id=20345594 instance=ExtResource("point")]
+position = Vector2(15900, 2530)
+item_definition = ExtResource("invisibility_card_t3")
+
+[node name="BlueTailwind" parent="." unique_id=1278966182 instance=ExtResource("point")]
+position = Vector2(780, 2760)
+item_definition = ExtResource("haste_card_t2")
+
+[node name="RedTailwind" parent="." unique_id=1491440824 instance=ExtResource("point")]
+position = Vector2(16590, 2760)
+item_definition = ExtResource("haste_card_t2")
+
+[node name="BlueConcussion" parent="." unique_id=29866751 instance=ExtResource("point")]
+position = Vector2(1010, 2760)
+item_definition = ExtResource("he_t2")
+
+[node name="RedConcussion" parent="." unique_id=1623075056 instance=ExtResource("point")]
+position = Vector2(16360, 2760)
+item_definition = ExtResource("he_t2")
+
+[node name="BlueIncendiary" parent="." unique_id=1991406449 instance=ExtResource("point")]
+position = Vector2(1240, 2760)
+item_definition = ExtResource("incendiary_t3")
+
+[node name="RedIncendiary" parent="." unique_id=1627050745 instance=ExtResource("point")]
+position = Vector2(16130, 2760)
+item_definition = ExtResource("incendiary_t3")
+
+[node name="BlueCryo" parent="." unique_id=1069105790 instance=ExtResource("point")]
+position = Vector2(1470, 2760)
+item_definition = ExtResource("cryo_t2")
+
+[node name="RedCryo" parent="." unique_id=823015185 instance=ExtResource("point")]
+position = Vector2(15900, 2760)
+item_definition = ExtResource("cryo_t2")

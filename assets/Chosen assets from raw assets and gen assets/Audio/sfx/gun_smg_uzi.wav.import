@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://db266qhmv8mn3"
+path="res://.godot/imported/gun_smg_uzi.wav-a3b20e391a292e14697a484528adfe80.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/gun_smg_uzi.wav"
+dest_files=["res://.godot/imported/gun_smg_uzi.wav-a3b20e391a292e14697a484528adfe80.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

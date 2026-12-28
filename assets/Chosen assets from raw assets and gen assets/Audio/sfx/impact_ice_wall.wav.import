@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cfp8v85ncv80w"
+path="res://.godot/imported/impact_ice_wall.wav-9a579233f813a5f73d64c6055576d50b.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/impact_ice_wall.wav"
+dest_files=["res://.godot/imported/impact_ice_wall.wav-9a579233f813a5f73d64c6055576d50b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

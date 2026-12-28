@@ -3,6 +3,12 @@ name: TopdownFlag Web CI/CD
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      soak:
+        description: "Run three complete two-room matches per load profile"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +21,7 @@ jobs:
   check:
     name: Lint, test and package
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: ${{ inputs.soak && 125 || 40 }}
     env:
       GODOT_VERSION: 4.7.2
     steps:
@@ -67,6 +73,8 @@ jobs:
           export_dir="$GITHUB_WORKSPACE/TopdownFlag-web/public/game"
           mkdir -p "$export_dir"
           "$godot" --headless --path "$GITHUB_WORKSPACE" --editor --import
+          GODOT_BIN="$godot" node TopdownFlag-web/scripts/check-godot.mjs
+          GODOT_BIN="$godot" node TopdownFlag-web/scripts/stage-runtime.mjs
           "$godot" --headless --path "$GITHUB_WORKSPACE" --export-release "Web Demo" "$export_dir/index.html"
           npm --prefix TopdownFlag-web run prepare:game
           test -s "$export_dir/index.wasm"
@@ -86,6 +94,20 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3001/game/index.html | grep -F 'outpost-bridge.js'
           curl --fail --silent --show-error http://127.0.0.1:3001/game/outpost-bridge.js | grep -F 'OutpostPage'
           curl --fail --silent --show-error --head http://127.0.0.1:3001/game/index.wasm | grep -i 'content-type: application/wasm'
+          curl -fsS http://127.0.0.1:3001/api/ready
+          curl -fsSI -H 'Accept-Encoding: gzip' http://127.0.0.1:3001/game/index.wasm | grep -i 'content-encoding: gzip'
+          export GODOT_BIN="$HOME/godot-editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          OUTPOST_TEST_URL=http://127.0.0.1:3001 node TopdownFlag-web/scripts/probe-room.mjs 4 35 10
+          docker logs topdownflag-smoke 2>&1 | grep -F 'PLAYING'
+          if docker logs topdownflag-smoke 2>&1 | grep -E 'SCRIPT ERROR|ERROR:|room stalled'; then exit 1; fi
+      - name: Repeated 5v5 matches with full match timers
+        if: github.event_name == 'workflow_dispatch' && inputs.soak
+        run: |
+          set -euo pipefail
+          export GODOT_BIN="$HOME/godot-editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          for seats in 10 4; do
+            node TopdownFlag-web/scripts/probe-series.mjs 3 "$seats" 720
+          done
       - name: Archive the tested image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker save topdownflag-web:ci | gzip -1 > topdownflag-image.tar.gz

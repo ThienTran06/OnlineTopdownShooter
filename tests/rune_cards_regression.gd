@@ -110,17 +110,19 @@ func run() -> void:
 	for expected in [180, 200]:
 		pawn.attack(center, true, false, combat)
 		pawn.tick(HEAL.cast_time + 0.01, combat)
+		pawn.tick(HEAL.healing_seconds, combat)
 		check(pawn.health == expected, "heal capped at 200")
 		pawn.tick(HEAL.cooldown + 0.01, combat)
 	check(pawn.cards.total() == 1, "two successful heals")
 	pawn.cards.clear()
 	pawn.cards.add(BLAST, 1)
 	pawn.select_stack(0)
-	# The second wall still separates the two actors. First verify that it blocks the cast.
+	# The second wall still separates the two actors. The spell may cross it.
 	pawn.global_position = center + Vector2(0, -230)
 	enemy.global_position = center + Vector2(0, 230)
 	pawn.attack(enemy.global_position, true, false, combat)
-	check(pawn._spell == null and pawn.cards.total() == 1, "cannot cast through ice")
+	check(pawn._spell == BLAST and pawn.cards.total() == 1, "can cast through ice")
+	pawn.cancel_cast()
 	for wall in get_nodes_in_group(&"ice_walls"):
 		wall._physics_process(ICE.wall_duration + 0.1)
 	await physics_frame

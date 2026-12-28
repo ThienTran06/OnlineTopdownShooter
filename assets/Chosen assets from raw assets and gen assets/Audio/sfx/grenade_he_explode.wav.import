@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dwinje105hwlp"
+path="res://.godot/imported/grenade_he_explode.wav-7ca9d8eafece4dd8178b3cca0f6bc294.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/grenade_he_explode.wav"
+dest_files=["res://.godot/imported/grenade_he_explode.wav-7ca9d8eafece4dd8178b3cca0f6bc294.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -8,7 +8,7 @@ const PREFIXES := ["súng phóng lựu ", "súng phun lửa ", "súng tiểu li�
 static func item_name(item: ItemDefinition) -> String:
 	if item == null:
 		return ""
-	var label := item.display_name.strip_edges()
+	var label := ArenaText.item_label(item,item.display_name.strip_edges())
 	if not item is GunDefinition:
 		return label
 	for prefix in PREFIXES:

@@ -37,7 +37,15 @@
 [ext_resource type="Script" uid="uid://clsbgts1pbb5h" path="res://game/weapons/pickups/loot_table.gd" id="table"]
 [ext_resource type="Resource" path="res://game/weapons/snipers/sniper_t5_solar_phoenix.tres" id="solar"]
 [ext_resource type="Resource" path="res://game/weapons/rifles/rifle_t4_lunar_moth.tres" id="lunar"]
+[ext_resource type="Resource" path="res://game/weapons/shared/explosion_card_t2.tres" id="explosion_card_t2"]
+[ext_resource type="Resource" path="res://game/weapons/shared/heal_card_t2.tres" id="heal_card_t2"]
+[ext_resource type="Resource" path="res://game/weapons/shared/ice_wall_card_t3.tres" id="ice_wall_card_t3"]
+[ext_resource type="Resource" path="res://game/weapons/shared/invisibility_card_t3.tres" id="invisibility_card_t3"]
+[ext_resource type="Resource" path="res://game/weapons/shared/haste_card_t2.tres" id="haste_card_t2"]
+[ext_resource type="Resource" path="res://game/weapons/shared/he_t2.tres" id="he_t2"]
+[ext_resource type="Resource" path="res://game/weapons/shared/incendiary_t3.tres" id="incendiary_t3"]
+[ext_resource type="Resource" path="res://game/weapons/shared/cryo_t2.tres" id="cryo_t2"]
 
 [resource]
 script = ExtResource("table")
-items = Array[ExtResource("item")]([ExtResource("0"), ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("jade"), ExtResource("12"), ExtResource("ice_card"), ExtResource("heal_card"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("18"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("smg_t2_mp5"), ExtResource("smg_t1_uzi"), ExtResource("smg_t3_p90"), ExtResource("rifle_t2_ak_47"), ExtResource("rifle_t1_m4"), ExtResource("rifle_t3_aug"), ExtResource("pistol_t1_glock"), ExtResource("pistol_t2_m1911"), ExtResource("pistol_t2_beretta_92"), ExtResource("solar"), ExtResource("lunar")])
+items = Array[ExtResource("item")]([ExtResource("0"), ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("jade"), ExtResource("12"), ExtResource("ice_card"), ExtResource("heal_card"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("18"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("smg_t2_mp5"), ExtResource("smg_t1_uzi"), ExtResource("smg_t3_p90"), ExtResource("rifle_t2_ak_47"), ExtResource("rifle_t1_m4"), ExtResource("rifle_t3_aug"), ExtResource("pistol_t1_glock"), ExtResource("pistol_t2_m1911"), ExtResource("pistol_t2_beretta_92"), ExtResource("solar"), ExtResource("lunar"), ExtResource("explosion_card_t2"), ExtResource("heal_card_t2"), ExtResource("ice_wall_card_t3"), ExtResource("invisibility_card_t3"), ExtResource("haste_card_t2"), ExtResource("he_t2"), ExtResource("incendiary_t3"), ExtResource("cryo_t2")])

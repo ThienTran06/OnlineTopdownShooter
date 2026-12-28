@@ -60,6 +60,14 @@ func run() -> void:
 	menu.map._gui_input(click)
 	check(pawn.global_position.distance_to(scene_center + Vector2(0,520)) < 140, "map click")
 	for item in game.loot_table.items:
+		# The catalog now exceeds both wheels. Verify full inventory rejection, then make room.
+		if (item is SpellCardDefinition or item is GrenadeDefinition) and not pawn.can_take(item):
+			var box := pawn.cards if item is SpellCardDefinition else pawn.grenades
+			var before := box.total()
+			menu.grant(item)
+			check(box.total() == before and not pawn.can_take(item), "full wheel does not overwrite items")
+			pawn.equip(3 if item is SpellCardDefinition else 4)
+			pawn.drop_stack(box.selected, false, game)
 		menu.grant(item)
 		check(pawn.active_item()==item, item.display_name)
 	menu.slot.select(1)

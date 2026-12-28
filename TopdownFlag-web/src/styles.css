@@ -122,8 +122,17 @@ nav { min-height: 4.3rem; justify-content: space-between; gap: 1rem; }
 .player-bar { justify-content: space-between; gap: .6rem; padding: .5rem .7rem; color: var(--muted); font-size: .76rem; }
 .player-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 .player-actions button { min-height: 44px; }
-.player:fullscreen { display: flex; flex-direction: column; border: 0; }
-.player:fullscreen .screen { flex: 1; min-height: 0; aspect-ratio: auto; }
+body:has(.player[data-size="expanded"], .player[data-size="fullscreen"]) { overflow: hidden; }
+.player:is([data-size="expanded"], [data-size="fullscreen"]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+}
+.player:not([data-size="inline"]) .screen { flex: 1; min-height: 0; aspect-ratio: auto; }
+.player[data-size="fullscreen"] .player-bar { display: none; }
 .sidebar section { border: 1px solid var(--line); padding: 1.05rem; background: var(--panel); }
 .sidebar section + section { margin-top: .75rem; }
 .sidebar h2 { font-size: 1.14rem; margin-bottom: .65rem; }
@@ -155,3 +164,17 @@ footer { min-height: 4.25rem; justify-content: space-between; border-top: 1px so
   *, *::before, *::after { transition: none !important; }
   .button:hover span, .button:active { transform: none; }
 }
+
+.choices {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.9rem;padding:1rem;}
+.choices .outline {background:#151c20ed;color:#fff}
+.choices p{flex-basis:100%;text-align:center}
+.roster {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;max-width:36rem;width:95%;margin:.5rem auto;font-size:clamp(.78rem,1.1vw,1rem);font-variant-numeric:tabular-nums}
+.roster>div>div {display:flex;justify-content:space-between;gap:6px;line-height:1.65;}
+.roster span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster span:last-child{flex:none}
+.roster>div:first-child b{color:#77dbff}
+.roster>div:last-child b{color:#ff8d84}
+.roster .self{color:#ffdc89;font-weight:700}
+.screen .match-end{overflow:auto;justify-content:safe center;gap:6px}
+.lang {color:#ffe3a1;border:1px solid #857357;border-radius:.3rem;padding:5px 7px;background:#221f19;font:inherit;cursor:pointer}
+@media(max-width:570px){.links a[href^="/#"]{display:none}}

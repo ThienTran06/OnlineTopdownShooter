@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dl8obx1it2xda"
+path="res://.godot/imported/gun_sniper_solar_phoenix_layered.wav-be5194d6569c04a4b3fe0e84ab91ca40.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/gun_sniper_solar_phoenix_layered.wav"
+dest_files=["res://.godot/imported/gun_sniper_solar_phoenix_layered.wav-be5194d6569c04a4b3fe0e84ab91ca40.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

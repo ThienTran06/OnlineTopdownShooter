@@ -1,4 +1,6 @@
 extends CharacterBody2D
+
+const EffectView := preload("res://game/weapons/effects/effect_view.gd")
 ## All gameplay runs on physics ticks. One attack alternates with one telegraph.
 enum State { GUARD, TRACK, SWEEP, RETURNING, DOWN }
 const BULLET := preload("res://game/weapons/projectiles/projectile.tscn")
@@ -28,6 +30,10 @@ var frost := preload("res://game/weapons/effects/frost_slow.gd").new()
 var state := State.GUARD
 var home: Vector2
 var target: DemoPawn
+var suppressing := false
+var _heard := Vector2.ZERO
+var _listen_at := 0.0
+
 var combat: DemoCombat
 var _clock := 0.0
 var _idle := 0.0
@@ -41,12 +47,15 @@ var _sweep_axis := 0.0
 var _next_sweep := false
 var _since_shot := INF
 var _hit_flash := 0.0
+var _minigun_audio: AudioStreamPlayer2D
 
 
 func _ready() -> void:
 	home = global_position
 	health = max_health
 	flash_art.color = bullet.muzzle_flash_color
+	preload("res://game/arena/web_static_polygon.gd").prepare(flash_art)
+	preload("res://game/arena/web_static_polygon.gd").prepare(flash_art.get_node("Core"))
 	flash_art.scale = Vector2.ONE * bullet.muzzle_flash_scale
 
 
@@ -66,6 +75,7 @@ func take_damage(attack: Dictionary, amount: float, _point: Vector2) -> bool:
 	var shooter := instance_from_id(attack.source) as DemoPawn if is_instance_id_valid(attack.source) else null
 	if health <= 0:
 		state = State.DOWN
+		_stop_minigun_audio()
 		collision_layer = 0
 		set_physics_process(false)
 		get_parent().boss_defeated(self, shooter)
@@ -75,27 +85,40 @@ func take_damage(attack: Dictionary, amount: float, _point: Vector2) -> bool:
 	return true
 
 
+func _aim_point() -> Vector2:
+	return _heard if suppressing else target.global_position
+
+
 func _choose_target() -> DemoPawn:
 	while not _threat.is_empty() and _clock - _threat.front().at > settings.threat_window:
 		_threat.pop_front()
 	var totals := {}
 	for hit in _threat:
 		totals[hit.id] = totals.get(hit.id, 0.0) + hit.damage
+	var indirect := false
 	var best: DemoPawn
 	var highest := -INF
 	for pawn in combat.pawns:
 		if not pawn.alive or pawn.spawn_protection > 0.0:
 			continue
-		var distance := global_position.distance_to(pawn.global_position)
+		var hidden := pawn.is_stealthed() or not combat.pawn_visible(global_position, pawn)
+		var observed := pawn.blind_point if hidden else pawn.global_position
+		if not observed.is_finite() or not combat.wall_hit(global_position, observed).is_empty():
+			continue
+		var distance := global_position.distance_to(observed)
 		var recent: float = totals.get(pawn.get_instance_id(), 0.0)
 		if distance > (settings.retaliation_radius if recent > 0.0 else settings.aggro_radius):
 			continue
-		if not combat.can_see_boss_target(global_position, pawn):
+		if best != null and not indirect and hidden:
 			continue
 		var score := recent - distance * 0.00001
-		if score > highest:
+		if score > highest or (indirect and not hidden):
+			indirect = hidden
 			best = pawn
 			highest = score
+	if indirect and (not suppressing or best != target):
+		_listen_at = 0
+	suppressing = indirect
 	return best
 
 
@@ -118,8 +141,10 @@ func _pursue(offset: Vector2) -> void:
 
 
 func _return_home(delta: float) -> void:
+	_stop_minigun_audio()
 	state = State.RETURNING
 	target = null
+	suppressing = false
 	_threat.clear()
 	health = minf(max_health, health + settings.regen_per_second * delta)
 	while not _return_corners.is_empty() and global_position.distance_to(_return_corners[-1]) < 2.0:
@@ -138,13 +163,22 @@ func _return_home(delta: float) -> void:
 		_next_sweep = false
 
 
+func _stop_minigun_audio() -> void:
+	if is_instance_valid(_minigun_audio):
+		_minigun_audio.stop()
+		_minigun_audio.queue_free()
+		_minigun_audio = null
+
+
 func _prepare() -> void:
+	_stop_minigun_audio()
 	state = State.SWEEP if _next_sweep and health <= max_health * settings.mixed_at else State.TRACK
 	_next_sweep = state == State.TRACK
 	_windup = settings.warning_seconds
 	_elapsed = 0.0
 	_shot_in = 0.0
-	_sweep_axis = global_position.direction_to(target.global_position).angle()
+	_sweep_axis = global_position.direction_to(_aim_point()).angle()
+	OutpostAudio.play_world(self, global_position, &"boss_minigun_windup", 0.04, -1.0, 2600.0)
 
 
 func _face(angle: float, delta: float) -> void:
@@ -175,10 +209,11 @@ func _physics_process(delta: float) -> void:
 		_return_home(delta)
 		return
 	_think_in -= delta
-	if _think_in <= 0.0 or (target != null and not target.alive):
+	if _think_in <= 0.0 or (target != null and (not target.alive or suppressing != (target.is_stealthed() or not combat.pawn_visible(global_position, target)))):
 		_think_in = settings.evaluate_every
 		target = _choose_target()
 	if target == null:
+		_stop_minigun_audio()
 		velocity = Vector2.ZERO
 		state = State.GUARD
 		_idle += delta
@@ -186,21 +221,27 @@ func _physics_process(delta: float) -> void:
 			_return_home(delta)
 		return
 	_idle = 0.0
+	if suppressing and _clock >= _listen_at:
+		_heard = target.blind_point + Vector2.from_angle(randf() * TAU) * randf_range(24, 90)
+		_listen_at = _clock + randf_range(0.4, 0.6)
+		_sweep_axis = global_position.direction_to(_heard).angle()
 	if state == State.GUARD:
 		_prepare()
-	var offset := target.global_position - global_position
+	var offset := _aim_point() - global_position
 	var sweeping := state == State.SWEEP
 	var angle := offset.angle()
 	if sweeping:
 		angle = _sweep_axis + deg_to_rad(settings.sweep_angle) * (clampf(_elapsed / settings.attack_seconds, 0, 1) - 0.5)
 	_face(angle, delta)
-	if sweeping:
+	if sweeping or suppressing:
 		velocity = Vector2.ZERO
 	else:
 		_pursue(offset)
 	if _windup > 0.0:
 		_windup = maxf(0.0, _windup - delta)
 		return
+	if not is_instance_valid(_minigun_audio):
+		_minigun_audio = OutpostAudio.start_boss_minigun_loop(self)
 	_elapsed += delta
 	_shot_in -= delta
 	if _shot_in <= 0:
@@ -228,10 +269,12 @@ func _fire() -> void:
 
 
 func _draw() -> void:
+	if not EffectView.intersects(self, maxf(860.0, to_local(muzzle.global_position).length() + 16.0)):
+		return
 	if state == State.RETURNING:
 		draw_arc(Vector2.ZERO, 132, 0, TAU, 36, Color("#75eeae"), 6)
 		return
-	if target == null:
+	if target == null and not suppressing:
 		return
 	var angle: float = rig.rotation + PI/2
 	if _windup > 0:

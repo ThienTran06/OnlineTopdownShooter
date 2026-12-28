@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d0x7bjgsp6pbu"
+path="res://.godot/imported/grenade_smoke_pop.ogg-ba4d4acd40c95bcbd4475c6efb22611f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/grenade_smoke_pop.ogg"
+dest_files=["res://.godot/imported/grenade_smoke_pop.ogg-ba4d4acd40c95bcbd4475c6efb22611f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

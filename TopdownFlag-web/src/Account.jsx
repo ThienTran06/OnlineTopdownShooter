@@ -1,3 +1,4 @@
+import { tr } from './locale.js';
 import { useState } from 'react';
 import { api, errorMessage } from './api.js';
 import './account.css';
@@ -23,13 +24,13 @@ function afterAuthentication() {
 export function PrivatePage({ session, children }) {
   if (session.data) return children;
   return <main className="wrap account-page" id="noi-dung">
-    {session.loading ? <p role="status">Đang kiểm tra đăng nhập…</p> : (!session.error || session.error.status === 401) ? <>
-      <h1>Đăng nhập</h1>
-      <p className="page-note">Đăng nhập để xem và lưu lịch sử trận của bạn.</p>
-      <a className="button" href={loginLink()}>Đăng nhập</a>
+    {session.loading ? <p role="status">{tr("Đang kiểm tra đăng nhập…")}</p> : (!session.error || session.error.status === 401) ? <>
+      <h1>{tr("Đăng nhập")}</h1>
+      <p className="page-note">{tr("Đăng nhập để xem và lưu lịch sử trận của bạn.")}</p>
+      <a className="button" href={loginLink()}>{tr("Đăng nhập")}</a>
     </> : <>
       <p role="alert">{errorMessage(session.error)}</p>
-      <button type="button" className="outline" onClick={session.retry}>Thử lại</button>
+      <button type="button" className="outline" onClick={session.retry}>{tr("Thử lại")}</button>
     </>}
   </main>;
 }
@@ -38,7 +39,7 @@ export function Account({ registration, user }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const destination = afterAuthentication();
-  const accept = registration ? 'Tạo tài khoản' : 'Đăng nhập';
+  const accept = registration ? tr("Tạo tài khoản") : tr("Đăng nhập");
   const otherPage = registration ? '/login' : '/register';
   const field = formFields[error?.code];
 
@@ -61,14 +62,14 @@ export function Account({ registration, user }) {
 
   return <main className="wrap account-page" id="noi-dung">
     <div className="account-card">
-      <h1>{registration ? 'Đăng ký' : 'Đăng nhập'}</h1>
+      <h1>{registration ? tr("Đăng ký") : tr("Đăng nhập")}</h1>
       {user ? <>
-        <p className="page-note">Bạn đang đăng nhập với tên {user.displayName}.</p>
-        <a href={destination} className="button">Tiếp tục</a>
+        <p className="page-note">{tr("Bạn đang đăng nhập với tên")} {user.displayName}.</p>
+        <a href={destination} className="button">{tr("Tiếp tục")}</a>
       </> : <>
         <form className="account-form" onSubmit={submit}>
           {registration && <label htmlFor="displayName">
-            Tên hiển thị
+            {tr("Tên hiển thị")}
             <input name="displayName" id="displayName" autoComplete="nickname" required minLength={2} maxLength={60}
               aria-invalid={field === 'displayName'} aria-describedby={field === 'displayName' ? 'account-error' : undefined} />
             {field === 'displayName' && <span id="account-error" className="form-error" role="alert">{errorMessage(error)}</span>}
@@ -80,23 +81,23 @@ export function Account({ registration, user }) {
             {field === 'email' && <span id="account-error" className="form-error" role="alert">{errorMessage(error)}</span>}
           </label>
           <label htmlFor="password">
-            Mật khẩu
+            {tr("Mật khẩu")}
             <input name="password" id="password" type="password" autoComplete={registration ? 'new-password' : 'current-password'}
               required minLength={registration ? 12 : undefined} maxLength={128}
               aria-invalid={field === 'password'}
               aria-describedby={field === 'password' ? 'account-error' : registration ? 'password-tip' : undefined} />
             {field === 'password'
               ? <span id="account-error" className="form-error" role="alert">{errorMessage(error)}</span>
-              : registration && <span id="password-tip" className="field-tip">Tối thiểu 12 ký tự.</span>}
+              : registration && <span id="password-tip" className="field-tip">{tr("Tối thiểu 12 ký tự.")}</span>}
           </label>
           {error && !field && <p className="form-error" role="alert">{errorMessage(error)}</p>}
-          <button type="submit" className="button" disabled={pending}>{pending ? 'Đang xử lý…' : accept}</button>
+          <button type="submit" className="button" disabled={pending}>{pending ? tr("Đang xử lý…") : accept}</button>
         </form>
         <p className="account-switch">
-          {registration ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
-          <a href={`${otherPage}?${new URLSearchParams({ next: destination })}`}>{registration ? 'Đăng nhập' : 'Đăng ký'}</a>
+          {registration ? tr("Đã có tài khoản?") : tr("Chưa có tài khoản?")}{' '}
+          <a href={`${otherPage}?${new URLSearchParams({ next: destination })}`}>{registration ? tr("Đăng nhập") : tr("Đăng ký")}</a>
         </p>
-        <a className="back" href="/play">Chơi thử với tư cách khách →</a>
+        <a className="back" href="/play">{tr("Chơi thử với tư cách khách →")}</a>
       </>}
     </div>
   </main>;

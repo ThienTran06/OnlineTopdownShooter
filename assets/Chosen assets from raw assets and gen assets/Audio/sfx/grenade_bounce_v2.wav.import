@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dtpctffmvg6jg"
+path="res://.godot/imported/grenade_bounce_v2.wav-5d446c4a58c9cfa71a3b8d4f963310ed.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/grenade_bounce_v2.wav"
+dest_files=["res://.godot/imported/grenade_bounce_v2.wav-5d446c4a58c9cfa71a3b8d4f963310ed.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

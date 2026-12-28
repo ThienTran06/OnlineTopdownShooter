@@ -2,11 +2,9 @@
 
 ## Tình trạng bản tích hợp
 
-Trình duyệt chạy Godot Web, có một người chơi, hai bot xanh và năm bot đỏ. Mỗi tab có một trận riêng. Express phục vụ trang, game và API. Tài khoản có thể lưu tỉ số cùng thời lượng, mở lại trong hồ sơ. SQLite lưu ở /app/data trong container. Khách chơi được mà không cần tài khoản.
+Đọc [hướng dẫn phát hành local A và B](outpost-release-ab.md) trước khi chạy. Outpost đã có Chơi với máy trên trình duyệt và Quick Play 5v5 qua máy chủ Godot. Hai chế độ lưu lịch sử riêng. Server ghép trận chuyển WebSocket ở đường dẫn `/arena/<ticket>` đến đúng phòng.
 
-[Website](../TopdownFlag-web/README.md) gửi lệnh chơi khi [Godot báo sẵn sàng](../game/playtest/web_round.gd). Mã runId phân biệt các lần chơi. Đóng trang hoặc rời trận giữa chừng sẽ không cộng vào thống kê. Nút thử lưu lại dùng cùng mã trận nếu trang còn mở. Nếu đóng trang lúc lưu thất bại, trình duyệt chưa có hàng đợi để gửi lại sau.
-
-Điểm của trận bot do trình duyệt báo. Chỉ dùng cho lịch sử cá nhân. Trước khi mở xếp hạng cần tách hẳn kết quả chính thức do máy chủ trận đấu xác nhận.
+Bốn mốc dưới đây mô tả lộ trình ban đầu. Thông số chạy và kết quả đo mới nhất nằm trong hướng dẫn trên. Cấu hình Docker chỉ chứa web cần bổ sung Godot và dự án máy chủ trước khi chạy Quick Play.
 
 ## Mốc 1. Cho người ngoài chơi bản bot qua HTTPS
 
@@ -67,7 +65,7 @@ play.example.com {
 
 ## Mốc 4. Hoàn thiện 5v5
 
-- Express ghép phòng, phân đội cân bằng, tối đa năm người mỗi bên, thêm bot bù chỗ trống theo cấu hình. Thử người vào giữa trận. Khi mất kết nối, giữ pawn 120 giây, xóa input và chỉ trả quyền điều khiển cho đúng người khi kết nối lại. Dọn phòng theo luật trận khi hết người thật.
+- Express ghép phòng, phân đội cân bằng, tối đa năm người mỗi bên, thêm bot bù chỗ trống theo cấu hình. Thử người vào giữa trận. Khi mất kết nối, giữ pawn 60 giây, xóa input và chỉ trả quyền điều khiển cho đúng người khi kết nối lại. Dọn phòng theo luật trận khi hết người thật.
 - Chuyển lần lượt súng và projectile, loot, loadout, dao, grenade, phép, tường băng, khói, boss và phần thưởng E sang quyết định từ server. Client dựng VFX từ sự kiện. Thử cùng nhặt một món, đổi súng còn đạn, chết giữa lúc niệm phép, mất kết nối khi đang cầm cờ.
 - Game server gửi kết quả đã xác nhận cho Express qua kênh nội bộ. Lưu kết quả một lần theo mã trận và người tham gia. Mở rộng dữ liệu cho nhiều người, màu đội, điểm cá nhân, thắng thua theo đội thực và phiên bản luật. Tách lịch sử đấu bot khỏi lịch sử PvP.
 - Chạy nhiều trận đủ 10 người, rồi tăng từng phòng. Đo thời gian xử lý tick, CPU, RAM, băng thông, độ trễ và tỉ lệ kết nối lại. Thử mất mạng, restart, lỗi lưu điểm và thay phiên bản. Chỉ mở thêm phòng khi còn đủ tài nguyên.

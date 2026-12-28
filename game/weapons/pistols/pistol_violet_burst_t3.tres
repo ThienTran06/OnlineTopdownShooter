@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("1_definition")
+projectile_range = 3500.0
 tier = 3
 damage = 20
 shot_interval = 0.38

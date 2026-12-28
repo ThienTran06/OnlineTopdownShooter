@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dsx4q51dhb8s8"
+path="res://.godot/imported/gun_smg_mp5.wav-98aaf50a0638cbf7d2dbe95e66bffab7.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/gun_smg_mp5.wav"
+dest_files=["res://.godot/imported/gun_smg_mp5.wav-98aaf50a0638cbf7d2dbe95e66bffab7.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

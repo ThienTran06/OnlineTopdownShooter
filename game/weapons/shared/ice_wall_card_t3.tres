@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SpellCardDefinition" format=3 uid="uid://dm2iubcm83dq"]
+
+[ext_resource type="Texture2D" uid="uid://lruwd5p3ks5x" path="res://assets/Chosen assets from raw assets and gen assets/Spell Cards/bastion_ranks.png" id="icon"]
+[ext_resource type="Script" uid="uid://xr74equxsxfy" path="res://game/weapons/shared/spell_card_definition.gd" id="script"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ikkmd"]
+atlas = ExtResource("icon")
+region = Rect2(80, 0, 40, 56)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+effect = 2
+footprint = 1
+rectangle_size = Vector2(780, 144)
+healing_seconds = null
+rank_strip = ExtResource("icon")
+wall_duration = 6.0
+slow_fraction = 0.25
+slow_seconds = 2.5
+rarity_stars = 3
+cast_range = 1500.0
+cast_time = 0.4
+cooldown = 1.0
+damage = 70
+display_name = "Tường băng II"
+inventory_icon = SubResource("AtlasTexture_ikkmd")
+drop_rank = 3

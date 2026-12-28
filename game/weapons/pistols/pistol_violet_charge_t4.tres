@@ -10,8 +10,8 @@
 
 [sub_resource type="Resource" id="ChargeSettings"]
 script = ExtResource("charge")
-charge_duration = 1.5
-orb_lifetime = 1.5
+charge_duration = 1.0
+orb_lifetime = 2.75
 orb_speed = 800.0
 preview_diameter = 60.0
 orb_diameter = 150.0
@@ -28,6 +28,7 @@ shot_interval = 0.8
 magazine_size = 4
 starting_reserve = 16
 reload_duration = 1.7
+projectile_range = 3500.0
 charge_shot = SubResource("ChargeSettings")
 charge_move_speed_percent = 75
 held_texture = ExtResource("held")

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dpuiv28m04p2m"
+path="res://.godot/imported/card_ice_wall_shatter.wav-e64cb9cb9fe5d5cf1ea9ddd467ff3db4.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/card_ice_wall_shatter.wav"
+dest_files=["res://.godot/imported/card_ice_wall_shatter.wav-e64cb9cb9fe5d5cf1ea9ddd467ff3db4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -10,7 +10,10 @@ const INK := Color("#07141fd9")
 var spell: SpellCardDefinition
 var status := SpellCardDefinition.Aim.READY
 var _pawn: DemoPawn
+var _parts := []
 var _aim: Vector2
+var hint_top := Vector2.INF
+var background_alpha := 1.0
 
 
 func update_aim(pawn: DemoPawn, combat: DemoCombat, aim: Vector2) -> void:
@@ -21,6 +24,8 @@ func update_aim(pawn: DemoPawn, combat: DemoCombat, aim: Vector2) -> void:
 	_pawn = pawn
 	_aim = aim
 	status = spell.aim_status(pawn, aim, combat)
+	_parts = [] if spell.targets_self() or status == SpellCardDefinition.Aim.TOO_FAR else combat.spell_parts(
+			spell, aim, pawn.ice_angle if spell.effect == SpellCardDefinition.Effect.ICE_WALL else 0.0)
 	show()
 	queue_redraw()
 
@@ -35,16 +40,22 @@ func _draw() -> void:
 	# Leave room for the card even with the arm pointing directly down.
 	var hand_clearance := 17.0 * _pawn.visual.global_scale.x * scale_px
 	var below := origin + Vector2.DOWN * (22.0 + hand_clearance)
+	below.y += 25 * _pawn.buff_order.size()
+	if hint_top.is_finite():
+		below = hint_top
 	if spell.targets_self():
 		var hint := spell.hint()
 		var highlight := MINT
 		if _pawn._spell != null:
-			hint = "Đang kích hoạt…"
+			hint = ArenaText.t("Đang kích hoạt…")
 		elif cooling:
-			hint = "Hồi chiêu  %.1f s" % _pawn._spell_cooldown
+			hint = ArenaText.t("Hồi chiêu  %.1f s") % _pawn._spell_cooldown
 			highlight = Color("#aabccb")
 		elif status == SpellCardDefinition.Aim.FULL_HEALTH:
-			hint = "Đã đầy HP"
+			hint = ArenaText.t("Đã đầy HP")
+			highlight = Color("#aabccb")
+		elif status == SpellCardDefinition.Aim.ALREADY_ACTIVE:
+			hint = ArenaText.t("Đang có hiệu lực")
 			highlight = Color("#aabccb")
 		_hint(below, hint, highlight, true)
 		return
@@ -57,7 +68,7 @@ func _draw() -> void:
 	if cooling and status == SpellCardDefinition.Aim.READY:
 		tint = Color("#b1bfd0")
 	var reach := spell.cast_range * scale_px
-	draw_circle(origin, reach, Color(RANGE, 0.028))
+	draw_circle(origin, reach, Color(RANGE, 0.028 * background_alpha))
 	draw_arc(origin, reach, 0, TAU, 128, Color(INK, 0.42), 3.0, true)
 	draw_arc(origin, reach, 0, TAU, 128, Color(RANGE, 0.68), 1.2, true)
 	for k in 24:
@@ -69,17 +80,28 @@ func _draw() -> void:
 		draw_circle(edge, 3.8, INK)
 		draw_circle(edge, 2.5, tint)
 
-	if spell.is_rectangle():
+	if not _parts.is_empty():
+		var rotation_angle := _pawn.ice_angle if spell.effect == SpellCardDefinition.Effect.ICE_WALL else 0.0
+		draw_set_transform(target, rotation_angle)
+		for poly: PackedVector2Array in _parts:
+			var shape := Transform2D.IDENTITY.scaled(Vector2.ONE * scale_px) * poly
+			draw_colored_polygon(shape, Color(tint, 0.15))
+			shape.append(shape[0])
+			draw_polyline(shape, INK, 3.0, true)
+			draw_polyline(shape, tint, 1.6, true)
+		draw_set_transform(Vector2.ZERO)
+		extent.y = absf(sin(rotation_angle)) * extent.x + absf(cos(rotation_angle)) * extent.y
+	elif spell.is_rectangle():
 		var angle := _pawn.ice_angle if spell.effect == SpellCardDefinition.Effect.ICE_WALL else 0.0
 		draw_set_transform(target, angle)
 		var area := Rect2(-extent, 2.0 * extent)
-		draw_rect(area, Color(tint, 0.12))
+		draw_rect(area, Color(tint, 0.12 * background_alpha))
 		draw_rect(area, INK, false, 3.5)
 		draw_rect(area, tint, false, 1.6)
 		draw_set_transform(Vector2.ZERO)
 		extent.y = absf(sin(angle)) * extent.x + absf(cos(angle)) * extent.y
 	else:
-		draw_circle(target, extent.x, Color(tint, 0.12))
+		draw_circle(target, extent.x, Color(tint, 0.12 * background_alpha))
 		draw_arc(target, extent.x, 0, TAU, 80, INK, 3.6, true)
 		draw_arc(target, extent.x, 0, TAU, 80, tint, 1.65, true)
 		for k in 4:
@@ -94,16 +116,16 @@ func _draw() -> void:
 			var diagonal := Vector2(side, 1) * 5.0
 			draw_line(target - diagonal, target + diagonal, INVALID, 2, true)
 	if spell.effect == SpellCardDefinition.Effect.ICE_WALL:
-		_hint(below, "Xoay", RANGE, true, true)
+		_hint(below, ArenaText.t("Xoay"), RANGE, true, true)
 	var caption := ""
 	if status == SpellCardDefinition.Aim.TOO_FAR:
-		caption = "Ngoài tầm"
+		caption = ArenaText.t("Ngoài tầm")
 	elif status == SpellCardDefinition.Aim.BLOCKED:
-		caption = "Bị chắn"
+		caption = ArenaText.t("Bị chắn")
 	elif status == SpellCardDefinition.Aim.NO_SPACE:
-		caption = "Không đủ chỗ"
+		caption = ArenaText.t("Không đủ chỗ")
 	elif cooling:
-		caption = "Hồi chiêu  %.1f s" % _pawn._spell_cooldown
+		caption = ArenaText.t("Hồi chiêu  %.1f s") % _pawn._spell_cooldown
 	if not caption.is_empty():
 		var offset := extent.y + 17.0
 		_hint(target + Vector2.DOWN * (offset if target.y + offset < size.y - 14 else -offset), caption, tint, false)
@@ -111,16 +133,16 @@ func _draw() -> void:
 
 func _hint(center: Vector2, text: String, tint: Color, mouse: bool, middle := false) -> void:
 	const bindings := preload("res://game/ui/bindings.gd")
-	if mouse and middle and (bindings.label("rotate_ice_left")!="Lăn ↑" or bindings.label("rotate_ice_right")!="Lăn ↓"):
+	if mouse and middle and (bindings.label("rotate_ice_left")!=ArenaText.t("Lăn ↑") or bindings.label("rotate_ice_right")!=ArenaText.t("Lăn ↓")):
 		text = "%s / %s   %s" % [bindings.label("rotate_ice_left"),bindings.label("rotate_ice_right"),text]
 		mouse = false
-	elif mouse and not middle and bindings.label("fire")!="Chuột trái":
+	elif mouse and not middle and bindings.code(InputMap.action_get_events("fire").front()) != -1:
 		text = bindings.label("fire")+"   "+text
 		mouse = false
 	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + (45 if mouse else 20)
 	var upper_left := (center - Vector2(width, 28) * 0.5).clamp(Vector2(4, 4), (size - Vector2(width + 4, 32)).max(Vector2(4, 4))).round()
 	var box := Rect2(upper_left, Vector2(width, 28))
-	draw_rect(box, INK)
+	draw_rect(box, Color(INK, INK.a * background_alpha))
 	draw_rect(Rect2(upper_left, Vector2(2, 28)), tint)
 	if mouse:
 		var at := upper_left + Vector2(10, 4)

@@ -33,8 +33,8 @@ func run() -> void:
 	var p := game.player
 	var ally := game.bots[5]
 	var foe := game.bots[0]
-	check(layer.allies.size()==2 and ally in layer.allies and not foe in layer.allies,"names on both allies only")
-	check(ally.callsign=="Bot xanh 1" and game.bots[6].callsign=="Bot xanh 2","number by team")
+	check(layer.allies.size()==4 and ally in layer.allies and not foe in layer.allies,"names on four allies only")
+	check(ally.callsign!="" and ally.callsign!=game.bots[6].callsign,"unique name")
 	p.position = Vector2(4700,2500)
 	ally.position = p.position+Vector2(180,0)
 	foe.position = p.position+Vector2(450,0)
@@ -96,10 +96,8 @@ func run() -> void:
 	check(prefs.swap=="drop_flag","detect conflict")
 	prefs._accept_swap()
 	check(prefs.draft.keys.claim_reward[0]==KEY_G and prefs.draft.keys.drop_flag[0]==KEY_E,"swap actions")
-	prefs._capture("claim_reward",1)
-	prefs.listen(key(KEY_Q))
-	check(prefs.draft.keys.claim_reward[1]==KEY_Q,"secondary shortcut")
-	prefs._capture("claim_reward",1)
+	check(prefs.draft.keys.claim_reward.size()==1,"no secondary shortcut")
+	prefs._capture("claim_reward",0)
 	prefs.listen(key(KEY_ESCAPE))
 	check(prefs.capture=="" and paused,"escape capture without leaving menu")
 	prefs.cancel()

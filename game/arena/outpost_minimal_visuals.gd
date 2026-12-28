@@ -71,23 +71,23 @@ extends Node2D
 	set(value):
 		water_ripple_color = value
 		queue_redraw()
-@export var boss_step_color := Color("#dfb97c"):
+@export var boss_step_color := Color("#4a535e"):
 	set(value):
 		boss_step_color = value
 		queue_redraw()
-@export var boss_sand_color := Color("#c79a5b"):
+@export var boss_sand_color := Color("#3b434d"):
 	set(value):
 		boss_sand_color = value
 		queue_redraw()
-@export var boss_core_color := Color("#d8a863"):
+@export var boss_core_color := Color("#313842"):
 	set(value):
 		boss_core_color = value
 		queue_redraw()
-@export var boss_sigil_color := Color("#7d582b"):
+@export var boss_sigil_color := Color("#f2c44d"):
 	set(value):
 		boss_sigil_color = value
 		queue_redraw()
-@export var boss_outline_color := Color("#2a2115"):
+@export var boss_outline_color := Color("#141920"):
 	set(value):
 		boss_outline_color = value
 		queue_redraw()
@@ -194,14 +194,30 @@ const _LEFT_CLEARINGS_NORM := [
 func _ready() -> void:
 	# Floor at -15, death markers at -14, solid cover at -13.
 	if not Engine.is_editor_hint():
+		# Separate CanvasItems let the renderer cull distant artwork without
+		# cutting polygons or seams. Keep the original painter's order.
+		_region(_draw_single_team_base, [&"Blue", true])
+		_region(_draw_single_team_base, [&"Red", false])
+		for deck in bridge_decks():
+			_region(_draw_single_bridge, [deck])
+		_region(_draw_boss_island)
+		_region(_draw_river)
+		_region(_draw_team_objectives, [get_node_or_null("../Objectives/Blue"), blue_team_color])
+		_region(_draw_team_objectives, [get_node_or_null("../Objectives/Red"), red_team_color])
 		var cover := Node2D.new()
 		cover.name = "SolidCover"
 		cover.z_index = 2
-		cover.draw.connect(_draw_walls.bind(cover))
-		cover.draw.connect(_draw_covers.bind(cover))
 		add_child(cover)
+		_draw_walls(cover)
+		_draw_covers(cover)
 	_update_collision_overlays()
 	queue_redraw()
+
+
+func _region(paint: Callable, args: Array = []) -> void:
+	var tile := Node2D.new()
+	tile.draw.connect(paint.bindv(args + [tile]))
+	add_child(tile)
 
 
 func _update_collision_overlays() -> void:
@@ -236,12 +252,12 @@ func _draw() -> void:
 	_draw_grass_and_clearings()
 	_draw_grass_grid()
 	_draw_tactical_markings()
-	_draw_bases()
-	_draw_bridges()
-	_draw_boss_island()
-	_draw_river()
-	_draw_objectives()
 	if Engine.is_editor_hint():
+		_draw_bases()
+		_draw_bridges()
+		_draw_boss_island(self)
+		_draw_river(self)
+		_draw_objectives()
 		_draw_walls(self)
 		_draw_covers(self)
 
@@ -271,6 +287,9 @@ func _draw_closed_clearing(pts: PackedVector2Array) -> void:
 func _draw_grass_grid() -> void:
 	if grid_cell_size <= 8.0:
 		return
+	# Under fractional zoom a line narrower than one screen pixel may vanish.
+	# Web hairlines keep every cell visible across window sizes.
+	var web := OS.has_feature("web")
 	var cols := int(ceil(map_size.x / grid_cell_size))
 	var rows := int(ceil(map_size.y / grid_cell_size))
 
@@ -281,7 +300,7 @@ func _draw_grass_grid() -> void:
 			Vector2(x, 0.0),
 			Vector2(x, map_size.y),
 			grid_major_color if is_major else grid_minor_color,
-			3.0 if is_major else 1.5,
+			-1.0 if web else (3.0 if is_major else 1.5),
 			false
 		)
 
@@ -292,7 +311,7 @@ func _draw_grass_grid() -> void:
 			Vector2(0.0, y),
 			Vector2(map_size.x, y),
 			grid_major_color if is_major else grid_minor_color,
-			3.0 if is_major else 1.5,
+			-1.0 if web else (3.0 if is_major else 1.5),
 			false
 		)
 
@@ -313,23 +332,23 @@ func _draw_tactical_markings() -> void:
 	var mid_y := map_size.y * 0.5
 
 	# Trục dẫn hướng trung lộ mờ nối hai bên FlagBase tới đảo Boss.
-	_draw_dashed_line(Vector2(2800.0, mid_y), Vector2(6400.0, mid_y), tactical_line_color, 4.0, 36.0, 28.0)
-	_draw_dashed_line(Vector2(map_size.x - 2800.0, mid_y), Vector2(map_size.x - 6400.0, mid_y), tactical_line_color, 4.0, 36.0, 28.0)
+	_draw_dashed_line(self, Vector2(2800.0, mid_y), Vector2(6400.0, mid_y), tactical_line_color, 4.0, 36.0, 28.0)
+	_draw_dashed_line(self, Vector2(map_size.x - 2800.0, mid_y), Vector2(map_size.x - 6400.0, mid_y), tactical_line_color, 4.0, 36.0, 28.0)
 
 	# Đường dẫn hướng mảnh từ 2 cổng base ra hướng 2 cầu.
 	for side_dir: float in [-1.0, 1.0]:
 		var gate_x := 2300.0 if side_dir > 0.0 else map_size.x - 2300.0
 		var bridge_entry_x := 7000.0 if side_dir > 0.0 else map_size.x - 7000.0
-		_draw_dashed_line(Vector2(gate_x, 540.0), Vector2(bridge_entry_x, 1314.0), tactical_line_color, 3.5, 30.0, 34.0)
-		_draw_dashed_line(Vector2(gate_x, 6768.0), Vector2(bridge_entry_x, 6048.0), tactical_line_color, 3.5, 30.0, 34.0)
+		_draw_dashed_line(self, Vector2(gate_x, 540.0), Vector2(bridge_entry_x, 1314.0), tactical_line_color, 3.5, 30.0, 34.0)
+		_draw_dashed_line(self, Vector2(gate_x, 6768.0), Vector2(bridge_entry_x, 6048.0), tactical_line_color, 3.5, 30.0, 34.0)
 
 
 func _draw_bases() -> void:
-	_draw_single_team_base(&"Blue", true)
-	_draw_single_team_base(&"Red", false)
+	_draw_single_team_base(&"Blue", true, self)
+	_draw_single_team_base(&"Red", false, self)
 
 
-func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
+func _draw_single_team_base(team_name: StringName, is_left: bool, target: Node2D) -> void:
 	var team_node := get_node_or_null("../Objectives/" + String(team_name))
 	var team_color := blue_team_color if is_left else red_team_color
 	var base_rect := Rect2(0.0, 0.0, 2016.0, map_size.y) if is_left else Rect2(map_size.x - 2016.0, 0.0, 2016.0, map_size.y)
@@ -342,21 +361,27 @@ func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
 			base_rect = Rect2(team_area.position - sz * 0.5, sz)
 
 	# Nền sàn base xanh-đen phẳng + lưới gạch kiến trúc mảnh.
-	draw_rect(base_rect, base_floor_color, true)
+	# Extend only the floor to the wall. TeamArea still defines the gameplay bonuses.
+	var front := _wall_bounds("Body09" if is_left else "Body10")
+	var floor_rect := base_rect
+	if front.has_area():
+		floor_rect = base_rect.expand(Vector2(front.get_center().x, base_rect.get_center().y))
+	target.draw_rect(floor_rect, base_floor_color, true)
 	var step := grid_cell_size
+	var grid_width := -1.0 if OS.has_feature("web") else 2.0
 	var x := floorf(base_rect.position.x / step) * step
 	while x <= base_rect.end.x:
 		if x >= base_rect.position.x:
-			draw_line(Vector2(x, base_rect.position.y), Vector2(x, base_rect.end.y), base_grid_color, 2.0, false)
+			target.draw_line(Vector2(x, base_rect.position.y), Vector2(x, base_rect.end.y), base_grid_color, grid_width, false)
 		x += step
 	var y := step
 	while y < base_rect.end.y:
-		draw_line(Vector2(base_rect.position.x, y), Vector2(base_rect.end.x, y), base_grid_color, 2.0, false)
+		target.draw_line(Vector2(floor_rect.position.x, y), Vector2(floor_rect.end.x, y), base_grid_color, grid_width, false)
 		y += step
 
 	# Vạch định giới TeamArea bên trong căn cứ.
 	var border_x := base_rect.end.x - 10.0 if is_left else base_rect.position.x + 10.0
-	draw_line(
+	target.draw_line(
 		Vector2(border_x, 140.0),
 		Vector2(border_x, map_size.y - 140.0),
 		Color(team_color.r, team_color.g, team_color.b, 0.18),
@@ -364,7 +389,7 @@ func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
 		false
 	)
 
-	# Polish 2 cổng ra vào Bắc & Nam dựa theo GateMarkers.
+	# Gate art follows the actual openings.
 	var gate_markers := team_node.get_node_or_null("GateMarkers") if team_node != null else null
 	var gate_positions: Array[Vector2] = [
 		Vector2(2106.0 if is_left else map_size.x - 2106.0, 540.0),
@@ -378,18 +403,35 @@ func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
 		if south != null:
 			gate_positions[1] = south.position
 
-	for gate_pos in gate_positions:
-		var gate_rect := Rect2(gate_pos.x - 94.0, gate_pos.y - 216.0, 188.0, 432.0)
-		draw_rect(gate_rect, Color(0.10, 0.13, 0.18, 0.94), true)
-		draw_rect(gate_rect, Color(team_color.r, team_color.g, team_color.b, 0.55), false, 4.0)
+		var middle := gate_markers.get_node_or_null("Middle") as Marker2D
+		if middle != null:
+			gate_positions.append(middle.position)
+	var edges := [["Body05","Body07"], ["Body11","Body13"], ["Body09","BlueGateSouth"]] if is_left else [
+		["Body06","Body08"], ["Body12","Body14"], ["Body10","RedGateSouth"]]
+	for i in gate_positions.size():
+		var gate_pos := gate_positions[i]
+		var half := 270.0 if i == 2 else 216.0
+		var gate_rect := Rect2(gate_pos.x - 94.0, gate_pos.y - half, 188.0, half * 2.0)
+		var upper := _wall_bounds(edges[i][0])
+		var lower := _wall_bounds(edges[i][1])
+		if upper.has_area() and lower.has_area() and lower.position.y > upper.end.y:
+			if front.has_area():
+				gate_rect.position.x = front.position.x
+				gate_rect.size.x = front.size.x
+			gate_rect.position.y = upper.end.y
+			gate_rect.size.y = lower.position.y - upper.end.y
+			gate_pos = gate_rect.get_center()
+			half = gate_rect.size.y * 0.5
+		target.draw_rect(gate_rect, Color(0.10, 0.13, 0.18, 0.94), true)
+		target.draw_rect(gate_rect, Color(team_color.r, team_color.g, team_color.b, 0.55), false, 4.0)
 		# Vạch ngưỡng sáng màu đội ngay giữa cửa cổng.
-		draw_rect(
-			Rect2(gate_pos.x - 16.0, gate_pos.y - 202.0, 32.0, 404.0),
+		target.draw_rect(
+			Rect2(gate_pos.x - 16.0, gate_pos.y - half + 14, 32.0, half * 2.0 - 28),
 			Color(team_color.r, team_color.g, team_color.b, 0.72),
 			true
 		)
-		draw_rect(
-			Rect2(gate_pos.x - 5.0, gate_pos.y - 194.0, 10.0, 388.0),
+		target.draw_rect(
+			Rect2(gate_pos.x - 5.0, gate_pos.y - half + 22, 10.0, half * 2.0 - 44),
 			Color(0.88, 0.96, 1.0, 0.78) if is_left else Color(1.0, 0.88, 0.88, 0.78),
 			true
 		)
@@ -400,7 +442,7 @@ func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
 			var tip := Vector2(gate_pos.x + dir_x * 68.0, cy)
 			var top_wing := Vector2(gate_pos.x + dir_x * 36.0, cy - 26.0)
 			var bot_wing := Vector2(gate_pos.x + dir_x * 36.0, cy + 26.0)
-			draw_polyline(
+			target.draw_polyline(
 				PackedVector2Array([top_wing, tip, bot_wing]),
 				Color(team_color.r, team_color.g, team_color.b, 0.65),
 				6.0,
@@ -410,48 +452,48 @@ func _draw_single_team_base(team_name: StringName, is_left: bool) -> void:
 
 func _draw_bridges() -> void:
 	for rect in bridge_decks():
-		_draw_single_bridge(rect)
+		_draw_single_bridge(rect, self)
 
 
 # Shared with both tactical maps. Follow the rail colliders when moved in the editor.
 func bridge_decks() -> Array[Rect2]:
 	return [
-		_bridge_rect(&"Body87", &"Body88", Rect2(7398.0, 864.0, 2574.0, 945.0)),
+		_bridge_rect(&"Body87", &"Body88", Rect2(7398.0, 864.0, 2574.0, 918.0)),
 		_bridge_rect(&"Body89", &"Body90", Rect2(7398.0, 5589.0, 2574.0, 918.0))
 	]
 
 
+func _wall_bounds(body: String) -> Rect2:
+	var col := get_node_or_null("../Walls/" + body + "/Collider") as CollisionShape2D
+	if col == null or not col.shape is RectangleShape2D:
+		return Rect2()
+	var shape_rect := col.shape.get_rect()
+	return (get_parent().global_transform.affine_inverse() * col.global_transform) * shape_rect
+
+
 func _bridge_rect(top_rail_name: StringName, bot_rail_name: StringName, deck_rect: Rect2) -> Rect2:
-	var walls_node := get_node_or_null("../Walls")
-	if walls_node != null:
-		var top_rail := walls_node.get_node_or_null(String(top_rail_name)) as StaticBody2D
-		var bot_rail := walls_node.get_node_or_null(String(bot_rail_name)) as StaticBody2D
-		if top_rail != null and bot_rail != null:
-			var top_col := top_rail.get_node_or_null("Collider") as CollisionShape2D
-			if top_col != null and top_col.shape is RectangleShape2D:
-				var w := (top_col.shape as RectangleShape2D).size.x
-				var x0 := top_rail.position.x - w * 0.5
-				var y0 := top_rail.position.y - 30.0
-				var y1 := bot_rail.position.y + 30.0
-				deck_rect = Rect2(x0, y0, w, y1 - y0)
+	var upper := _wall_bounds(top_rail_name)
+	var lower := _wall_bounds(bot_rail_name)
+	if upper.has_area() and lower.has_area():
+		return upper.merge(lower)
 	return deck_rect
 
 
-func _draw_single_bridge(deck_rect: Rect2) -> void:
+func _draw_single_bridge(deck_rect: Rect2, target: Node2D) -> void:
 
 	# Bóng cầu đổ xuống mặt nước.
-	draw_rect(Rect2(deck_rect.position + Vector2(0.0, 22.0), deck_rect.size), Color(0.02, 0.14, 0.18, 0.45), true)
+	target.draw_rect(Rect2(deck_rect.position + Vector2(0.0, 22.0), deck_rect.size), Color(0.02, 0.14, 0.18, 0.45), true)
 	# Mặt sàn cầu blue-black phẳng sạch.
-	draw_rect(deck_rect, bridge_deck_color, true)
+	target.draw_rect(deck_rect, bridge_deck_color, true)
 	# Khe nối các tấm bản mặt cầu.
 	var plank_step := 214.5
 	var px := deck_rect.position.x + plank_step
 	while px < deck_rect.end.x - 20.0:
-		draw_line(Vector2(px, deck_rect.position.y), Vector2(px, deck_rect.end.y), bridge_joint_color, 3.0, false)
+		target.draw_line(Vector2(px, deck_rect.position.y), Vector2(px, deck_rect.end.y), bridge_joint_color, 3.0, false)
 		px += plank_step
 	# Vạch tim cầu mảnh ở giữa để dễ căn hướng chạy.
 	var mid_y := deck_rect.get_center().y
-	_draw_dashed_line(
+	_draw_dashed_line(target,
 		Vector2(deck_rect.position.x + 80.0, mid_y),
 		Vector2(deck_rect.end.x - 80.0, mid_y),
 		Color(0.55, 0.68, 0.80, 0.25),
@@ -460,8 +502,8 @@ func _draw_single_bridge(deck_rect: Rect2) -> void:
 		44.0
 	)
 	# Viền đầu cầu trái/phải.
-	draw_rect(Rect2(deck_rect.position.x, deck_rect.position.y, 18.0, deck_rect.size.y), wall_trim_color, true)
-	draw_rect(Rect2(deck_rect.end.x - 18.0, deck_rect.position.y, 18.0, deck_rect.size.y), wall_trim_color, true)
+	target.draw_rect(Rect2(deck_rect.position.x, deck_rect.position.y, 18.0, deck_rect.size.y), wall_trim_color, true)
+	target.draw_rect(Rect2(deck_rect.end.x - 18.0, deck_rect.position.y, 18.0, deck_rect.size.y), wall_trim_color, true)
 
 
 func boss_footprint() -> Array[Rect2]:
@@ -477,7 +519,7 @@ func boss_footprint() -> Array[Rect2]:
 	return [apron_rect, outer_rect, core_rect]
 
 
-func _draw_boss_island() -> void:
+func _draw_boss_island(target: Node2D) -> void:
 	var parts := boss_footprint()
 	var apron_rect := parts[0]
 	var outer_rect := parts[1]
@@ -486,32 +528,32 @@ func _draw_boss_island() -> void:
 
 	# Viền bóng bờ cát dưới nước.
 	for r: Rect2 in [apron_rect, outer_rect, core_rect]:
-		draw_rect(Rect2(r.position - Vector2(18.0, 18.0), r.size + Vector2(36.0, 36.0)), boss_outline_color, true)
-	draw_rect(apron_rect, boss_step_color, true)
-	draw_rect(outer_rect, boss_step_color, true)
-	draw_rect(core_rect, boss_sand_color, true)
+		target.draw_rect(Rect2(r.position - Vector2(18.0, 18.0), r.size + Vector2(36.0, 36.0)), boss_outline_color, true)
+	target.draw_rect(apron_rect, boss_step_color, true)
+	target.draw_rect(outer_rect, boss_step_color, true)
+	target.draw_rect(core_rect, boss_sand_color, true)
 
 	# Viền bậc trong tinh gọn.
 	var inner_arena := Rect2(core_rect.position + Vector2(90.0, 90.0), core_rect.size - Vector2(180.0, 180.0))
-	draw_rect(inner_arena, Color(boss_step_color.r, boss_step_color.g, boss_step_color.b, 0.40), false, 6.0)
+	target.draw_rect(inner_arena, Color(boss_step_color.r, boss_step_color.g, boss_step_color.b, 0.40), false, 6.0)
 
 	# Họa tiết tâm đấu trường Boss tối giản nhưng nổi bật.
-	draw_circle(center, 560.0, Color(boss_step_color.r, boss_step_color.g, boss_step_color.b, 0.35))
-	draw_arc(center, 560.0, 0.0, TAU, 64, boss_sigil_color, 8.0, false)
-	draw_arc(center, 490.0, 0.0, TAU, 64, Color(boss_sigil_color.r, boss_sigil_color.g, boss_sigil_color.b, 0.45), 4.0, false)
-	draw_circle(center, 290.0, boss_core_color)
-	draw_arc(center, 290.0, 0.0, TAU, 48, boss_sigil_color, 7.0, false)
-	draw_circle(center, 96.0, Color(0.92, 0.74, 0.44, 1.0))
-	draw_arc(center, 96.0, 0.0, TAU, 32, boss_sigil_color, 6.0, false)
+	target.draw_circle(center, 560.0, Color(boss_step_color.r, boss_step_color.g, boss_step_color.b, 0.35))
+	target.draw_arc(center, 560.0, 0.0, TAU, 64, boss_sigil_color, 8.0, false)
+	target.draw_arc(center, 490.0, 0.0, TAU, 64, Color(boss_sigil_color.r, boss_sigil_color.g, boss_sigil_color.b, 0.45), 4.0, false)
+	target.draw_circle(center, 290.0, boss_core_color)
+	target.draw_arc(center, 290.0, 0.0, TAU, 48, boss_sigil_color, 7.0, false)
+	target.draw_circle(center, 96.0, Color(0.92, 0.74, 0.44, 1.0))
+	target.draw_arc(center, 96.0, 0.0, TAU, 32, boss_sigil_color, 6.0, false)
 
 	# 8 vạch chia la bàn quanh vòng Boss.
 	for i in range(8):
 		var ang := i * (TAU / 8.0)
 		var dir := Vector2.from_angle(ang)
-		draw_line(center + dir * 320.0, center + dir * 560.0, Color(boss_sigil_color.r, boss_sigil_color.g, boss_sigil_color.b, 0.55), 6.0, false)
+		target.draw_line(center + dir * 320.0, center + dir * 560.0, Color(boss_sigil_color.r, boss_sigil_color.g, boss_sigil_color.b, 0.55), 6.0, false)
 
 
-func _draw_river() -> void:
+func _draw_river(target: Node2D) -> void:
 	var river_node := get_node_or_null("../River")
 	if river_node == null:
 		return
@@ -527,18 +569,18 @@ func _draw_river() -> void:
 	for poly in water_polys:
 		var bank_poly := _expand_polygon_x(poly, 54.0)
 		var outline_poly := _expand_polygon_x(poly, 68.0)
-		draw_colored_polygon(outline_poly, bank_outline_color)
-		draw_colored_polygon(bank_poly, bank_stone_color)
+		target.draw_colored_polygon(outline_poly, bank_outline_color)
+		target.draw_colored_polygon(bank_poly, bank_stone_color)
 
 	# Lớp 2: Dải nước nông ven bờ.
 	for poly in water_polys:
-		draw_colored_polygon(poly, water_shallow_color)
+		target.draw_colored_polygon(poly, water_shallow_color)
 
 	# Lớp 3: Nước sâu ở lòng sông + gợn dòng chảy tối giản.
 	for poly in water_polys:
 		var deep_poly := _expand_polygon_x(poly, -110.0)
-		draw_colored_polygon(deep_poly, water_deep_color)
-		_draw_minimal_water_ripples(deep_poly)
+		target.draw_colored_polygon(deep_poly, water_deep_color)
+		_draw_minimal_water_ripples(deep_poly, target)
 
 
 func _expand_polygon_x(poly: PackedVector2Array, delta_x: float) -> PackedVector2Array:
@@ -555,7 +597,7 @@ func _expand_polygon_x(poly: PackedVector2Array, delta_x: float) -> PackedVector
 	return out
 
 
-func _draw_minimal_water_ripples(deep_poly: PackedVector2Array) -> void:
+func _draw_minimal_water_ripples(deep_poly: PackedVector2Array, target: Node2D) -> void:
 	var min_y := INF
 	var max_y := -INF
 	var sum_x := 0.0
@@ -570,7 +612,7 @@ func _draw_minimal_water_ripples(deep_poly: PackedVector2Array) -> void:
 		var lane_offset := -260.0 if (idx % 3) == 0 else (260.0 if (idx % 3) == 1 else 0.0)
 		var seg_len := 130.0 if (idx % 2) == 0 else 180.0
 		var x := cx + lane_offset
-		draw_line(Vector2(x, y), Vector2(x, y + seg_len), water_ripple_color, 7.0, false)
+		target.draw_line(Vector2(x, y), Vector2(x, minf(y + seg_len, max_y - 15.0)), water_ripple_color, 7.0, false)
 		y += 195.0
 		idx += 1
 
@@ -579,11 +621,11 @@ func _draw_objectives() -> void:
 	var objectives := get_node_or_null("../Objectives")
 	if objectives == null:
 		return
-	_draw_team_objectives(objectives.get_node_or_null("Blue"), blue_team_color)
-	_draw_team_objectives(objectives.get_node_or_null("Red"), red_team_color)
+	_draw_team_objectives(objectives.get_node_or_null("Blue"), blue_team_color, self)
+	_draw_team_objectives(objectives.get_node_or_null("Red"), red_team_color, self)
 
 
-func _draw_team_objectives(team_node: Node, team_color: Color) -> void:
+func _draw_team_objectives(team_node: Node, team_color: Color, target: Node2D) -> void:
 	if team_node == null:
 		return
 
@@ -594,12 +636,12 @@ func _draw_team_objectives(team_node: Node, team_color: Color) -> void:
 		var cap_col := cap.get_node_or_null("Collider") as CollisionShape2D
 		if cap_col != null and cap_col.shape is CircleShape2D:
 			radius = (cap_col.shape as CircleShape2D).radius
-		draw_circle(cap.position, radius, Color(team_color.r, team_color.g, team_color.b, 0.14))
-		draw_arc(cap.position, radius, 0.0, TAU, 64, team_color, 12.0, false)
-		draw_arc(cap.position, radius * 0.72, 0.0, TAU, 48, Color(team_color.r, team_color.g, team_color.b, 0.45), 4.0, false)
+		target.draw_circle(cap.position, radius, Color(team_color.r, team_color.g, team_color.b, 0.14))
+		target.draw_arc(cap.position, radius, 0.0, TAU, 64, team_color, 12.0, false)
+		target.draw_arc(cap.position, radius * 0.72, 0.0, TAU, 48, Color(team_color.r, team_color.g, team_color.b, 0.45), 4.0, false)
 		for i in range(4):
 			var dir := Vector2.from_angle(i * PI * 0.5)
-			draw_line(cap.position + dir * (radius - 26.0), cap.position + dir * (radius + 18.0), team_color, 8.0, false)
+			target.draw_line(cap.position + dir * (radius - 26.0), cap.position + dir * (radius + 18.0), team_color, 8.0, false)
 
 	# 5 điểm Spawn trong căn cứ.
 	var spawns := team_node.get_node_or_null("Spawns")
@@ -607,9 +649,9 @@ func _draw_team_objectives(team_node: Node, team_color: Color) -> void:
 		for s in spawns.get_children():
 			if s is Marker2D:
 				var pos := (s as Marker2D).position
-				draw_circle(pos, 28.0, Color(team_color.r, team_color.g, team_color.b, 0.25))
-				draw_arc(pos, 28.0, 0.0, TAU, 24, team_color, 4.0, false)
-				draw_circle(pos, 8.0, team_color)
+				target.draw_circle(pos, 28.0, Color(team_color.r, team_color.g, team_color.b, 0.25))
+				target.draw_arc(pos, 28.0, 0.0, TAU, 24, team_color, 4.0, false)
+				target.draw_circle(pos, 8.0, team_color)
 
 	# FlagBase ngoài tường căn cứ (bệ đá tối giản + cờ 2D sạch).
 	var flag := team_node.get_node_or_null("FlagBase") as Area2D
@@ -621,14 +663,29 @@ func _draw_team_objectives(team_node: Node, team_color: Color) -> void:
 			radius = (flag_col.shape as CircleShape2D).radius
 		# Vòng định vị chiến thuật mờ ngoài bia cờ.
 		if show_tactical_markings:
-			draw_arc(fp, 190.0, 0.0, TAU, 48, Color(team_color.r, team_color.g, team_color.b, 0.18), 4.0, false)
+			target.draw_arc(fp, 190.0, 0.0, TAU, 48, Color(team_color.r, team_color.g, team_color.b, 0.18), 4.0, false)
 		# Đế bia cờ 1 mặt phẳng.
-		draw_circle(fp + Vector2(6.0, 6.0), radius + 24.0, contact_shadow_color)
-		draw_circle(fp, radius + 22.0, wall_outline_color)
-		draw_circle(fp, radius + 14.0, wall_fill_color)
-		draw_arc(fp, radius + 8.0, 0.0, TAU, 32, wall_trim_color, 4.0, false)
-		draw_circle(fp, radius * 0.72, team_color)
-		draw_circle(fp, radius * 0.30, Color(0.95, 0.98, 1.0, 0.90))
+		target.draw_circle(fp + Vector2(6.0, 6.0), radius + 24.0, contact_shadow_color)
+		target.draw_circle(fp, radius + 22.0, wall_outline_color)
+		target.draw_circle(fp, radius + 14.0, wall_fill_color)
+		target.draw_arc(fp, radius + 8.0, 0.0, TAU, 32, wall_trim_color, 4.0, false)
+		target.draw_circle(fp, radius * 0.72, team_color)
+		target.draw_circle(fp, radius * 0.30, Color(0.95, 0.98, 1.0, 0.90))
+
+
+# The editor draws directly. In a match, separate canvases keep distant
+# walls and their outlines out of the GL command stream, even at wide zoom.
+func _paint_piece(parent: Node2D, paint: Callable) -> void:
+	if Engine.is_editor_hint():
+		paint.call(parent)
+		return
+	var piece := Node2D.new()
+	piece.draw.connect(paint.bind(piece))
+	parent.add_child(piece)
+
+
+func _paint_shadow(layer: Node2D, r: Rect2) -> void:
+	layer.draw_rect(r, contact_shadow_color)
 
 
 func _draw_walls(layer: Node2D) -> void:
@@ -640,26 +697,28 @@ func _draw_walls(layer: Node2D) -> void:
 	# Lớp bóng tiếp xúc nhẹ trước để hai đoạn tường giao nhau không đè bóng lên mặt tường khác.
 	for item in bodies:
 		var r: Rect2 = item["rect"]
-		layer.draw_rect(Rect2(r.position + Vector2(10.0, 10.0), r.size), contact_shadow_color, true)
-
-	# Lớp thân tường 1 mặt phẳng nhìn từ trên xuống.
+		_paint_piece(layer, _paint_shadow.bind(Rect2(r.position + Vector2(10.0, 10.0), r.size)))
 	for item in bodies:
-		var r: Rect2 = item["rect"]
-		var node_name: StringName = item["name"]
-		var is_gate_pillar := _BASE_GATE_WALL_NAMES.has(node_name)
-		layer.draw_rect(r, wall_outline_color, true)
-		var inner := _inset_rect(r, 7.0)
-		layer.draw_rect(inner, wall_fill_color, true)
-		var trim := wall_gate_trim_color if is_gate_pillar else wall_trim_color
-		layer.draw_rect(_inset_rect(r, 15.0), trim, false, 8.0)
+		_paint_piece(layer, _paint_wall.bind(item))
 
-		if is_gate_pillar:
-			var is_blue := r.get_center().x < map_size.x * 0.5
-			var accent := blue_team_color if is_blue else red_team_color
-			var core := _inset_rect(r, 38.0)
-			if core.size.x > 16.0 and core.size.y > 16.0:
-				layer.draw_rect(core, Color(accent.r, accent.g, accent.b, 0.28), true)
-				layer.draw_rect(core, accent, false, 4.0)
+
+func _paint_wall(layer: Node2D, item: Dictionary) -> void:
+	var r: Rect2 = item["rect"]
+	var node_name: StringName = item["name"]
+	var is_gate_pillar := _BASE_GATE_WALL_NAMES.has(node_name)
+	layer.draw_rect(r, wall_outline_color, true)
+	var inner := _inset_rect(r, 7.0)
+	layer.draw_rect(inner, wall_fill_color, true)
+	var trim := wall_gate_trim_color if is_gate_pillar else wall_trim_color
+	layer.draw_rect(_inset_rect(r, 15.0), trim, false, 8.0)
+
+	if is_gate_pillar:
+		var is_blue := r.get_center().x < map_size.x * 0.5
+		var accent := blue_team_color if is_blue else red_team_color
+		var core := _inset_rect(r, 38.0)
+		if core.size.x > 16.0 and core.size.y > 16.0:
+			layer.draw_rect(core, Color(accent.r, accent.g, accent.b, 0.28), true)
+			layer.draw_rect(core, accent, false, 4.0)
 
 
 func _draw_covers(layer: Node2D) -> void:
@@ -670,24 +729,27 @@ func _draw_covers(layer: Node2D) -> void:
 
 	for item in bodies:
 		var r: Rect2 = item["rect"]
-		layer.draw_rect(Rect2(r.position + Vector2(8.0, 8.0), r.size), contact_shadow_color, true)
-
+		_paint_piece(layer, _paint_shadow.bind(Rect2(r.position + Vector2(8.0, 8.0), r.size)))
 	for item in bodies:
-		var r: Rect2 = item["rect"]
-		var node_name: StringName = item["name"]
-		if _BOSS_COVER_NAMES.has(node_name):
-			layer.draw_rect(r, boss_outline_color, true)
-			layer.draw_rect(_inset_rect(r, 7.0), boss_cover_fill_color, true)
-			layer.draw_rect(_inset_rect(r, 15.0), boss_cover_trim_color, false, 7.0)
-		else:
-			layer.draw_rect(r, crate_outline_color, true)
-			layer.draw_rect(_inset_rect(r, 6.0), crate_fill_color, true)
-			var lid := _inset_rect(r, 18.0)
-			if lid.size.x > 8.0 and lid.size.y > 8.0:
-				layer.draw_rect(lid, crate_inner_color, true)
-				layer.draw_rect(lid, Color(0.70, 0.78, 0.56, 0.45), false, 4.0)
-				layer.draw_line(lid.position, lid.end, Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
-				layer.draw_line(Vector2(lid.end.x, lid.position.y), Vector2(lid.position.x, lid.end.y), Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
+		_paint_piece(layer, _paint_crate.bind(item))
+
+
+func _paint_crate(layer: Node2D, item: Dictionary) -> void:
+	var r: Rect2 = item["rect"]
+	var node_name: StringName = item["name"]
+	if _BOSS_COVER_NAMES.has(node_name):
+		layer.draw_rect(r, boss_outline_color, true)
+		layer.draw_rect(_inset_rect(r, 7.0), boss_cover_fill_color, true)
+		layer.draw_rect(_inset_rect(r, 15.0), boss_cover_trim_color, false, 7.0)
+	else:
+		layer.draw_rect(r, crate_outline_color, true)
+		layer.draw_rect(_inset_rect(r, 6.0), crate_fill_color, true)
+		var lid := _inset_rect(r, 18.0)
+		if lid.size.x > 8.0 and lid.size.y > 8.0:
+			layer.draw_rect(lid, crate_inner_color, true)
+			layer.draw_rect(lid, Color(0.70, 0.78, 0.56, 0.45), false, 4.0)
+			layer.draw_line(lid.position, lid.end, Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
+			layer.draw_line(Vector2(lid.end.x, lid.position.y), Vector2(lid.position.x, lid.end.y), Color(0.18, 0.24, 0.14, 0.65), 4.0, false)
 
 
 func _collect_rect_bodies(parent_node: Node) -> Array[Dictionary]:
@@ -711,7 +773,7 @@ func _inset_rect(r: Rect2, margin: float) -> Rect2:
 	return Rect2(r.position + Vector2(m, m), r.size - Vector2(m * 2.0, m * 2.0))
 
 
-func _draw_dashed_line(from_pos: Vector2, to_pos: Vector2, color: Color, width: float, dash_len: float, gap_len: float) -> void:
+func _draw_dashed_line(target: Node2D, from_pos: Vector2, to_pos: Vector2, color: Color, width: float, dash_len: float, gap_len: float) -> void:
 	var total_vec := to_pos - from_pos
 	var total_len := total_vec.length()
 	if total_len <= 1.0:
@@ -720,5 +782,5 @@ func _draw_dashed_line(from_pos: Vector2, to_pos: Vector2, color: Color, width: 
 	var dist := 0.0
 	while dist < total_len:
 		var seg_end := minf(dist + dash_len, total_len)
-		draw_line(from_pos + dir * dist, from_pos + dir * seg_end, color, width, false)
+		target.draw_line(from_pos + dir * dist, from_pos + dir * seg_end, color, width, false)
 		dist += dash_len + gap_len

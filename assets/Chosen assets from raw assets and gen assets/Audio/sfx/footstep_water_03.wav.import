@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dqv053m558blv"
+path="res://.godot/imported/footstep_water_03.wav-0f472e34434a5775b2d8bb99684cdf3a.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/footstep_water_03.wav"
+dest_files=["res://.godot/imported/footstep_water_03.wav-0f472e34434a5775b2d8bb99684cdf3a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

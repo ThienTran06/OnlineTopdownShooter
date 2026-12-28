@@ -22,8 +22,8 @@ signal locked(level: int)
 func play(streak: int, kills: int) -> void:
 	level = clampi(streak,1,5)
 	ink = COLORS[level]
-	main = LIFE[level] if streak <= 5 else "DOMINATING ×%d" % streak
-	sub = "%s  ·  %d HẠ GỤC" % [TOTAL[mini(4,floori(kills / 5.0))],kills]
+	main = ArenaText.t(LIFE[level]) if streak <= 5 else "DOMINATING ×%d" % streak
+	sub = ArenaText.t("%s  ·  %d HẠ GỤC") % [ArenaText.t(TOTAL[mini(4,floori(kills / 5.0))]),kills]
 	elapsed = 0
 	_rang = false
 	impact = 0.155 if level == 1 else 0.33 + (level-2)*0.027

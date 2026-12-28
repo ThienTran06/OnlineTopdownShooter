@@ -15,14 +15,14 @@ var _times: Array[float] = []
 var _age := 0.0
 
 
-func launch(direction: Vector2, power: float, seconds: float) -> void:
+func launch(direction: Vector2, power: float, seconds: float, cursor_distance := INF) -> void:
 	remaining = seconds
 	var fraction := lerpf(definition.minimum_power, 1.0, power)
 	_air_time = definition.flight_time * sqrt(fraction)
 	_flight = _air_time
 	# Limit flat-ground speed so flight + braking distance fits throw_range.
 	var brake := definition.friction
-	var max_speed := sqrt((brake * _air_time) ** 2 + 2.0 * brake * definition.throw_range) - brake * _air_time
+	var max_speed := sqrt((brake * _air_time) ** 2 + 2.0 * brake * minf(cursor_distance, definition.throw_range)) - brake * _air_time
 	velocity = direction * minf(definition.throw_speed * fraction, max_speed)
 	var shape := CircleShape2D.new()
 	shape.radius = 12.0
@@ -54,9 +54,10 @@ func _physics_process(delta: float) -> void:
 	if not velocity.is_zero_approx():
 		var before := velocity.length()
 		var after := maxf(0, before - definition.friction * (dt - air))
-		_sweep(air + (dt - air) * 0.5 * (1.0 + after / before))
+		var braking_time := minf(dt - air, before / definition.friction)
+		_sweep(air + braking_time * 0.5 * (1.0 + after / before))
 		velocity *= after / before
-		if velocity.length() < definition.stop_speed:
+		if _flight <= 0.0 and velocity.length() < definition.stop_speed:
 			velocity = Vector2.ZERO
 		_art.rotation += dt * velocity.length() * 0.011
 	_art.position.y = -sin(PI * _flight / _air_time) * 50.0 if _air_time > 0.0 else 0.0
@@ -94,6 +95,7 @@ func _sweep(dt: float) -> void:
 		var normal: Vector2 = contact.get("normal", -motion.normalized())
 		global_position += normal * 0.5
 		velocity = velocity.bounce(normal) * definition.bounce
+		OutpostAudio.play_grenade_bounce(combat, global_position)
 		dt *= 1.0 - fractions[0]
 
 

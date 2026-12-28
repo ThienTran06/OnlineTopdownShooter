@@ -6,7 +6,12 @@ signal taken
 
 const GROUP := &"demo_item_drops"
 const PICKUP_DISTANCE := 145.0
-const PLAYER_DROP_LIFETIME := 180.0
+const ICON_RADIUS := 68.0
+const GAP := 14.0
+const SPACING := ICON_RADIUS * 2.0 + GAP
+const SLIDE_SECONDS := 0.18
+const PLAYER_DROP_LIFETIME := 15.0
+const STREAK_REWARD_LIFETIME := 180.0
 const COLORS := [
 	Color("#a8e2a5"), Color("#86cbfa"), Color("#c6a0f6"), Color("#f8d66a"), Color("#ff8585"),
 ]
@@ -14,6 +19,8 @@ const COLORS := [
 var definition: ItemDefinition
 var gun: Gun
 var quantity := 1
+var _slide: Tween
+var _destination: Vector2
 var highlighted := false:
 	set(value):
 		if highlighted != value:
@@ -39,6 +46,20 @@ static func spawn(parent: Node2D, point: Vector2, item: ItemDefinition, count :=
 	return drop
 
 
+func resting_point() -> Vector2:
+	return _destination if _slide != null and _slide.is_valid() else global_position
+
+
+func slide_to(point: Vector2) -> void:
+	if point == resting_point():
+		return
+	if _slide != null and _slide.is_valid():
+		_slide.kill()
+	_destination = point
+	_slide = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_slide.tween_property(self, "global_position", point, SLIDE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
 func consume(count: int) -> void:
 	if is_queued_for_deletion() or count <= 0 or quantity <= 0:
 		return
@@ -58,8 +79,8 @@ static func draw_icon(canvas: Node2D, item: ItemDefinition, selected := false, c
 		return
 	var tint: Color = COLORS[clampi(item.drop_rank - 1, 0, 4)]
 	var fill := tint.darkened(0.78 if selected else 0.86)
-	canvas.draw_circle(Vector2.ZERO, 68.0, fill, true, -1.0, true)
-	canvas.draw_arc(Vector2.ZERO, 68.0, 0.0, TAU, 48, tint, 6.0 if selected else 3.0, true)
+	canvas.draw_circle(Vector2.ZERO, ICON_RADIUS, fill, true, -1.0, true)
+	canvas.draw_arc(Vector2.ZERO, ICON_RADIUS, 0.0, TAU, 48, tint, 6.0 if selected else 3.0, true)
 	if item.inventory_icon != null:
 		var size := item.inventory_icon.get_size()
 		size *= 96.0 / maxf(size.x, size.y)

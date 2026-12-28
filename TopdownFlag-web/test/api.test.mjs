@@ -111,7 +111,7 @@ test('accounts can save and reopen their own match history', { timeout: 30000 },
 
   const demo = await owner('/matches', { method: 'POST', body: { ...attempt, attemptId: randomUUID(), source: 'sample' } });
   await owner('/matches/' + demo.data.id + '/result', { method: 'PUT', body: score });
-  assert.equal((await owner('/profile/summary')).data.totalMatches, 0);
+  assert.equal((await owner('/profile/summary?mode=bots')).data.totalMatches, 0);
   assert.equal((await owner('/matches')).data.total, 0);
   for (const invalid of [{ blueScore: 6 }, { redScore: 6 }, { durationSeconds: 601 }]) {
     assert.equal((await owner('/matches/' + id + '/result', { method: 'PUT', body: { ...score, ...invalid } })).status, 400);
@@ -120,11 +120,12 @@ test('accounts can save and reopen their own match history', { timeout: 30000 },
   const repeated = await owner(`/matches/${id}/result`, { method: 'PUT', body: score });
   assert.equal(saved.status, 200);
   assert.equal(saved.data.outcome, 'win');
+  assert.equal((await owner('/profile/summary')).data.totalMatches, 0);
   assert.deepEqual(repeated, saved);
   assert.equal((await owner(`/matches/${id}/result`, { method: 'PUT', body: { ...score, redScore: 4 } })).status, 409);
   assert.equal((await other(`/matches/${id}`)).status, 404);
-  assert.deepEqual((await owner('/profile/summary')).data, { totalMatches: 1, wins: 1, losses: 0, draws: 0 });
-  assert.deepEqual((await owner('/matches?page=2&limit=1')).data, { items: [], page: 2, limit: 1, total: 1 });
+  assert.deepEqual((await owner('/profile/summary?mode=bots')).data, { totalMatches: 1, wins: 1, losses: 0, draws: 0 });
+  assert.deepEqual((await owner('/matches?mode=bots&page=2&limit=1')).data, { items: [], page: 2, limit: 1, total: 1 });
   assert.equal((await owner('/matches?limit=51')).status, 400);
 
   assert.equal((await owner('/auth/logout', { method: 'POST' })).status, 204);
@@ -137,5 +138,5 @@ test('accounts can save and reopen their own match history', { timeout: 30000 },
   })).status, 401);
   assert.equal((await returning('/auth/login', { method: 'POST', body: registration })).status, 200);
   assert.deepEqual((await returning(`/matches/${id}`)).data, saved.data);
-  assert.equal((await returning('/matches')).data.items.length, 1);
+  assert.equal((await returning('/matches?mode=bots')).data.items.length, 1);
 });

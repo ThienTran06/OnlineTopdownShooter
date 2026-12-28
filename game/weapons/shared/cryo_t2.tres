@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GrenadeDefinition" format=3 uid="uid://p81cfoxs0a62"]
+
+[ext_resource type="Texture2D" uid="uid://dv4lrrek7im1p" path="res://assets/Chosen assets from raw assets and gen assets/Demo equipment/cryo.png" id="icon"]
+[ext_resource type="Script" uid="uid://bw3pbu5vf2gd8" path="res://game/weapons/shared/grenade_definition.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+kind = 4
+held_texture = ExtResource("icon")
+thrown_texture = ExtResource("icon")
+throw_range = 1500.0
+throw_speed = 1800.0
+throw_trail_color = Color(0.2, 0.95, 1, 0.8)
+duration = 3.0
+radius = 607.0
+area_damage = 50
+display_name = "BĂNG · Lựu đạn lạnh"
+inventory_icon = ExtResource("icon")
+drop_rank = 2

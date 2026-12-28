@@ -10,12 +10,12 @@
 script = ExtResource("1_definition")
 tier = 3
 damage = 24
-shot_interval = 0.3
-magazine_size = 10
-starting_reserve = 50
+shot_interval = 0.15000000000000002
+magazine_size = 12
+starting_reserve = 60
 reload_duration = 1.35
 projectile_speed = 3055.0
-projectile_range = 2000.0
+projectile_range = 3000.0
 projectile_pattern = 1
 spread_per_shot = 3.3
 max_spread = 8.0

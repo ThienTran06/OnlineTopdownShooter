@@ -68,7 +68,7 @@ function issueSession(userId, request) {
   return token;
 }
 
-function currentUser(request) {
+export function currentUser(request) {
   const hash = sessionHash(request);
   return hash ? readSession.get(hash, new Date().toISOString()) ?? null : null;
 }

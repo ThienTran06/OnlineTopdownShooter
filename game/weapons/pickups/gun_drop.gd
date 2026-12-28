@@ -3,7 +3,7 @@ extends Node2D
 
 const GROUP := &"gun_drops"
 const PICKUP_DISTANCE := 145.0
-const PLAYER_DROP_LIFETIME := 180.0
+const PLAYER_DROP_LIFETIME := ItemDrop.PLAYER_DROP_LIFETIME
 
 signal taken
 

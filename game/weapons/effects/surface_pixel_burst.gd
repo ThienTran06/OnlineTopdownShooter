@@ -1,5 +1,7 @@
 class_name SurfacePixelBurst
 extends Node2D
+
+const EffectView := preload("res://game/weapons/effects/effect_view.gd")
 ## Hiệu ứng các hạt pixel ứa nhẹ ra theo màu chính của object hoặc địa hình bị đạn trúng.
 
 @export_group("Surface Pixels")
@@ -21,6 +23,7 @@ var _outline_color := Color("#2a323b")
 var _size_scale := 1.0
 var _elapsed := 0.0
 var _active := false
+var _radius := 0.0
 
 
 func _ready() -> void:
@@ -35,6 +38,8 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 
+	if not EffectView.intersects(self, _radius):
+		return
 	var airborne := minf(_elapsed / flight, 1.0)
 	var skid := clampf((_elapsed - flight) / maxf(slide, 0.001), 0.0, 1.0)
 	if airborne >= 1.0:
@@ -62,6 +67,7 @@ func trigger(
 		queue_free()
 		return
 
+	_radius = maxf(distance, 60.0) * 1.36 + maxf(1.0, pixel_step * size_scale) * 2.0 + 4
 	flight = 0.25 if radial else 0.16
 	slide = slide_seconds
 	duration = flight + slide

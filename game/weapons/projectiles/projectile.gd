@@ -6,6 +6,7 @@ const MAX_TRAIL_SEGMENTS := 24
 
 @onready var trail: Line2D = $Trail
 
+var _batched := false
 var _flight_time := 0.0
 var _origin := Vector2.ZERO
 var _direction := Vector2.RIGHT
@@ -13,12 +14,11 @@ var _travelled := 0.0
 var _remaining_range := 0.0
 var _helix_amplitude := 0.0
 var _helix_wavelength := 1.0
-var _shooter: RID
+var _ray: PhysicsRayQueryParameters2D
 var _excluded_target: RID
 var _volley_hits: Dictionary
 var _volley_hit_limit := 0
 var _attack: Dictionary
-var _collision_mask := 0
 var _definition: GunDefinition
 var _impact_scene: PackedScene
 var _flesh_impact_scene: PackedScene
@@ -53,9 +53,9 @@ func launch(
 	_remaining_range = definition.projectile_range
 	_helix_amplitude = definition.helix_amplitude * helix_side
 	_helix_wavelength = maxf(definition.helix_wavelength, 1.0)
-	_shooter = shooter
+	# One query per flight, including the owner's RID and any orb exclusion.
+	_ray = make_hit_query(origin, origin, collision_mask, shooter, _excluded_target)
 	_attack = attack
-	_collision_mask = collision_mask
 	_definition = definition
 	_impact_scene = impact_scene
 	_flesh_impact_scene = flesh_impact_scene
@@ -63,6 +63,16 @@ func launch(
 	_linger_duration = 0.0
 	_linger_remaining = 0.0
 	configure_trail(trail, origin, definition)
+	_batched = OS.has_feature("web") and trail != null and trail.visible and definition.trail_accent.a == 0 and is_zero_approx(_helix_amplitude)
+	if _batched:
+		var world := get_parent()
+		var batch := world.get_node_or_null("LocalShotTrails")
+		if not batch:
+			batch = preload("res://game/network/straight_trails.gd").new()
+			batch.name = "LocalShotTrails"
+			world.add_child(batch)
+		batch.track(self)
+		trail.visible = false
 	if trail != null and trail.visible and definition.trail_accent.a > 0.0 and is_zero_approx(_helix_amplitude):
 		var ribbons := preload("res://game/weapons/effects/ribbon_trail.gd").new()
 		trail.add_child(ribbons)
@@ -80,6 +90,11 @@ func share_volley(hits: Dictionary, limit: int, excluded_target: RID) -> void:
 	_volley_hits = hits
 	_volley_hit_limit = limit
 	_excluded_target = excluded_target
+	if _ray != null:
+		var excluded: Array[RID] = [_ray.exclude[0]]
+		if excluded_target.is_valid():
+			excluded.append(excluded_target)
+		_ray.exclude = excluded
 
 
 func _process(delta: float) -> void:
@@ -103,8 +118,9 @@ func _physics_process(delta: float) -> void:
 	for index in segments:
 		var destination := _position_at(_travelled + segment_step)
 		var segment := destination - global_position
-		var query := make_hit_query(global_position, destination, _collision_mask, _shooter, _excluded_target)
-		var hit := space.intersect_ray(query)
+		_ray.from = global_position
+		_ray.to = destination
+		var hit := space.intersect_ray(_ray)
 		if not hit.is_empty():
 			var hit_pos: Vector2 = hit["position"]
 			var fraction := clampf(global_position.distance_to(hit_pos) / maxf(segment.length(), 0.001), 0.0, 1.0)
@@ -129,6 +145,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _position_at(distance: float) -> Vector2:
+	if _helix_amplitude == 0.0:
+		return _origin + _direction * distance
 	var lateral := _helix_amplitude * sin(TAU * distance / _helix_wavelength)
 	return _origin + _direction * distance + _direction.orthogonal() * lateral
 
@@ -147,13 +165,17 @@ static func configure_trail(trail: Line2D, origin: Vector2, definition: GunDefin
 	trail.points = PackedVector2Array([origin, origin])
 
 
+static var _trail_profile: Curve
+
+
 static func style_trail(trail: Line2D, width: float, c: Color) -> void:
 	trail.width = width
-
-	var width_curve := Curve.new()
-	width_curve.add_point(Vector2(0.0, 0.25))
-	width_curve.add_point(Vector2(1.0, 1.0))
-	trail.width_curve = width_curve
+	# Shared read-only taper. Each trail keeps its own width, colour and fade.
+	if _trail_profile == null:
+		_trail_profile = Curve.new()
+		_trail_profile.add_point(Vector2(0.0, 0.25))
+		_trail_profile.add_point(Vector2(1.0, 1.0))
+	trail.width_curve = _trail_profile
 
 	var gradient := Gradient.new()
 	gradient.colors = PackedColorArray([Color(c.r, c.g, c.b, 0.0), c])
@@ -162,7 +184,7 @@ static func style_trail(trail: Line2D, width: float, c: Color) -> void:
 
 
 func _update_trail(head_pos: Vector2) -> void:
-	if trail == null or not trail.visible or _definition == null:
+	if trail == null or (not trail.visible and not _batched) or _definition == null:
 		return
 	var length := minf(_travelled, _definition.trail_length)
 	if is_zero_approx(_helix_amplitude):
@@ -179,7 +201,7 @@ func _update_trail(head_pos: Vector2) -> void:
 
 
 func _finish_flight() -> void:
-	if trail != null and trail.visible and _definition != null and _definition.trail_linger_duration > 0.0 and trail.get_point_count() >= 2:
+	if trail != null and (trail.visible or _batched) and _definition != null and _definition.trail_linger_duration > 0.0 and trail.get_point_count() >= 2:
 		set_physics_process(false)
 		self_modulate.a = 0.0
 		_linger_duration = _definition.trail_linger_duration
@@ -204,7 +226,7 @@ static func resolve_hit(
 	definition: GunDefinition,
 	hit: Dictionary,
 	direction: Vector2,
-	flesh_impact_scene: PackedScene = null,
+	_flesh_impact_scene: PackedScene = null,
 	surface_pixel_scene: PackedScene = null,
 	attack: Dictionary = {},
 	can_damage := true,
@@ -223,16 +245,15 @@ static func resolve_hit(
 			applied = true
 
 	var normal: Vector2 = hit["normal"]
-	if surface == &"flesh" and flesh_impact_scene != null:
-		if definition.impact_pixel_count > 0:
-			var blood := flesh_impact_scene.instantiate() as BloodOoze
-			if blood != null:
-				world.add_child(blood)
-				blood.trigger(hit["position"], direction, normal, definition.impact_pixel_count, definition.impact_pixel_scale)
+	if surface == &"flesh":
+		if applied:
+			OutpostAudio.play_impact(world, hit["position"], &"flesh")
+		# Pawn.take_damage is the sole source of blood, after damage reduction.
 		if not definition.impact_on_actors:
 			return applied
 	else:
 		surface_debris(world, surface_pixel_scene, definition, hit, direction)
+		OutpostAudio.play_impact(world, hit["position"], surface)
 
 	show_impact(world, impact_scene, definition, hit["position"], normal if normal != Vector2.ZERO else -direction)
 	return applied

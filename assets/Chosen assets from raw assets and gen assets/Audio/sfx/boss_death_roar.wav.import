@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bqfxk0yhnmngk"
+path="res://.godot/imported/boss_death_roar.wav-40d7fae8612359f27b401cc4fe35395a.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/boss_death_roar.wav"
+dest_files=["res://.godot/imported/boss_death_roar.wav-40d7fae8612359f27b401cc4fe35395a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

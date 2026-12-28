@@ -7,7 +7,7 @@ var _active := false
 func listen(start: Callable) -> void:
 	if not OS.has_feature("web"):
 		return
-	_page = JavaScriptBridge.get_interface("OutpostPage")
+	_page = JavaScriptBridge.get_interface("window").OutpostPage
 	if _page == null:
 		return
 	# Keep the JS callback alive while the match scene owns this bridge.
@@ -23,9 +23,16 @@ func finish(game: DemoMatch) -> void:
 		return
 	_active = false
 	var elapsed := clampi(roundi(game.match_seconds - game.time_left), 0, ceili(game.match_seconds))
-	_page.finish(game.scores[0], game.scores[1], elapsed)
+	_page.finish(game.scores[0], game.scores[1], elapsed, JSON.stringify(game.result_rows()))
 
 func leave() -> void:
 	if _active:
 		_active = false
 		_page.leave()
+
+func is_online() -> bool:
+	return _page != null and str(_page.ticket).length() == 36
+
+func attach_room() -> void:
+	_page = JavaScriptBridge.get_interface("window").OutpostPage
+	_active = is_online()

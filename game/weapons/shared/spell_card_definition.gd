@@ -2,15 +2,16 @@
 class_name SpellCardDefinition
 extends ItemDefinition
 
-enum Effect { EXPLOSION, SELF_HEAL, ICE_WALL }
+enum Effect { EXPLOSION, SELF_HEAL, ICE_WALL, INVISIBILITY, HASTE }
 enum Footprint { CIRCLE, RECTANGLE }
-enum Aim { READY, TOO_FAR, BLOCKED, FULL_HEALTH, NO_SPACE }
+enum Aim { READY, TOO_FAR, BLOCKED, FULL_HEALTH, NO_SPACE, ALREADY_ACTIVE }
 
 @export var effect := Effect.EXPLOSION
 @export var footprint := Footprint.CIRCLE
 ## Local dimensions, before hitbox scaling.
 @export var rectangle_size := Vector2(360, 180)
 @export_range(1, 1000) var healing := 40
+@export_range(0.1, 30.0, 0.1, "suffix:s") var healing_seconds := 3.0
 ## Short left-click instruction for a self cast. Leave blank to use the heal amount.
 @export var action_hint := ""
 ## Optional five-column atlas. Only the gem changes with the drop rank.
@@ -18,6 +19,10 @@ enum Aim { READY, TOO_FAR, BLOCKED, FULL_HEALTH, NO_SPACE }
 	set(value):
 		rank_strip = value
 		_refresh_rank_icon()
+
+@export_group("Self buffs")
+@export_range(0.1, 30.0, 0.1, "suffix:s") var buff_seconds := 5.0
+@export_range(0.01, 1.0, 0.01) var speed_bonus := 0.2
 
 @export_group("Ice Wall")
 @export_range(1, 90, 1, "suffix:°") var rotation_step_degrees := 15
@@ -57,20 +62,31 @@ func effective_radius() -> float:
 
 
 func targets_self() -> bool:
-	return effect == Effect.SELF_HEAL
+	return effect in [Effect.SELF_HEAL, Effect.INVISIBILITY, Effect.HASTE]
 
 
 func hint() -> String:
-	return action_hint.strip_edges() if not action_hint.strip_edges().is_empty() else "Hồi %d HP" % healing
+	if not action_hint.strip_edges().is_empty():
+		return action_hint.strip_edges()
+	match effect:
+		Effect.INVISIBILITY: return ArenaText.t("Tàng hình · %s s") % String.num(buff_seconds, 1)
+		Effect.HASTE: return ArenaText.t("Tăng %d%% tốc chạy · %s s") % [roundi(speed_bonus * 100), String.num(buff_seconds, 1)]
+	return ArenaText.t("Hồi %d HP trong %s s") % [healing, String.num(healing_seconds, 1)]
 
 
 func aim_status(pawn: DemoPawn, point: Vector2, combat: DemoCombat) -> Aim:
-	if targets_self():
+	if effect == Effect.INVISIBILITY:
+		return Aim.ALREADY_ACTIVE if pawn.cloak_left > 0 else Aim.READY
+	if effect == Effect.HASTE:
+		return Aim.ALREADY_ACTIVE if pawn.haste_bonus >= speed_bonus else Aim.READY
+	if effect == Effect.SELF_HEAL:
+		if pawn.heal_left > 0.0 and pawn.heal_amount >= healing:
+			return Aim.ALREADY_ACTIVE
 		return Aim.FULL_HEALTH if pawn.health >= pawn.max_health else Aim.READY
 	if pawn.global_position.distance_squared_to(point) > cast_range * cast_range:
 		return Aim.TOO_FAR
-	if not combat.wall_hit(pawn.global_position, point).is_empty():
-		return Aim.BLOCKED
+	if effect == Effect.EXPLOSION and combat.spell_parts(self, point).is_empty():
+		return Aim.NO_SPACE
 	if effect == Effect.ICE_WALL and combat.ice_plan(self, point, pawn.ice_angle).is_empty():
 		return Aim.NO_SPACE
 	return Aim.READY

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cvapxq41idgvj"
+path="res://.godot/imported/reload_energy.wav-0166523c23bee144f47dfdf1232b48cd.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/reload_energy.wav"
+dest_files=["res://.godot/imported/reload_energy.wav-0166523c23bee144f47dfdf1232b48cd.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,3 +1,4 @@
+import { tr } from './locale.js';
 import { useEffect, useState } from 'react';
 
 export async function api(path, { method = 'GET', body, signal } = {}) {
@@ -9,7 +10,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   if (response.status === 204) return null;
   const data = await response.json();
   if (!response.ok) {
-    const error = new Error(data.error?.message ?? 'Không thể hoàn tất yêu cầu. Hãy thử lại.');
+    const error = new Error(data.error?.message ?? tr("Không thể hoàn tất yêu cầu. Hãy thử lại."));
     error.code = data.error?.code;
     error.status = response.status;
     throw error;
@@ -33,5 +34,5 @@ export function useApi(path) {
 }
 
 export function errorMessage(error) {
-  return error.status ? error.message : 'Không thể kết nối với máy chủ. Hãy thử lại.';
+  return error.status ? tr(error.message) : tr("Không thể kết nối với máy chủ. Hãy thử lại.");
 }

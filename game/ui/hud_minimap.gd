@@ -36,6 +36,42 @@ var _boss_point := Vector2.INF
 const GOLD := Color("#ffd45a")
 
 
+# All children inherit this Control's clip. Panning moves the terrain; it
+# does not rebuild its polygons, grid, flag icons or the contact circles.
+var _terrain: Node2D
+var _pins: Node2D
+var _ring: Node2D
+var _arrow: Node2D
+var _marks: Array[Node2D] = []
+var _marker_keys := [[], []]
+var _top: Node2D
+var _layout: Array = []
+var _ring_team := -1
+var _crown: Node2D
+var _pointer: Node2D
+
+
+func _layer(key: String, paint: Callable) -> Node2D:
+	var node := Node2D.new()
+	node.name = key
+	add_child(node)
+	if paint.is_valid():
+		node.draw.connect(paint)
+	return node
+
+
+func _ready() -> void:
+	_terrain = _layer("Terrain", _draw_terrain)
+	_pins = _layer("Contacts", Callable())
+	_ring = _layer("Viewer", _draw_viewer)
+	_arrow = _layer("Facing", _draw_arrow)
+	for i in 2:
+		_marks.append(_layer("Flag%d" % i, _paint_flag.bind(i)))
+	_pointer = _layer("BossBearing", _paint_pointer)
+	_crown = _layer("Boss", _paint_crown)
+	_top = _layer("Border", _paint_top)
+
+
 func set_contacts(viewer: DemoPawn, pawns: Array[DemoPawn], boss: Node2D) -> void:
 	if _arena == null:
 		return
@@ -43,9 +79,10 @@ func set_contacts(viewer: DemoPawn, pawns: Array[DemoPawn], boss: Node2D) -> voi
 	for unit in pawns:
 		if unit == viewer or not unit.alive:
 			continue
-		if unit.team_id != viewer.team_id and unit.revealed_for <= 0.0:
+		if unit.team_id != viewer.team_id and (unit.is_stealthed() or unit.revealed_for <= 0.0):
 			continue
-		var p := _arena.to_local(unit.global_position)
+		var fixed := unit.team_id != viewer.team_id and unit.radar_point.is_finite()
+		var p := _arena.to_local(unit.radar_point if fixed else unit.global_position)
 		var d := (p - _focus()).abs() * size.x / visible_world_width
 		if d.x <= size.x * 0.5 and d.y <= size.y * 0.5:
 			points.append(Vector3(p.x, p.y, unit.team_id))
@@ -65,14 +102,25 @@ func _draw_boss() -> void:
 		for team in _flags.size():
 			if _carrier_teams[team] >= 0 and _offscreen(team) and _edge_point(_relative(team)).distance_to(p) < 19:
 				p -= dir * 19
-		var side := dir.orthogonal()
-		draw_colored_polygon(PackedVector2Array([p + dir * 13, p + dir * 6 - side * 4, p + dir * 6 + side * 4]), GOLD)
-	draw_circle(p, 8.0, Color("#111925"))
-	draw_circle(p, 7.0, GOLD, false, 1.4, true)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(-5,-3), p + Vector2(-2,0), p + Vector2(0,-4), p + Vector2(2,0), p + Vector2(5,-3), p + Vector2(3,3), p + Vector2(-3,3)]), GOLD)
+		_pointer.position = p
+		_pointer.rotation = dir.angle()
+	_pointer.visible = outside
+	_crown.position = p
+
+
+func _paint_pointer() -> void:
+	_pointer.draw_primitive([Vector2(13,0), Vector2(6,4), Vector2(6,-4)], [GOLD], [])
+
+
+func _paint_crown() -> void:
+	var p := Vector2.ZERO
+	_crown.draw_circle(p, 8.0, Color("#111925"))
+	_crown.draw_circle(p, 7.0, GOLD, false, 1.4, true)
+	_crown.draw_colored_polygon(PackedVector2Array([p + Vector2(-5,-3), p + Vector2(-2,0), p + Vector2(0,-4), p + Vector2(2,0), p + Vector2(5,-3), p + Vector2(3,3), p + Vector2(-3,3)]), GOLD)
 
 
 func bind_arena(arena: Node2D) -> void:
+	_layout.clear()
 	_arena = arena
 	_bridges.clear()
 	_island.clear()
@@ -179,77 +227,152 @@ func _edge_point(offset: Vector2) -> Vector2:
 	return size * 0.5 + offset / maxf(1.0, maxf(ratio.x, ratio.y))
 
 
+func set_ground_opacity(value: float) -> void:
+	self_modulate.a = value
+	if is_instance_valid(_terrain):
+		_terrain.modulate.a = value
+
+
 func _draw() -> void:
-	if size.x < 1.0:
+	if size.x < 1.0 or not is_instance_valid(_terrain):
 		return
 	if not overview:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("#101d25"))
-	var pixels_per_unit := size.x / visible_world_width
-	var origin := (size * 0.5) - (_focus() * pixels_per_unit)
-	var region := Rect2(-origin / pixels_per_unit, size / pixels_per_unit)
-	if _arena != null:
-		draw_rect(Rect2(origin, arena_size * pixels_per_unit), GROUND)
-		draw_set_transform(origin, 0.0, Vector2.ONE * pixels_per_unit)
-		for team in _team_areas.size():
-			var area := _team_areas[team]
-			if not area.is_empty():
-				draw_colored_polygon(area, TEAM_GROUND[team])
-		_draw_shapes(_water, Color("#086080") if overview else WATER, region)
-		for deck in _bridges:
-			draw_rect(deck, Color("#243246"))
-		for part in _island:
-			draw_rect(part, Color("#756447"))
-		if not _island.is_empty():
-			draw_circle(_island[0].get_center(), 560, Color("#e7bd7244"), false, 22)
-		draw_set_transform(Vector2.ZERO)
-	_draw_grid(origin, pixels_per_unit * 650.0)
-	draw_set_transform(origin, 0.0, Vector2.ONE * pixels_per_unit)
-	_draw_shapes(_cover, Color("#8196a3") if overview else COVER, region)
-	draw_set_transform(Vector2.ZERO)
-	for team in _flags.size():
-		if _capture_zones[team].is_finite():
-			var capture := origin + _capture_zones[team] * pixels_per_unit
-			var radius := 14.0 if overview else 5.0
-			draw_circle(capture, radius, Color(TEAM_COLORS[team], 0.20))
-			draw_arc(capture, radius, 0.0, TAU, 32, TEAM_COLORS[team], 2.2 if overview else 1.2, true)
-	for contact in _contacts:
-		var dot := origin + Vector2(contact.x, contact.y) * pixels_per_unit
-		draw_circle(dot, 4.7, Color("#091424"), true, -1, true)
-		draw_circle(dot, 3.3, TEAM_COLORS[int(contact.z)], true, -1, true)
-	var center := origin + _position * pixels_per_unit
-	if overview:
-		draw_circle(center, 16, Color(TEAM_COLORS[_local_team], 0.3))
-		draw_circle(center, 13, Color.WHITE, false, 1.5, true)
-	draw_circle(center, 11.0, Color(0.08, 0.18, 0.24, 0.95), true, -1.0, true)
-	draw_arc(center, 10.0, 0.0, TAU, 24, TEAM_COLORS[_local_team], 1.0, true)
-	draw_set_transform(center, _heading)
-	draw_colored_polygon(PackedVector2Array([Vector2(7, 0), Vector2(-4, 4), Vector2(-2, 0), Vector2(-4, -4)]), Color.WHITE)
-	draw_set_transform(Vector2.ZERO)
-
+	var px := size.x / visible_world_width
+	var origin := size * 0.5 - _focus() * px
+	var layout := [size, px, overview, arena_size]
+	if layout != _layout:
+		_layout = layout
+		_terrain.queue_redraw()
+		_ring.queue_redraw()
+		_top.queue_redraw()
+	_terrain.position = origin
+	_pins.position = origin
+	for i in maxi(_contacts.size(), _pins.get_child_count()):
+		if i == _pins.get_child_count():
+			var pin := Node2D.new()
+			_pins.add_child(pin)
+			pin.draw.connect(_paint_contact.bind(pin))
+		var dot := _pins.get_child(i) as Node2D
+		dot.visible = i < _contacts.size()
+		if dot.visible:
+			var contact := _contacts[i]
+			dot.position = Vector2(contact.x, contact.y) * px
+			if dot.get_meta(&"team", -1) != int(contact.z):
+				dot.set_meta(&"team", int(contact.z))
+				dot.queue_redraw()
+	if _local_team != _ring_team:
+		_ring_team = _local_team
+		_ring.queue_redraw()
+	_ring.position = origin + _position * px
+	_arrow.position = _ring.position
+	_arrow.rotation = _heading
 	var last_point := Vector2.INF
-	for team in _flags.size():
-		if not _flags[team].is_finite():
+	for team in _marks.size():
+		var icon := _marks[team]
+		if team >= _flags.size() or not _flags[team].is_finite():
+			icon.hide()
 			continue
 		var offset := _relative(team)
 		var outside := _offscreen(team)
 		if outside and _carrier_teams[team] < 0:
+			icon.hide()
 			continue
-		var location := _edge_point(offset) if outside else size * 0.5 + offset
-		if outside and last_point.distance_to(location) < 19.0:
-			location -= offset.normalized() * 20.0
+		icon.show()
+		var at := _edge_point(offset) if outside else size * 0.5 + offset
+		if outside and last_point.distance_to(at) < 19.0:
+			at -= offset.normalized() * 20.0
 		if outside:
-			last_point = location
-		_draw_marker(team, location, outside, offset.normalized())
-	if _boss_point.is_finite():
+			last_point = at
+		icon.position = at
+		var carrier: int = _carrier_teams[team]
+		var flag_at := at
+		if carrier >= 0 and not outside:
+			flag_at.y += 12.0 if at.y < 20.0 else -17.0 if _carried_here[team] else -11.0
+		var local_sign := flag_at.clamp(Vector2(6, 7), size - Vector2(7, 7)) - at
+		var key := [outside, carrier, local_sign, offset.normalized() if outside else Vector2.ZERO, _local_team, _carried_here[team]]
+		if key != _marker_keys[team] or (outside and carrier != _local_team):
+			_marker_keys[team] = key
+			icon.queue_redraw()
+	_crown.visible = _boss_point.is_finite()
+	if _crown.visible:
 		_draw_boss()
+	else:
+		_pointer.hide()
+
+
+func _draw_terrain() -> void:
+	if _arena == null or size.x < 1:
+		return
+	var px := size.x / visible_world_width
+	var extent := arena_size * px
+	_terrain.draw_rect(Rect2(Vector2.ZERO, extent), GROUND)
+	_terrain.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * px)
+	for team in _team_areas.size():
+		if not _team_areas[team].is_empty():
+			_terrain.draw_primitive(_team_areas[team], PackedColorArray([TEAM_GROUND[team]]), PackedVector2Array())
+	for polygon in _water:
+		_terrain.draw_colored_polygon(polygon, Color("#086080") if overview else WATER)
+	for deck in _bridges:
+		_terrain.draw_rect(deck, Color("#243246"))
+	for part in _island:
+		_terrain.draw_rect(part, Color("#3b434d"))
+	if not _island.is_empty():
+		_terrain.draw_circle(_island[0].get_center(), 560, Color("#f2c44d66"), false, 22)
+	_terrain.draw_set_transform(Vector2.ZERO)
+	var step := px * 650.0
+	for column in range(-ceili(size.x / step), ceili((extent.x + size.x) / step)):
+		var x := column * step
+		_terrain.draw_line(Vector2(x, -size.y), Vector2(x, extent.y + size.y), GRID)
+	for row in range(-ceili(size.y / step), ceili((extent.y + size.y) / step)):
+		var y := row * step
+		_terrain.draw_line(Vector2(-size.x, y), Vector2(extent.x + size.x, y), GRID)
+	_terrain.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * px)
+	var color := PackedColorArray([Color("#8196a3") if overview else COVER])
+	for rect in _cover:
+		_terrain.draw_primitive(rect, color, PackedVector2Array())
+	_terrain.draw_set_transform(Vector2.ZERO)
+	for team in _capture_zones.size():
+		if _capture_zones[team].is_finite():
+			var capture := _capture_zones[team] * px
+			var radius := 14.0 if overview else 5.0
+			_terrain.draw_circle(capture, radius, Color(TEAM_COLORS[team], 0.20))
+			_terrain.draw_arc(capture, radius, 0.0, TAU, 32, TEAM_COLORS[team], 2.2 if overview else 1.2, true)
+
+
+func _paint_contact(pin: Node2D) -> void:
+	pin.draw_circle(Vector2.ZERO, 4.7, Color("#091424"), true, -1, true)
+	pin.draw_circle(Vector2.ZERO, 3.3, TEAM_COLORS[pin.get_meta(&"team", 0)], true, -1, true)
+
+
+func _draw_viewer() -> void:
 	if overview:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-1), Color("#91b8c9"), false, 2.0)
+		_ring.draw_circle(Vector2.ZERO, 16, Color(TEAM_COLORS[_local_team], 0.3))
+		_ring.draw_circle(Vector2.ZERO, 13, Color.WHITE, false, 1.5, true)
+	_ring.draw_circle(Vector2.ZERO, 11.0, Color(0.08, 0.18, 0.24, 0.95), true, -1.0, true)
+	_ring.draw_arc(Vector2.ZERO, 10.0, 0.0, TAU, 24, TEAM_COLORS[_local_team], 1.0, true)
+
+
+func _draw_arrow() -> void:
+	_arrow.draw_colored_polygon(PackedVector2Array([Vector2(7, 0), Vector2(-4, 4), Vector2(-2, 0), Vector2(-4, -4)]), Color.WHITE)
+
+
+func _paint_top() -> void:
+	if overview:
+		_top.draw_rect(Rect2(Vector2.ZERO, size).grow(-1), Color("#91b8c9"), false, 2.0)
 		for i in 2:
 			var start := Vector2(size.x * i, 0)
-			draw_line(start, start + Vector2.DOWN * size.y, TEAM_COLORS[i], 10)
+			_top.draw_line(start, start + Vector2.DOWN * size.y, TEAM_COLORS[i], 10)
 
 
-func _draw_marker(team: int, at: Vector2, outside: bool, bearing: Vector2) -> void:
+func _paint_flag(team: int) -> void:
+	var key: Array = _marker_keys[team]
+	if key.is_empty():
+		return
+	var icon := _marks[team]
+	var at := Vector2.ZERO
+	var outside: bool = key[0]
+	var bearing: Vector2 = key[3]
 	var ink: Color = TEAM_COLORS[team]
 	var backing := Color("#081522")
 	var carrier: int = _carrier_teams[team]
@@ -260,43 +383,22 @@ func _draw_marker(team: int, at: Vector2, outside: bool, bearing: Vector2) -> vo
 			for delay in [0.0, 0.19]:
 				var u: float = (elapsed - delay) / (SONAR_DURATION - delay)
 				if u >= 0.0 and u < 1.0:
-					draw_circle(at, 9.0 + u * 35.0, Color(TEAM_COLORS[carrier], (1.0 - u) * 0.9), false, 1.75, true)
+					icon.draw_circle(at, 9.0 + u * 35.0, Color(TEAM_COLORS[carrier], (1.0 - u) * 0.9), false, 1.75, true)
 		var normal := bearing.orthogonal()
-		draw_colored_polygon(PackedVector2Array([at + bearing * 13, at + bearing * 7 - normal * 4, at + bearing * 7 + normal * 4]), ink)
-		draw_circle(at, 8.6, backing, true, -1, true)
-		draw_circle(at, 8.1, TEAM_COLORS[carrier], false, 1.5, true)
+		icon.draw_colored_polygon(PackedVector2Array([at + bearing * 13, at + bearing * 7 - normal * 4, at + bearing * 7 + normal * 4]), ink)
+		icon.draw_circle(at, 8.6, backing, true, -1, true)
+		icon.draw_circle(at, 8.1, TEAM_COLORS[carrier], false, 1.5, true)
 	elif carrier >= 0 and not _carried_here[team]:
-		draw_circle(at, 5.2, backing, true, -1, true)
-		draw_circle(at, 3.5, TEAM_COLORS[carrier], true, -1, true)
-	var sign_at := at
-	if carrier >= 0 and not outside:
-		sign_at.y += 12.0 if at.y < 20.0 else -17.0 if _carried_here[team] else -11.0
-	sign_at = sign_at.clamp(Vector2(6, 7), size - Vector2(7, 7))
+		icon.draw_circle(at, 5.2, backing, true, -1, true)
+		icon.draw_circle(at, 3.5, TEAM_COLORS[carrier], true, -1, true)
+	var sign_at: Vector2 = key[2]
 	var pole := sign_at + Vector2(-3.5, -5)
-	draw_line(pole, pole + Vector2(0, 10), backing, 3.5, true)
-	draw_line(pole, pole + Vector2(0, 10), ink, 1.6, true)
+	icon.draw_line(pole, pole + Vector2(0, 10), backing, 3.5, true)
+	icon.draw_line(pole, pole + Vector2(0, 10), ink, 1.6, true)
 	var cloth := PackedVector2Array([pole, pole + Vector2(9, 1), pole + Vector2(7, 3.5), pole + Vector2(9, 6), pole + Vector2(0, 5), pole])
-	draw_polyline(cloth, backing, 2.0, true)
+	icon.draw_polyline(cloth, backing, 2.0, true)
 	cloth.resize(5)
-	draw_colored_polygon(cloth, ink)
-
-
-func _draw_shapes(shapes: Array[PackedVector2Array], color: Color, region: Rect2) -> void:
-	for polygon in shapes:
-		var bounds := Rect2(polygon[0], Vector2.ZERO)
-		for point in polygon:
-			bounds = bounds.expand(point)
-		if region.intersects(bounds):
-			draw_colored_polygon(polygon, color)
-
-
-func _draw_grid(origin: Vector2, step: float) -> void:
-	for column in ceili(size.x / step):
-		var x := fposmod(origin.x, step) + column * step
-		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID)
-	for row in ceili(size.y / step):
-		var y := fposmod(origin.y, step) + row * step
-		draw_line(Vector2(0, y), Vector2(size.x, y), GRID)
+	icon.draw_colored_polygon(cloth, ink)
 
 
 func _to_arena(node: Node2D, points: PackedVector2Array) -> PackedVector2Array:

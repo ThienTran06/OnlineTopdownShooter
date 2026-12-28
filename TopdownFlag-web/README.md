@@ -1,6 +1,6 @@
 # TopdownFlag Web
 
-Trang `/` giới thiệu bối cảnh Outpost, cảm hứng và luật Cướp cờ. Nút **Chơi ngay** mở `/play`, nơi người chơi có thể mở trận demo với bot, xem phím nhanh và bật toàn màn hình.
+Trang `/play` có **Play with Bots** và **Quick Play**. Đọc [hướng dẫn phát hành local](../docs/outpost-release-ab.md) để chạy cùng lúc web, API và Godot headless. Mỗi chế độ có lịch sử riêng.
 
 ## Thiết kế landing page
 
@@ -67,7 +67,9 @@ Image `ghcr.io/thangle217/onlinetopdownshooter-web` dùng cổng `3001`. Khi ch�
 ## Cập nhật game
 
 1. Dùng Godot 4.7.2 Standard và Web export template tương ứng. Từ thư mục gốc của repo, xuất preset **Web Demo** dạng release vào `TopdownFlag-web/public/game/index.html`. Giữ toàn bộ HTML, JS, WASM và PCK cùng thư mục.
-2. Trong TopdownFlag-web chạy `npm run prepare:game` sau mỗi lần xuất để cài script giao tiếp. Git bỏ qua toàn bộ public/game/. Quy trình GitHub Actions tự thực hiện hai bước này.
+2. Trong TopdownFlag-web chạy `npm run prepare:game` sau mỗi lần xuất để cài script giao tiếp và tối ưu truy vấn WebGL lúc hiển thị khung hình. Nếu mẫu xuất Godot thay đổi, lệnh sẽ cảnh báo và giữ nguyên phần WebGL. Git bỏ qua toàn bộ public/game/. Quy trình GitHub Actions tự thực hiện hai bước này.
 3. Vào /play để thử tích hợp. Đường dẫn /game/index.html vẫn có nút Play riêng.
+
+Để đo hiệu năng sau khi xuất, chạy `node scripts/measure-game.mjs`, vào địa chỉ cục bộ được in ra rồi bấm Play. Khi trận bắt đầu, chọn **Đo 60 giây** và giữ tab ở phía trước. [Cách đọc số liệu và kết quả thử trên hai GPU](../docs/web-performance-gpu.md).
 
 [Play.jsx](src/Play.jsx) tạo lượt, nạp iframe và chờ Godot sẵn sàng. [Script nhúng](src/outpost-bridge.js) và [WebRound](../game/playtest/web_round.gd) trao đổi sự kiện phiên bản 1 gồm ready, start, started, finished, left và error. Mỗi iframe dùng một runId. Khi chơi lại, website tạo lượt mới.

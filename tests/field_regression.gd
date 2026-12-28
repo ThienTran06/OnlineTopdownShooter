@@ -136,8 +136,10 @@ func test_throw() -> void:
 	check(player.primed == null and player.grenades.total() == 4 and game.wheel_open, "wheel cancels")
 	game.get_node("HUD")._input(right)
 	player.attack(aim, true, true, game.combat)
-	player.tick(3.9, game.combat)
+	player.tick(1.5, game.combat)
+	check(is_equal_approx(player.prime_time / FRAG.fuse, 0.5), "half fuse at full power")
 	check(player.throw_progress() == 1.0, "max power after 1.5s")
+	player.tick(1.4, game.combat)
 	player.attack(aim, false, false, game.combat)
 	var thrown := game.combat.get_child(-1) as ThrownGrenade
 	check(thrown != null and is_equal_approx(thrown.remaining, 0.1), "fuse carries over")
@@ -145,9 +147,9 @@ func test_throw() -> void:
 	thrown.queue_free()
 	player.tick(0.6, game.combat)
 	player.attack(aim, true, true, game.combat)
-	player.tick(4.0, game.combat)
+	player.tick(3.0, game.combat)
 	player.attack(aim, false, false, game.combat)
-	check(player.primed == null and player.grenades.total() == 2, "four seconds consumes only once")
+	check(player.primed == null and player.grenades.total() == 2, "three seconds consumes only once")
 	var count := 0
 	for node in game.combat.get_children():
 		if node is FragShard:
@@ -192,8 +194,8 @@ func test_smoke() -> void:
 	var cloud := game.combat.smokes.back() as SmokeCloud
 	cloud.age = 1
 	check(cloud.z_index > player.visual.z_index and cloud.z_index < game.flags[0].z_index, "smoke above pawn below flags")
-	check(not game.combat.smoke_visible(point - Vector2(500,0),point + Vector2(500,0)), "opacity across cloud")
-	enemy.global_position = point + Vector2(230,0)
+	check(not game.combat.in_smoke(point + Vector2(500,0)), "no blindfold across cloud")
+	enemy.global_position = point + Vector2(cloud.current_radius(),0)
 	check(game.combat.pawn_visible(point + Vector2(500,0),enemy), "partial visibility at rim")
 	cam.update_smoke(game.combat.smoke_depth(point), 0.2)
 	check(is_equal_approx(cam.zoom.x, zoom.x * 1.25), "camera zooms closer")

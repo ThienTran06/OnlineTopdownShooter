@@ -1,0 +1,4 @@
+.env
+.running-image
+.previous-image
+.update.lock

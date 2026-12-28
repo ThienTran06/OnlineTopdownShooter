@@ -22,9 +22,21 @@ var direction := Vector2.RIGHT:
 			queue_redraw()
 
 
+var cached := false
+
+
+func cache_state() -> int:
+	return icon
+
+
+func paint_empty(canvas: Control) -> void:
+	SlotArt.draw_on(canvas, icon, size * 0.5, minf(size.x / 36.0, size.y / 32.0))
+
+
 func _draw() -> void:
 	if icon in [0, 1, 2, 3, RIFLE]:
-		SlotArt.draw_on(self, icon, size * 0.5, minf(size.x / 36.0, size.y / 32.0))
+		if not cached:
+			paint_empty(self)
 		return
 	var factor := minf(size.x / 30.0, size.y / 24.0)
 	if factor <= 0.0:

@@ -31,6 +31,9 @@ var _panel := StyleBoxFlat.new()
 
 
 func _ready() -> void:
+	for ring in $TargetArt.get_children():
+		if ring is Polygon2D:
+			preload("res://game/arena/web_static_polygon.gd").prepare(ring)
 	_panel.bg_color = Color("#091725d4")
 	_panel.border_color = Color("#a7d9ec54")
 	_panel.set_border_width_all(1)
@@ -116,7 +119,7 @@ func _draw() -> void:
 	draw_line(Vector2(-8, -55), Vector2(-8, -28), Color("#accbd343"))
 	var previous := total_damage == 0.0 and last_total > 0.0
 	_stat(-43, "DPS", dps, Color("#79e2ff"))
-	_stat(34, "LƯỢT TRƯỚC" if previous else "TỔNG DMG", last_total if previous else total_damage, Color("#ffd081"))
+	_stat(34, ArenaText.t("LƯỢT TRƯỚC") if previous else ArenaText.t("TỔNG DMG"), last_total if previous else total_damage, Color("#ffd081"))
 	var ratio := health / max_health
 	var color := Color("#76efb4") if ratio > 0.5 else Color("#ffb961") if ratio > 0.2 else Color("#ff7270")
 	draw_rect(Rect2(-65, -14, 68, 5), Color("#526577"))

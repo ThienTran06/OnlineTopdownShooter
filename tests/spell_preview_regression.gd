@@ -47,9 +47,10 @@ func run() -> void:
 	await physics_frame
 	var blocked := pawn.global_position + Vector2.LEFT * 120
 	preview.update_aim(pawn, combat, blocked)
-	check(preview.status == SpellCardDefinition.Aim.BLOCKED, "wall warning")
+	check(preview.status == SpellCardDefinition.Aim.READY and preview._parts.size() > 1, "wall removed from circle")
 	pawn.attack(blocked, true, false, combat)
-	check(pawn._spell == null and pawn.cards.total() == 2, "wall rejection")
+	check(pawn._spell == card and pawn.cards.total() == 2, "wall permits cast")
+	pawn.cancel_cast()
 	card.hitbox_scale = 1.25
 	preview.update_aim(pawn, combat, target)
 	check(preview.status == SpellCardDefinition.Aim.READY, "cast range includes the boundary")
@@ -76,10 +77,11 @@ func run() -> void:
 	pawn.health = pawn.max_health - 10.0
 	var far := target * 10.0
 	preview.update_aim(pawn, combat, far)
-	check(preview.status == SpellCardDefinition.Aim.READY and heal.hint() == "Hồi 40 HP", "self cast ignores cursor range")
+	check(preview.status == SpellCardDefinition.Aim.READY and heal.hint().begins_with("Hồi 40 HP"), "self cast ignores cursor range")
 	pawn.attack(far, true, false, combat)
 	check(pawn._telegraph == null, "no blast for a self cast")
 	pawn.tick(heal.cast_time + 0.01, combat)
+	pawn.tick(heal.healing_seconds, combat)
 	check(pawn.health == pawn.max_health and pawn.cards.count_at(1) == 1, "healing capped and paid once")
 	pawn.tick(heal.cooldown + 0.01, combat)
 	pawn.attack(far, true, false, combat)

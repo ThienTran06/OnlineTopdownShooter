@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bdn8c6jxkfc7d"
+path="res://.godot/imported/match_defeat.wav-ab3fa880c51607d874c4b2f6f84555c5.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/match_defeat.wav"
+dest_files=["res://.godot/imported/match_defeat.wav-ab3fa880c51607d874c4b2f6f84555c5.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

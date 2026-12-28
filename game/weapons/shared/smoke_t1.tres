@@ -7,8 +7,12 @@
 script = ExtResource("1")
 kind = 1
 held_texture = ExtResource("2")
-held_scale = 0.42
+held_scale = 0.65
 thrown_texture = ExtResource("2")
+throw_range = 1483.0
+throw_speed = 1155.0
+fuse = 3.0
 throw_trail_color = Color(0.63, 0.9, 1, 0.7)
+radius = 500.0
 display_name = "SMOKE · Lựu đạn khói"
 inventory_icon = ExtResource("2")

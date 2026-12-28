@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SpellCardDefinition" format=3 uid="uid://c83u21telmy1y"]
+
+[ext_resource type="SpriteFrames" uid="uid://cuu6wjowui5sj" path="res://game/weapons/effects/eruption_frames.tres" id="fx"]
+[ext_resource type="Texture2D" uid="uid://bwu81b4stky5p" path="res://assets/Chosen assets from raw assets and gen assets/Spell Cards/meteor_ranks.png" id="icon"]
+[ext_resource type="Script" uid="uid://xr74equxsxfy" path="res://game/weapons/shared/spell_card_definition.gd" id="script"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0yjo6"]
+atlas = ExtResource("icon")
+region = Rect2(40, 0, 40, 56)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+healing_seconds = null
+rank_strip = ExtResource("icon")
+rarity_stars = 2
+cast_range = 1800.0
+cast_time = 0.3
+damage = 70
+radius = 270.0
+effect_scale = 8.4
+effect_frames = ExtResource("fx")
+effect_fps = 18.0
+display_name = "Bộc phá II"
+inventory_icon = SubResource("AtlasTexture_0yjo6")
+drop_rank = 2

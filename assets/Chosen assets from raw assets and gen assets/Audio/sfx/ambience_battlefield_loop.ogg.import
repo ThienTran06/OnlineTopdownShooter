@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dm865dbju8uk4"
+path="res://.godot/imported/ambience_battlefield_loop.ogg-7928a7a4277ef9e0594828112145e54c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/ambience_battlefield_loop.ogg"
+dest_files=["res://.godot/imported/ambience_battlefield_loop.ogg-7928a7a4277ef9e0594828112145e54c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

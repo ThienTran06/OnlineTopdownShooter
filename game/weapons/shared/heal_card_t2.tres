@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SpellCardDefinition" format=3]
+
+[ext_resource type="Script" path="res://game/weapons/shared/spell_card_definition.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Spell Cards/sanctuary_ranks.png" id="icon"]
+
+[resource]
+script = ExtResource("script")
+display_name = "Hồi phục II"
+drop_rank = 2
+rank_strip = ExtResource("icon")
+rarity_stars = 2
+effect = 1
+healing = 85
+cast_time = 0.25

@@ -52,10 +52,10 @@ func _draw() -> void:
 
 
 func _update_title() -> void:
-	$Title.text = "DAO TÂM LINH     /     %s     •     %s     •     %s" % [
-		"Trúng bia" if hit_target else "Đâm hụt",
+	$Title.text = ArenaText.t("DAO TÂM LINH     /     %s     •     %s     •     %s") % [
+		ArenaText.t("Trúng bia") if hit_target else ArenaText.t("Đâm hụt"),
 		"¼×" if slow else "1×",
-		"Lặp" if auto_loop else "Từng đòn"
+		ArenaText.t("Lặp") if auto_loop else ArenaText.t("Từng đòn")
 	]
 
 

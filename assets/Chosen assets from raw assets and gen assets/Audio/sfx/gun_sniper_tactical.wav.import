@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://1jpb8rb7duuf"
+path="res://.godot/imported/gun_sniper_tactical.wav-7ca99e9eb5506b7d00a93869fc5ea48a.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/gun_sniper_tactical.wav"
+dest_files=["res://.godot/imported/gun_sniper_tactical.wav-7ca99e9eb5506b7d00a93869fc5ea48a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://d23pflmupxm0w" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_pistol.png" id="pistol"]
 [ext_resource type="Script" uid="uid://j3q31noldokn" path="res://game/player/poses/hold_pose.gd" id="pose"]
 [ext_resource type="Script" uid="uid://3ypgyhafc0um" path="res://game/player/poses/character_poses.gd" id="profile"]
+[ext_resource type="Texture2D" uid="uid://ycxbj3qeoicn" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rest_body.png" id="rest_body"]
+[ext_resource type="Texture2D" uid="uid://duv1wl8h1ax0u" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rest_hand.png" id="rest_hand"]
 [ext_resource type="Texture2D" uid="uid://vj5s57p51twd" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle.png" id="rifle"]
 [ext_resource type="Texture2D" uid="uid://bokm1fmv3g8vp" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_rifle_hand.png" id="rifle_hand"]
 [ext_resource type="Texture2D" uid="uid://jqftpyfpugjt" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_shotgun.png" id="shotgun"]
@@ -15,6 +17,13 @@
 [ext_resource type="Texture2D" uid="uid://gp8w5kr3riff" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_smg_hand.png" id="smg_hand"]
 [ext_resource type="Texture2D" uid="uid://bwnv4vndcblo3" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper.png" id="sniper"]
 [ext_resource type="Texture2D" uid="uid://bc37gk7bqb3wo" path="res://assets/Chosen assets from raw assets and gen assets/Character poses/terrorist_sniper_hand.png" id="sniper_hand"]
+
+[sub_resource type="Resource" id="P_relaxed"]
+script = ExtResource("pose")
+body = ExtResource("rest_body")
+grip = Vector2(-4.5, 5)
+support_hand = Vector2(3.5, 5)
+front_hand = ExtResource("rest_hand")
 
 [sub_resource type="Resource" id="P_pistol"]
 script = ExtResource("pose")
@@ -69,5 +78,5 @@ front_hand = ExtResource("knife_hand")
 [resource]
 script = ExtResource("profile")
 gun_poses = Array[ExtResource("pose")]([SubResource("P_pistol"), SubResource("P_rifle"), SubResource("P_sniper"), SubResource("P_smg"), SubResource("P_shotgun"), SubResource("P_launcher"), SubResource("P_flame")])
-empty = SubResource("P_pistol")
+empty = SubResource("P_relaxed")
 knife = SubResource("P_knife")

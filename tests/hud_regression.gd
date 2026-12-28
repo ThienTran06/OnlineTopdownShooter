@@ -72,7 +72,7 @@ func _run() -> void:
 	game.start_round()
 	await settle()
 	check(mission.text.begins_with("Hãy cướp") and not warning.visible, "normal objective")
-	check(hud.get_node("%EquippedName").text == "Thường", "starter has no category prefix")
+	check(hud.get_node("%EquippedName").text == "P-01 Tiên Phong", "starter has no category prefix")
 	check(hud.get_node("%Slot2").get_node("Rows/Icon").visible, "empty gun slot has a placeholder")
 	var strip: Control = hud.get_node("InGame/FlagStrip")
 	var banner: Control = hud.get_node("InGame/MatchBanner")
@@ -172,7 +172,7 @@ func _run() -> void:
 	pawn.pick_up(ItemDrop.spawn(game.world_drops, pawn.global_position, SMOKE), game)
 	pawn.equip(1)
 	await settle()
-	check(hud.get_node("%EquippedName").text == "Beam Xoắn" and hud.get_node("%EquippedName").get_theme_color("font_color") == ItemDrop.COLORS[4], "rank 5 gun name")
+	check(hud.get_node("%EquippedName").text == "C-3X Lam Xoáy" and hud.get_node("%EquippedName").get_theme_color("font_color") == ItemDrop.COLORS[4], "rank 5 gun name")
 	for slot in hud._slots:
 		check(not slot.get_node("Rows/Icon").visible, "item art hides the placeholder for " + slot.name)
 	await snapshot("inventory")

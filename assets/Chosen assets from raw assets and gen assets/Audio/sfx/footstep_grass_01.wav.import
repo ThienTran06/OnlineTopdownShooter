@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://duahlr8lolfyi"
+path="res://.godot/imported/footstep_grass_01.wav-cbdc0d44e5e6c34849352a044ffdad8e.sample"
+
+[deps]
+
+source_file="res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/footstep_grass_01.wav"
+dest_files=["res://.godot/imported/footstep_grass_01.wav-cbdc0d44e5e6c34849352a044ffdad8e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
