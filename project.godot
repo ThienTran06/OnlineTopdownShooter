@@ -33,7 +33,7 @@ project/assembly_name="TopdownFlag"
 
 [internationalization]
 
-locale/fallback="en"
+locale/fallback="vi"
 
 [input]
 

@@ -16,6 +16,7 @@ func check(ok: bool, label: String) -> void:
 
 
 func run() -> void:
+	ArenaText.set_language("vi")
 	var game := MATCH.instantiate() as DemoMatch
 	root.add_child(game)
 	await physics_frame

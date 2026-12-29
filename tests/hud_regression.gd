@@ -49,6 +49,7 @@ func check_transparency(hud: MatchHud) -> void:
 
 
 func _run() -> void:
+	ArenaText.set_language("vi")
 	var game := MAIN.instantiate() as DemoMatch
 	root.add_child(game)
 	# Let the arena build the navigation and physics queries before freezing AI.

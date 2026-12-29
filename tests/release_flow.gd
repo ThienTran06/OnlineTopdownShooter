@@ -74,6 +74,7 @@ func run() -> void:
 			guns+=1
 			check(not Style.item_name(item).is_empty(),"catalog")
 	check(guns==29 and ArenaText.GUNS.size()==23,"29 playable + 3 reserve")
+	check(ArenaText.default_locale == "en" and ArenaText.current == "en","English default")
 	var original := ArenaText.current
 	for lang in ["en","vi","en"]:
 		ArenaText.set_language(lang)

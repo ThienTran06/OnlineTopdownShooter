@@ -40,6 +40,7 @@ func interact() -> void:
 
 
 func _run() -> void:
+	ArenaText.set_language("vi")
 	# Inspector overrides may clear the profile while editing another pawn property.
 	for team in 2:
 		var unconfigured := load("res://game/player/demo_pawn.tscn").instantiate() as DemoPawn

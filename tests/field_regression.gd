@@ -41,6 +41,7 @@ func snap(label: String) -> void:
 
 
 func run() -> void:
+	ArenaText.set_language("vi")
 	game = MAIN.instantiate()
 	root.add_child(game)
 	await physics_frame
