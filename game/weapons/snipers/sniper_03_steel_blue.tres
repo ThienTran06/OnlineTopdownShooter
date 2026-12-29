@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://bkpe050tgp8aa"]
 
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="1_def"]
-[ext_resource type="Texture2D" uid="uid://muhcodqx1wlp" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/sniper-ref-03-steel-blue.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/sniper_03_steel_blue_icon_etg.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://own8g25efyjr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_03_steel_blue_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://bkyo2f00ugkec" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/projectiles/sniper-ref-03-steel-blue.png" id="4_projectile"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/sniper_03_steel_blue_flash.png" id="flash"]

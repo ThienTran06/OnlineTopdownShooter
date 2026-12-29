@@ -1,0 +1,42 @@
+Inventory gun icons from Enter the Gungeon (Dodge Roll).
+
+Source: the Enter the Gungeon Wiki "Guns" page icon column (https://enterthegungeon.wiki.gg/wiki/Guns),
+one PNG per ETG gun. Each icon was alpha-trimmed, scaled with nearest-neighbour to fit a 32x32
+canvas (64x64 for the two Astral Arsenal guns) and centred. Pixels are otherwise unchanged.
+The gun .tres files point their inventory_icon at these files instead of the old 32x32 icons.
+Educational project use only.
+
+in-game gun                     ETG gun                       wiki file                         source px  canvas
+------------------------------  ----------------------------  --------------------------------  ---------  ------
+pistol_amber_beam_t3            Light Gun                     Light Gun.png                     15x9       32x32
+pistol_cyan_beam_t3             Freeze Ray                    Freeze Ray.png                    18x10      32x32
+pistol_cyan_beam_t5             Moonscraper                   Moonscraper.png                   16x11      32x32
+pistol_energy                   Flash Ray                     Flash Ray.png                     19x15      32x32
+pistol_rapid_t2                 Machine Pistol                Machine Pistol.png                12x11      32x32
+pistol_standard                 Alien Sidearm                 Alien Sidearm.png                 16x9       32x32
+pistol_t1_glock                 Rusty Sidearm                 Rusty Sidearm.png                 18x10      32x32
+pistol_t2_beretta_92            Marine Sidearm                Marine Sidearm.png                14x9       32x32
+pistol_t2_m1911                 M1911                         M1911.png                         17x11      32x32
+pistol_violet_burst_t3          Hexagun                       Hexagun.png                       41x13      32x32
+pistol_violet_charge_t4         Charge Shot                   Charge Shot.png                   26x9       32x32
+pistol_violet_helix_t3          Helix                         Helix.png                         16x9       32x32
+pistol_violet_t2                Witch Pistol                  Witch Pistol.png                  22x10      32x32
+rifle_t1_ice_blue               Glacier                       Glacier.png                       19x13      32x32
+rifle_t1_m4                     M16                           M16.png                           35x11      32x32
+rifle_t1_navy_copper            Hegemony Carbine              Hegemony Carbine.png              29x10      32x32
+rifle_t2_ak_47                  AK-47                         AK-47.png                         27x7       32x32
+rifle_t2_jade_pulse             Pulse Cannon                  Pulse Cannon.png                  26x10      32x32
+rifle_t3_aug                    Hegemony Rifle                Hegemony Rifle.png                30x12      32x32
+rifle_t4_lunar_moth             Mourning Star                 Mourning Star.png                 28x15      64x64
+smg_t1_uzi                      MAC10                         MAC10.png                         24x14      32x32
+smg_t2_mp5                      Thompson Sub-Machinegun       Thompson Sub-Machinegun.png       21x8       32x32
+smg_t3_p90                      Turbo-Gun                     Turbo-Gun.png                     19x13      32x32
+sniper_01_sand_gold             A.W.P.                        A.W.P..png                        30x9       32x32
+sniper_02_tan_compact           Huntsman                      Huntsman.png                      26x14      32x32
+sniper_03_steel_blue            Corsair                       Corsair.png                       23x15      32x32
+sniper_04_field_gray            Winchester Rifle              Winchester Rifle.png              38x9       32x32
+sniper_05_heavy_graphite        Railgun                       Railgun.png                       47x15      32x32
+sniper_06_forest_green          Sniper Rifle                  Sniper Rifle.png                  30x9       32x32
+sniper_07_olive_thumbhole       M1                            M1.png                            31x6       32x32
+sniper_08_dark_steel            Void Marshal                  Void Marshal.png                  16x10      32x32
+sniper_t5_solar_phoenix         Phoenix                       Phoenix.png                       13x11      64x64

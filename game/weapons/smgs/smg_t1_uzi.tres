@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://b6llx18a6m62r" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/uzi_held.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/smg_t1_uzi_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
-[ext_resource type="Texture2D" uid="uid://1b2sx8pmmsjs" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/uzi_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/smg_t1_uzi_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://cy8d1ggmmluo7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/smg_t1_uzi_shot.png" id="shot"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/smg_t1_uzi_flash.png" id="flash"]
 

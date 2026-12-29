@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://bcyprxyayfug5" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/rapid/held.png" id="held"]
-[ext_resource type="Texture2D" uid="uid://cviru1og3evu" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_29.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_rapid_t2_icon_etg.png" id="icon"]
 [ext_resource type="SpriteFrames" uid="uid://b2j8wss00bugi" path="res://game/weapons/pistols/pistol_rapid_impact.tres" id="impact"]
 [ext_resource type="Texture2D" uid="uid://b0jwpeu0or4qn" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/rapid/projectile.png" id="projectile"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_rapid_t2_flash.png" id="flash"]

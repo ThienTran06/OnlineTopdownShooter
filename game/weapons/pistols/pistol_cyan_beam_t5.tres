@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://djaygb52gb013" path="res://game/weapons/shared/sustained_beam_definition.gd" id="beam"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://qonbq76rhqvc" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/sustained_beam/orange_held.png" id="held"]
-[ext_resource type="Texture2D" uid="uid://c00wevy1utdth" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_27.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_cyan_beam_t5_icon_etg.png" id="icon"]
 
 [sub_resource type="Resource" id="BeamStyle"]
 script = ExtResource("beam")

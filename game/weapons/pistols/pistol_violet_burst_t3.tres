@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://copybl7ig1vdm"]
 
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="1_definition"]
-[ext_resource type="Texture2D" uid="uid://b2tniooim2ydq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon29_35.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_violet_burst_t3_icon_etg.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://b3c40otlddomy" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/pistol_violet_burst_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="4_projectile"]
 [ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="5_impact"]

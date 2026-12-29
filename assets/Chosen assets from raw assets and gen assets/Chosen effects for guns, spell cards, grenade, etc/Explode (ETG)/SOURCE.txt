@@ -1,0 +1,13 @@
+Explosion sprite strip from Enter the Gungeon (Dodge Roll).
+
+Source: art/vfx/explosions/particle explosion/explosion_particle_sheet_001.png from the
+Enter the Gungeon APK asset export (512x64 = 8 frames of 64x64).
+Frame 0 of the sheet is fully transparent and was dropped; the remaining 7 frames were
+glued left-to-right into a 448x64 strip, pixels unchanged.
+
+Replaces assets/.../Spell Cards/eruption_frames.png for the two Bộc phá (eruption) spell
+cards: game/weapons/effects/eruption_frames.tres now cuts 7 AtlasTexture regions out of
+this strip, animation "explode", loop off, speed 100. Frame durations 0.85..1.15 sum to
+7.0, so with effect_fps = 18 the whole explosion plays in 7/18 = 0.389 s (old 16-frame
+animation lasted 0.895 s). effect_scale on the cards is unchanged (frames are still 64x64).
+Educational project use only.

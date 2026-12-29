@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://0vd6sc12fj01" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Astral Arsenal/solar_flight.png" id="flight"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://b3vu6dktuf4hq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Astral Arsenal/solar_held.png" id="held"]
-[ext_resource type="Texture2D" uid="uid://d3ald1alkim5u" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Astral Arsenal/solar_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/sniper_t5_solar_phoenix_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://huha2byxggau" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Astral Arsenal/solar_impact.png" id="impact"]
 
 [sub_resource type="AtlasTexture" id="hit0"]

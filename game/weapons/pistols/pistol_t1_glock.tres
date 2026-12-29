@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://culjf5g7fulob" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/glock_held.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_t1_glock_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
-[ext_resource type="Texture2D" uid="uid://bhh56agua3p7d" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/glock_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_t1_glock_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://kjae270b3ms3" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t1_glock_shot.png" id="shot"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_t1_glock_flash.png" id="flash"]
 

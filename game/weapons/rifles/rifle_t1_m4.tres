@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://1axe20bgs5o8" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m4_held.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/rifle_t1_m4_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
-[ext_resource type="Texture2D" uid="uid://diw6xysv6axls" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m4_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/rifle_t1_m4_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://igurr76xlrie" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/rifle_t1_m4_shot.png" id="shot"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t1_m4_flash.png" id="flash"]
 

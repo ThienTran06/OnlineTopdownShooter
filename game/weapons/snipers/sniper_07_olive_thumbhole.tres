@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://bsmw17jimtag3"]
 
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="1_def"]
-[ext_resource type="Texture2D" uid="uid://ce3hu5hrh4cxp" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/sniper-ref-07-olive-thumbhole.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/sniper_07_olive_thumbhole_icon_etg.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://s42mlc146l5i" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/projectiles/sniper-ref-06-forest-green.png" id="3_66a3j"]
 [ext_resource type="Texture2D" uid="uid://b37v7wgvdi77p" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_07_olive_thumbhole_held.png" id="3_held"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/sniper_07_olive_thumbhole_flash.png" id="flash"]

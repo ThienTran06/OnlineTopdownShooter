@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://b20bh0876glvr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/energy/held.png" id="2_held"]
 [ext_resource type="Texture2D" uid="uid://bklq65pmgrj0m" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/energy/projectile.png" id="3_projectile"]
 [ext_resource type="SpriteFrames" uid="uid://cnwslck8lu1fa" path="res://game/weapons/pistols/pistol_energy_impact.tres" id="4_impact"]
-[ext_resource type="Texture2D" uid="uid://1kgjg76vbgxk" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_34.png" id="5_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_energy_icon_etg.png" id="5_icon"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_energy_flash.png" id="flash"]
 
 [resource]

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://exq8yukhhbky"]
 
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="1_def"]
-[ext_resource type="Texture2D" uid="uid://bb50fw4nvelqr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/sniper-ref-06-forest-green.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/sniper_06_forest_green_icon_etg.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://blevd56tmpgdo" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_06_forest_green_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://88psjd2gthsd" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/projectiles/sniper-ref-07-olive-thumbhole.png" id="3_mx5uo"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/sniper_06_forest_green_flash.png" id="flash"]

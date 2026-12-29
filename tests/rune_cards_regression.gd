@@ -46,7 +46,7 @@ func run() -> void:
 	for marker in game.loot.find_children("*", "Marker2D", true, false):
 		if marker is ItemDropLocation and marker.item_definition in [BLAST, ICE, HEAL]:
 			check(game.navigation.point_is_clear(marker.global_position), "walkable " + marker.name)
-	check(BLAST.effect_frames.get_frame_count("explode") == 16 and BLAST.drop_rank == 1, "new blast")
+	check(BLAST.effect_frames.get_frame_count("explode") == 7 and BLAST.drop_rank == 1, "new blast")
 	check(ICE.drop_rank == 2 and HEAL.drop_rank == 1, "card ranks")
 
 	var home: Vector2 = game.arena.get_node("Objectives/BossSpawn").global_position

@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dj04jnyvxysta" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m1911_held.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_t2_m1911_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
-[ext_resource type="Texture2D" uid="uid://boh5qwmbabwml" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m1911_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_t2_m1911_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://dp1qrelauuc7n" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t2_m1911_shot.png" id="shot"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_t2_m1911_flash.png" id="flash"]
 

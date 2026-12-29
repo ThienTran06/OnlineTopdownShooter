@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dvd2k2ev0ucjf" path="res://game/weapons/shared/beam_definition.gd" id="beam"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://26lqxok7dasx" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/amber_beam/held.png" id="held"]
-[ext_resource type="Texture2D" uid="uid://drq5wpahacufr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_06.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_amber_beam_t3_icon_etg.png" id="icon"]
 [ext_resource type="SpriteFrames" uid="uid://b5py06talors6" path="res://game/weapons/pistols/pistol_amber_beam_impact.tres" id="impact"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_amber_beam_t3_flash.png" id="flash"]
 

@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dldn1eq3ccj3s" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/beretta_92_held.png" id="art"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_t2_beretta_92_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
-[ext_resource type="Texture2D" uid="uid://dnps60g2j2ols" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/beretta_92_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_t2_beretta_92_icon_etg.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://fec613ov7h47" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t2_beretta_92_shot.png" id="shot"]
 [ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_t2_beretta_92_flash.png" id="flash"]
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cil5q1i3bw8gv" path="res://game/weapons/shared/charge_shot_definition.gd" id="charge"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://csuuk3icnlka7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/pistol_violet_charge_held.png" id="held"]
-[ext_resource type="Texture2D" uid="uid://b0iiyc4jubo17" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_39.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/ETG Icons/pistol_violet_charge_t4_icon_etg.png" id="icon"]
 [ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="impact"]
 [ext_resource type="SpriteFrames" uid="uid://c5u1bscks1702" path="res://game/weapons/pistols/pistol_violet_charge_orb.tres" id="orb"]
 [ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="projectile"]
