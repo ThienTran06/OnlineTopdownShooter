@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dt2ivkhdpvoea" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/Icon29_09.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://dc8tsilcjr13j" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_2/rifle_t2_jade_pulse_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://cg2mujaxqj5it" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_2/rifle_t2_jade_pulse_projectile.png" id="4_projectile"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t2_jade_pulse_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -32,8 +33,10 @@ trail_color = Color(0.035, 0.93, 0.7, 0.78)
 trail_length = 380.0
 trail_width = 12.0
 trail_linger_duration = 0.2
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.85
+muzzle_flash_duration = 0.096
 muzzle_flash_color = Color(0.4, 1, 0.83, 0.92)
-muzzle_flash_scale = 0.8
 impact_pixel_count = 4
 display_name = "Rifle Jade Pulse"
 inventory_icon = ExtResource("2_icon")

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://eb7fea8vi4yv" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/Icon29_29.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://gt47ie5sh8td" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_1/rifle_t1_ice_blue_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://5x6ntsben14u" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_1/rifle_t1_ice_blue_projectile.png" id="4_projectile"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t1_ice_blue_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -32,8 +33,10 @@ trail_color = Color(0.56, 0.86, 1, 0.78)
 trail_length = 380.0
 trail_width = 12.0
 trail_linger_duration = 0.2
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.85
+muzzle_flash_duration = 0.118
 muzzle_flash_color = Color(0.72, 0.96, 1, 0.92)
-muzzle_flash_scale = 0.8
 impact_pixel_count = 4
 display_name = "Rifle Ice Blue"
 inventory_icon = ExtResource("2_icon")

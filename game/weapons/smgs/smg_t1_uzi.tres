@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://1b2sx8pmmsjs" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/uzi_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://cy8d1ggmmluo7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/smg_t1_uzi_shot.png" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/smg_t1_uzi_flash.png" id="flash"]
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
@@ -65,9 +66,10 @@ impact_on_actors = true
 trail_color = Color(1, 0.59, 0.18, 0.77)
 trail_length = 215.0
 trail_width = 12.0
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.7
+muzzle_flash_duration = 0.074
 muzzle_flash_color = Color(1, 0.59, 0.18, 0.94)
-muzzle_flash_scale = 0.75
-muzzle_flash_duration = 0.035
 impact_pixel_count = 3
 display_name = "SMG Uzi"
 inventory_icon = ExtResource("icon")

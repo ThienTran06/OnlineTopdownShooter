@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bklq65pmgrj0m" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/energy/projectile.png" id="3_projectile"]
 [ext_resource type="SpriteFrames" uid="uid://cnwslck8lu1fa" path="res://game/weapons/pistols/pistol_energy_impact.tres" id="4_impact"]
 [ext_resource type="Texture2D" uid="uid://1kgjg76vbgxk" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_34.png" id="5_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_energy_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -30,9 +31,10 @@ trail_color = Color(0.48397315, 0.90706676, 0.9756225, 0.78039217)
 trail_length = 606.0
 trail_width = 20.5
 trail_linger_duration = 0.08
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.6
+muzzle_flash_duration = 0.14
 muzzle_flash_color = Color(0.45, 0.95, 1, 0.94)
-muzzle_flash_scale = 1.15
-muzzle_flash_duration = 0.05
 impact_pixel_distance = 105.0
 impact_pixel_count = 15
 impact_pixel_scale = 1.2

@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://xdx0ck1yqkeg" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/aug_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://gfngyeahxrxn" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/rifle_t3_aug_shot.png" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t3_aug_flash.png" id="flash"]
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
@@ -66,9 +67,10 @@ impact_on_actors = true
 trail_color = Color(1, 0.73, 0.19, 0.77)
 trail_length = 390.0
 trail_width = 13.0
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.9
+muzzle_flash_duration = 0.118
 muzzle_flash_color = Color(1, 0.73, 0.19, 0.94)
-muzzle_flash_scale = 0.88
-muzzle_flash_duration = 0.035
 impact_pixel_count = 5
 display_name = "Rifle AUG"
 inventory_icon = ExtResource("icon")

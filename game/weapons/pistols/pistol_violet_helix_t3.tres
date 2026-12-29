@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://c2j81wdeusf5u" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/pistol_violet_t3_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="4_projectile"]
 [ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="5_impact"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_violet_helix_t3_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -32,6 +33,9 @@ trail_color = Color(0.77, 0.48, 1, 0.84)
 trail_length = 468.0
 trail_width = 13.0
 trail_linger_duration = 0.11
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.7
+muzzle_flash_duration = 0.2
 muzzle_flash_color = Color(0.8, 0.57, 1, 0.94)
 impact_pixel_count = 4
 display_name = "Pistol Tím Helix"

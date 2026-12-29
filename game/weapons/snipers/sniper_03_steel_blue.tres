@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://muhcodqx1wlp" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/sniper-ref-03-steel-blue.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://own8g25efyjr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_03_steel_blue_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://bkyo2f00ugkec" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/projectiles/sniper-ref-03-steel-blue.png" id="4_projectile"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/sniper_03_steel_blue_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_def")
@@ -29,7 +30,6 @@ trail_color = Color(0.72, 1, 0.91599995, 0.8901961)
 trail_length = 1000.0
 trail_width = 24.0
 trail_linger_duration = 0.2
-muzzle_flash_scale = 1.5
 impact_pixel_distance = 170.0
 impact_pixel_slide_seconds = 2.0
 impact_pixel_count = 30
@@ -39,3 +39,6 @@ after_shot_seconds = 0.81
 display_name = "Sniper Xám lam"
 inventory_icon = ExtResource("2_icon")
 drop_rank = 5
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 1.05
+muzzle_flash_duration = 0.184

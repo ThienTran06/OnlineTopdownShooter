@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://c5m75fdu4gaph" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/standard/projectile.png" id="3_projectile"]
 [ext_resource type="SpriteFrames" uid="uid://bfbv1snl5ovnj" path="res://game/weapons/pistols/pistol_standard_impact.tres" id="4_impact"]
 [ext_resource type="Texture2D" uid="uid://cyvb1l4l2up7s" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/Icon15_40.png" id="5_icon"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_standard_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -29,3 +30,6 @@ trail_linger_duration = 0.2
 impact_pixel_count = 5
 display_name = "Pistol thường"
 inventory_icon = ExtResource("5_icon")
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.5
+muzzle_flash_duration = 0.118

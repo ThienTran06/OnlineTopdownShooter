@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://b544ou1yjecp3" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/ak_47_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://b8etafcudq8b7" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/rifle_t2_ak_47_shot.png" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t2_ak_47_flash.png" id="flash"]
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
@@ -65,9 +66,10 @@ impact_on_actors = true
 trail_color = Color(1, 0.53, 0.13, 0.77)
 trail_length = 354.0
 trail_width = 15.0
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.9
+muzzle_flash_duration = 0.096
 muzzle_flash_color = Color(1, 0.53, 0.13, 0.94)
-muzzle_flash_scale = 0.88
-muzzle_flash_duration = 0.035
 impact_pixel_count = 5
 display_name = "Rifle AK-47"
 inventory_icon = ExtResource("icon")

@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bb50fw4nvelqr" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/sniper-ref-06-forest-green.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://blevd56tmpgdo" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/held_v2/sniper_06_forest_green_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://88psjd2gthsd" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Sniper/projectiles/sniper-ref-07-olive-thumbhole.png" id="3_mx5uo"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/sniper_06_forest_green_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_def")
@@ -29,6 +30,9 @@ trail_color = Color(0.79184, 0.98, 0.3528, 0.72156864)
 trail_length = 766.0
 trail_width = 18.0
 trail_linger_duration = 0.07
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 1.05
+muzzle_flash_duration = 0.096
 muzzle_flash_color = Color(0.9036785, 0.94546694, 0.47674257, 0.92156863)
 impact_pixel_distance = 101.0
 impact_pixel_slide_seconds = 1.2

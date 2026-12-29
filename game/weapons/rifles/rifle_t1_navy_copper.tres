@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dxenj8ovtp7xw" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/Icon15_18.png" id="2_icon"]
 [ext_resource type="Texture2D" uid="uid://cry3xnchebojj" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_1/rifle_t1_navy_copper_held.png" id="3_held"]
 [ext_resource type="Texture2D" uid="uid://bd2n2dfdfxbfc" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Rifle/tier_1/rifle_t1_navy_copper_projectile.png" id="4_projectile"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t1_navy_copper_flash.png" id="flash"]
 
 [resource]
 script = ExtResource("1_definition")
@@ -31,7 +32,9 @@ trail_color = Color(1, 0.71, 0.31, 0.76)
 trail_length = 504.0
 trail_width = 16.0
 trail_linger_duration = 0.07
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.65
+muzzle_flash_duration = 0.14
 muzzle_flash_color = Color(1, 0.82, 0.52, 0.92)
-muzzle_flash_scale = 0.8
 display_name = "Rifle Navy Copper"
 inventory_icon = ExtResource("2_icon")

@@ -7,6 +7,7 @@
 [ext_resource type="SpriteFrames" uid="uid://cfc7jv7s6dxrf" path="res://game/weapons/pistols/pistol_violet_impact.tres" id="impact"]
 [ext_resource type="SpriteFrames" uid="uid://c5u1bscks1702" path="res://game/weapons/pistols/pistol_violet_charge_orb.tres" id="orb"]
 [ext_resource type="Texture2D" uid="uid://b3halw2es62uq" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/projectile.png" id="projectile"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_violet_charge_t4_flash.png" id="flash"]
 
 [sub_resource type="Resource" id="ChargeSettings"]
 script = ExtResource("charge")
@@ -44,3 +45,6 @@ impact_pixel_count = 4
 display_name = "Pistol Tím Charge"
 inventory_icon = ExtResource("icon")
 drop_rank = 4
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.8
+muzzle_flash_duration = 0.14

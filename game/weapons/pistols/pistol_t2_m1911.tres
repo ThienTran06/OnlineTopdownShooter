@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://boh5qwmbabwml" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m1911_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://dp1qrelauuc7n" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t2_m1911_shot.png" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/pistol_t2_m1911_flash.png" id="flash"]
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
@@ -65,9 +66,10 @@ impact_on_actors = true
 trail_color = Color(1, 0.65, 0.16, 0.77)
 trail_length = 300.0
 trail_width = 13.0
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.6
+muzzle_flash_duration = 0.14
 muzzle_flash_color = Color(1, 0.65, 0.16, 0.94)
-muzzle_flash_scale = 0.75
-muzzle_flash_duration = 0.035
 impact_pixel_count = 3
 display_name = "Pistol M1911"
 inventory_icon = ExtResource("icon")

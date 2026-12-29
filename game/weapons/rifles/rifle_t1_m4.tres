@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://diw6xysv6axls" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/m4_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://igurr76xlrie" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/rifle_t1_m4_shot.png" id="shot"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Muzzle flashes (ETG)/rifle_t1_m4_flash.png" id="flash"]
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
@@ -65,9 +66,10 @@ impact_on_actors = true
 trail_color = Color(1, 0.86, 0.32, 0.77)
 trail_length = 325.0
 trail_width = 12.0
+muzzle_flash_strip = ExtResource("flash")
+muzzle_flash_scale = 0.95
+muzzle_flash_duration = 0.162
 muzzle_flash_color = Color(1, 0.86, 0.32, 0.94)
-muzzle_flash_scale = 0.88
-muzzle_flash_duration = 0.035
 impact_pixel_count = 5
 display_name = "Rifle M4"
 inventory_icon = ExtResource("icon")

@@ -1,0 +1,41 @@
+Muzzle flash strips from Enter the Gungeon (Dodge Roll).
+
+Source: the Enter the Gungeon Wiki page "Weapon Visual Effects" (https://enterthegungeon.wiki.gg/wiki/Weapon_Visual_Effects).
+Each GIF was split into frames, every frame was padded to a square canvas (max(width, height),
+transparent padding, content centred) and the frames were glued left-to-right into one horizontal
+strip so MuzzleFlash (game/weapons/effects/muzzle_flash.gd) can draw it. Frame order and pixels are
+unchanged. Educational project use only.
+
+The <gun>_flash.png strips are referenced by the gun .tres files (muzzle_flash_strip /
+muzzle_flash_scale / muzzle_flash_duration in game/weapons/**).
+
+strip file                          frames  frame  wiki file
+----------------------------------  ------  -----  ------------------------------------------
+pistol_amber_beam_t3_flash.png           5     26  Dolphin_vfx_collection_001_budget_laser_muzzleflash.gif
+pistol_energy_flash.png                  5     20  Aliensidearm_muzzleflash.gif
+pistol_rapid_t2_flash.png                2     10  Machinepistol_muzzleflash1.gif
+pistol_standard_flash.png                4     17  Marinesidearm_muzzleflash_1.gif
+pistol_t1_glock_flash.png                3     15  38Special_muzzleflash1.gif
+pistol_t2_beretta_92_flash.png           7     33  Duelingpistol_muzzleflash.gif
+pistol_t2_m1911_flash.png                5     10  M1911_muzzleflash_1.gif
+pistol_violet_burst_t3_flash.png         7     40  Magiclamp_muzzleflash.gif
+pistol_violet_charge_t4_flash.png        5     24  Heroine_muzzleflash.gif
+pistol_violet_helix_t3_flash.png         9     52  Dolphin_vfx_collection_001_tachyon_muzzleflash.gif
+pistol_violet_t2_flash.png               7     40  Magiclamp_muzzleflash.gif
+rifle_t1_ice_blue_flash.png              4     35  Icebreaker_muzzleflash.gif
+rifle_t1_m4_flash.png                    6     28  Unfinishedgun_muzzleflash.gif
+rifle_t1_navy_copper_flash.png           5     19  M1_muzzleflash.gif
+rifle_t2_ak_47_flash.png                 3     16  Generic_machinegun_muzzleflash.gif
+rifle_t2_jade_pulse_flash.png            3     20  Roguespecial_muzzleflash.gif
+rifle_t3_aug_flash.png                   4     34  Augun_muzzleflash.gif
+smg_t1_uzi_flash.png                     2     14  Machinepistol_muzzleflash2.gif
+smg_t2_mp5_flash.png                     4     25  Dolphin_vfx_collection_001_armgun_muzzleflash.gif
+smg_t3_p90_flash.png                    10     55  Crestfaller_muzzleflash.gif
+sniper_01_sand_gold_flash.png            3     59  Awp_muzzleflash.gif
+sniper_02_tan_compact_flash.png          5     26  Winchester_muzzleflash.gif
+sniper_03_steel_blue_flash.png           7     28  Luxincannon_muzzleflash.gif
+sniper_04_field_gray_flash.png           5     50  Predator_muzzleflash.gif
+sniper_05_heavy_graphite_flash.png       7     47  Elephantgun_muzzleflash.gif
+sniper_06_forest_green_flash.png         3     20  Roguespecial_muzzleflash.gif
+sniper_07_olive_thumbhole_flash.png       5     17  Peashooter_muzzleflash.gif
+sniper_08_dark_steel_flash.png           5     41  Dolphin_vfx_collection_001_gunderfury_LV50_muzzleflash.gif
