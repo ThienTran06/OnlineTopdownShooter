@@ -13,18 +13,18 @@ const HOVER_COOLDOWN_MS := 120
 const CLICK_SUPPRESS_HOVER_MS := 200
 const RELOAD_CLICK_LEAD_SEC := 0.25
 
-const OGG_KEYS := [&"ambience_battlefield_loop", &"alternating_ambience_loop", &"grenade_smoke_pop"]
+const OGG_KEYS := [&"ambience_battlefield_loop", &"alternating_ambience_loop", &"grenade_smoke_pop", &"card_ice_wall_shatter", &"grenade_cryo_burst", &"grenade_incendiary_burst_v1", &"grenade_incendiary_burst_v2", &"weapon_switch_guns_v1"]
 
 # Thời điểm tiếng click/khóa đạn cuối cùng của từng file reload (đo thực tế).
 const RELOAD_CLICK_AT := {
-	&"reload_pistol": 0.90,
-	&"reload_smg": 0.92,
-	&"reload_rifle_v1": 1.74,
-	&"reload_rifle_v2": 1.56,
-	&"reload_rifle_v3": 1.78,
-	&"reload_energy": 1.02,
-	&"reload_energy_v2": 0.80,
-	&"reload_energy_lunar": 1.10,
+	&"reload_pistol": 0.39,
+	&"reload_smg": 0.34,
+	&"reload_rifle_v1": 0.12,
+	&"reload_rifle_v2": 0.48,
+	&"reload_rifle_v3": 0.36,
+	&"reload_energy": 0.74,
+	&"reload_energy_v2": 0.20,
+	&"reload_energy_lunar": 0.49,
 }
 
 const GUN_MAP := {
