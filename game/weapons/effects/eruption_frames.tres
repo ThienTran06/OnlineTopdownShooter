@@ -42,17 +42,23 @@ animations = [{
 "frames": [{
 "duration": 0.85,
 "texture": SubResource("Frame_0")
-}}, {"duration": 0.9,
+}, {
+"duration": 0.9,
 "texture": SubResource("Frame_1")
-}}, {"duration": 0.95,
+}, {
+"duration": 0.95,
 "texture": SubResource("Frame_2")
-}}, {"duration": 1.0,
+}, {
+"duration": 1.0,
 "texture": SubResource("Frame_3")
-}}, {"duration": 1.05,
+}, {
+"duration": 1.05,
 "texture": SubResource("Frame_4")
-}}, {"duration": 1.1,
+}, {
+"duration": 1.1,
 "texture": SubResource("Frame_5")
-}}, {"duration": 1.15,
+}, {
+"duration": 1.15,
 "texture": SubResource("Frame_6")
 }],
 "loop": 0,
