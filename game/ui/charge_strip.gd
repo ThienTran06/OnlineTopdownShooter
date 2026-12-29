@@ -1,6 +1,6 @@
 extends Control
 const COLORS := [Color("#657387"),Color("#c4efff"),Color("#5edaff"),Color("#c98bff"),Color("#ffb53b"),Color("#ff4852")]
-const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const Keys := preload("res://game/ui/bindings.gd")
 var _mat := ShaderMaterial.new()
 var cells := 0.0

@@ -1,7 +1,7 @@
 extends Control
 
 const Glyph := preload("res://game/ui/kill_glyph.gd")
-const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const COLORS := [Color("#74e2ff"), Color("#ff9086")]
 const GOLD := Color("#ffde89")
 const INK := Color("#081623e0")

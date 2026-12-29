@@ -3,7 +3,7 @@ extends StaticBody2D
 
 signal health_changed(health: int, maximum: int)
 
-const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const NORMAL_COLOR := Color("#b74c35")
 const DOWN_COLOR := Color("#514a45")
 const HIT_COLOR := Color("#ffdc87")

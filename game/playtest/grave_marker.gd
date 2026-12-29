@@ -1,6 +1,6 @@
 extends Node2D
 
-const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 var pawn: DemoPawn
 var life: int
 var label: String

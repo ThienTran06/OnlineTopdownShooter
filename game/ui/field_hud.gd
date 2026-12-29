@@ -1,7 +1,7 @@
 extends Control
 
-const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
-const FACE := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf")
+const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
+const FACE := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf")
 const COLORS := [Color("#68e1ff"), Color("#ff827d")]
 const GOLD := Color("#ffdc83")
 const DARK := Color("#071421d8")

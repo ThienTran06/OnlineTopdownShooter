@@ -1,6 +1,6 @@
 extends Control
 ## Emblem coordinates are relative to the skull. Only the badge recoils.
-const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const COLORS := preload("res://game/ui/charge_strip.gd").COLORS
 const INK := Color("#061120")
 const STEEL := Color("#91acc8")

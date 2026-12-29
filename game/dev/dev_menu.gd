@@ -1,7 +1,7 @@
 extends ColorRect
 ## Local debugging only. No settings are persisted in the level or its resources.
-const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf")
-const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf")
+const BOLD := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const CYAN := Color("#6ce2ff")
 const GOLD := Color("#ffd58a")
 const MUTED := Color("#99afc1")

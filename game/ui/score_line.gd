@@ -1,7 +1,7 @@
 @tool
 extends Control
 ## A new capture fills the rightmost remaining socket independently on each team.
-const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Bold.ttf")
+const FONT := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 const TEAM_INK := [Color("#60e0ff"), Color("#ff837a")]
 const SHADOW := Color("#041022ef")
 const SLOTS := 5

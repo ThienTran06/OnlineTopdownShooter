@@ -520,9 +520,22 @@ const GUNS := {
 static var current := "en"
 static var default_locale := "en"
 
+const FONT_FALLBACK := "res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf"
+const PIXEL_FONTS := [
+	"res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf",
+	"res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf",
+]
+
 var _from_web: JavaScriptObject
 
 func _enter_tree() -> void:
+	var fallback := load(FONT_FALLBACK) as Font
+	if fallback != null:
+		var fonts: Array[Font] = [fallback]
+		for path in PIXEL_FONTS:
+			var pixel := load(path) as Font
+			if pixel != null:
+				pixel.fallbacks = fonts
 	var en := Translation.new()
 	en.locale = "en"
 	for key in EN:
