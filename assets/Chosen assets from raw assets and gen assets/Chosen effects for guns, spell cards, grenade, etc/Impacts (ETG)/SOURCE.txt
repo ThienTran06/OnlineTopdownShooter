@@ -1,0 +1,28 @@
+Impact strips from Enter the Gungeon (Dodge Roll).
+
+Source: the Enter the Gungeon Wiki page "Weapon Visual Effects" (https://enterthegungeon.wiki.gg/wiki/Weapon_Visual_Effects).
+Each GIF was split into frames, every frame was padded to a square canvas (max(width, height),
+transparent padding, content centred) and the frames were glued left-to-right into one horizontal
+strip so Godot's SpriteFrames can cut square AtlasTexture regions out of it. Frame order and pixels are
+unchanged. Educational project use only.
+
+The strips replace the impact SpriteFrames used by the guns in game/weapons/**: inline guns carry the
+frames directly in their gun .tres, the others point at a *_impact.tres that now references these PNGs.
+impact_scale on each gun was recalculated so the burst keeps the same on-screen size as before.
+
+strip file                                frames  frame  speed  source wiki gif
+----------------------------------------  ------  -----  -----  ------------------------------------------
+pistol_standard_impact_etg.png                 5     13    100  Generic_bullet_impact.gif
+pistol_energy_impact_etg.png                   6     48    100  Dolphin_projectiles_evo_projectile_001_impact.gif
+pistol_rapid_impact_etg.png                    5     25    100  Hyperlightblaster_enemyimpact.gif
+pistol_violet_impact_etg.png                  10     33    100  Gungeonant_impact.gif
+pistol_amber_beam_impact_etg.png               2     14    100  Flaregun_impactvert.gif
+pistol_t1_glock_impact_etg.png                 5     15    100  Generic_bullet_impact2.gif
+pistol_t2_beretta_92_impact_etg.png            5     13    100  Generic_bullet_impact.gif
+pistol_t2_m1911_impact_etg.png                 8     23    100  Pitchfork_impact.gif
+rifle_t1_m4_impact_etg.png                     5     32    100  Combinedrifle_impactvert.gif
+rifle_t2_ak_47_impact_etg.png                 11     73    100  Dolphin_vfx_collection_001_samusP_charge_impact.gif
+rifle_t3_aug_impact_etg.png                    8     22    100  Bow_chargedimpact.gif
+smg_t1_uzi_impact_etg.png                      5     15    100  Generic_bullet_impact2.gif
+smg_t2_mp5_impact_etg.png                      4     60    100  Dolphin_vfx_collection_001_cheese_projectile_impact.gif
+smg_t3_p90_impact_etg.png                      3     17    100  Polaris_impact.gif

@@ -39,6 +39,7 @@ muzzle_in_texture = Vector2(3, 17)
 projectile_texture = ExtResource("projectile")
 projectile_scale = 10.0
 impact_frames = ExtResource("impact")
+impact_scale = 4.0
 impact_on_actors = true
 trail_color = Color(0.77, 0.48, 1, 0.8)
 impact_pixel_count = 4

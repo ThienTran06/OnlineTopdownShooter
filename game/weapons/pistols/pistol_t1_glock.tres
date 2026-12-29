@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GunDefinition" format=3 uid="uid://xgmyo8a8vjrh"]
 
 [ext_resource type="Texture2D" uid="uid://culjf5g7fulob" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/glock_held.png" id="art"]
-[ext_resource type="Texture2D" uid="uid://ch0hldvkt6aid" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t1_glock_impact.png" id="fx"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_t1_glock_impact_etg.png" id="fx"]
 [ext_resource type="Script" uid="uid://bouhgkaftrq4r" path="res://game/weapons/shared/gun_definition.gd" id="gun"]
 [ext_resource type="Texture2D" uid="uid://bhh56agua3p7d" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Classics/glock_icon.png" id="icon"]
 [ext_resource type="Texture2D" uid="uid://kjae270b3ms3" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Ballistic FX/pistol_t1_glock_shot.png" id="shot"]
@@ -9,34 +9,50 @@
 
 [sub_resource type="AtlasTexture" id="hit0"]
 atlas = ExtResource("fx")
-region = Rect2(0, 0, 24, 24)
+region = Rect2(0, 0, 15, 15)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="hit1"]
 atlas = ExtResource("fx")
-region = Rect2(24, 0, 24, 24)
+region = Rect2(15, 0, 15, 15)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="hit2"]
 atlas = ExtResource("fx")
-region = Rect2(48, 0, 24, 24)
+region = Rect2(30, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hit3"]
+atlas = ExtResource("fx")
+region = Rect2(45, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hit4"]
+atlas = ExtResource("fx")
+region = Rect2(60, 0, 15, 15)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="impact"]
 animations = [{
 "frames": [{
-"duration": 0.7,
+"duration": 2.0,
 "texture": SubResource("hit0")
 }, {
-"duration": 1.0,
+"duration": 2.0,
 "texture": SubResource("hit1")
 }, {
-"duration": 1.3,
+"duration": 2.0,
 "texture": SubResource("hit2")
+}, {
+"duration": 2.0,
+"texture": SubResource("hit3")
+}, {
+"duration": 2.0,
+"texture": SubResource("hit4")
 }],
 "loop": 0,
 "name": &"impact",
-"speed": 30.0
+"speed": 100.0
 }]
 
 [resource]
@@ -59,7 +75,7 @@ muzzle_in_texture = Vector2(4.5, 25)
 projectile_texture = ExtResource("shot")
 projectile_scale = 7.0
 impact_frames = SubResource("impact")
-impact_scale = 4.0
+impact_scale = 4.55
 impact_on_actors = true
 trail_color = Color(1, 0.81, 0.41, 0.77)
 trail_length = 230.0

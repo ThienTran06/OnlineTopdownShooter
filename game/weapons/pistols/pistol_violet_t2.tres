@@ -25,6 +25,7 @@ grip_in_texture = Vector2(2.5, 3.5)
 muzzle_in_texture = Vector2(4, 14)
 projectile_texture = ExtResource("4_projectile")
 impact_frames = ExtResource("5_impact")
+impact_scale = 4.0
 impact_on_actors = true
 trail_color = Color(0.72, 0.43, 1, 0.72)
 trail_length = 626.0

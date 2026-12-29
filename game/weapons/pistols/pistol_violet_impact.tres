@@ -1,51 +1,91 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://cfc7jv7s6dxrf"]
 
-[ext_resource type="Texture2D" uid="uid://c5hnlp5h7xc3n" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/violet/surface_impact.png" id="1_atlas"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_violet_impact_etg.png" id="1_atlas"]
 
-[sub_resource type="AtlasTexture" id="Impact_01"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_atlas")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 33, 33)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact_02"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("1_atlas")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(33, 0, 33, 33)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact_03"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("1_atlas")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(66, 0, 33, 33)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact_04"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("1_atlas")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(99, 0, 33, 33)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact_05"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
 atlas = ExtResource("1_atlas")
-region = Rect2(128, 0, 32, 32)
+region = Rect2(132, 0, 33, 33)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("1_atlas")
+region = Rect2(165, 0, 33, 33)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("1_atlas")
+region = Rect2(198, 0, 33, 33)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("1_atlas")
+region = Rect2(231, 0, 33, 33)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("1_atlas")
+region = Rect2(264, 0, 33, 33)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("1_atlas")
+region = Rect2(297, 0, 33, 33)
 filter_clip = true
 
 [resource]
 animations = [{
 "frames": [{
-"duration": 0.7,
-"texture": SubResource("Impact_01")
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_0")
 }, {
-"duration": 1.2,
-"texture": SubResource("Impact_02")
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_1")
 }, {
-"duration": 1.2,
-"texture": SubResource("Impact_03")
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_2")
 }, {
-"duration": 1.1,
-"texture": SubResource("Impact_04")
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_3")
 }, {
-"duration": 0.9,
-"texture": SubResource("Impact_05")
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_4")
+}, {
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_5")
+}, {
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_6")
+}, {
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_7")
+}, {
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_8")
+}, {
+"duration": 2.04,
+"texture": SubResource("AtlasTexture_9")
 }],
 "loop": 0,
 "name": &"impact",
-"speed": 25.0
+"speed": 100.0
 }]

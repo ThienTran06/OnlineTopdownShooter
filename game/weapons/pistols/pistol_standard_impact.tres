@@ -1,30 +1,49 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bfbv1snl5ovnj"]
 
-[ext_resource type="Texture2D" uid="uid://c7wvflkofc38x" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/standard/surface_impact.png" id="4_impact"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_standard_impact_etg.png" id="4_impact"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("4_impact")
-region = Rect2(0, 0, 24, 24)
+region = Rect2(0, 0, 13, 13)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("4_impact")
-region = Rect2(24, 0, 24, 24)
+region = Rect2(13, 0, 13, 13)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("4_impact")
-region = Rect2(48, 0, 24, 24)
+region = Rect2(26, 0, 13, 13)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("4_impact")
+region = Rect2(39, 0, 13, 13)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("4_impact")
+region = Rect2(52, 0, 13, 13)
+filter_clip = true
 
 [resource]
 animations = [{
 "frames": [{
-"duration": 2.8,
+"duration": 2.14,
 "texture": SubResource("AtlasTexture_0")
 }, {
-"duration": 3.9,
+"duration": 2.14,
 "texture": SubResource("AtlasTexture_1")
 }, {
-"duration": 4.0,
+"duration": 2.14,
 "texture": SubResource("AtlasTexture_2")
+}, {
+"duration": 2.14,
+"texture": SubResource("AtlasTexture_3")
+}, {
+"duration": 2.14,
+"texture": SubResource("AtlasTexture_4")
 }],
 "loop": 0,
 "name": &"impact",

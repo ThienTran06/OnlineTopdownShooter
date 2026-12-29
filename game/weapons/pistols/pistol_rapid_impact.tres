@@ -1,43 +1,51 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://b2j8wss00bugi"]
 
-[ext_resource type="Texture2D" uid="uid://dif4bk6xe1tkv" path="res://assets/Chosen assets from raw assets and gen assets/Guns ( display icons and onhand-sprites )/Pistol/rapid/surface_impact.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Impacts (ETG)/pistol_rapid_impact_etg.png" id="atlas"]
 
-[sub_resource type="AtlasTexture" id="Impact0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("atlas")
-region = Rect2(0, 0, 24, 24)
+region = Rect2(0, 0, 25, 25)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact1"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("atlas")
-region = Rect2(24, 0, 24, 24)
+region = Rect2(25, 0, 25, 25)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact2"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("atlas")
-region = Rect2(48, 0, 24, 24)
+region = Rect2(50, 0, 25, 25)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Impact3"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("atlas")
-region = Rect2(72, 0, 24, 24)
+region = Rect2(75, 0, 25, 25)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("atlas")
+region = Rect2(100, 0, 25, 25)
 filter_clip = true
 
 [resource]
 animations = [{
 "frames": [{
-"duration": 0.55,
-"texture": SubResource("Impact0")
+"duration": 2.3,
+"texture": SubResource("AtlasTexture_0")
 }, {
-"duration": 0.95,
-"texture": SubResource("Impact1")
+"duration": 2.3,
+"texture": SubResource("AtlasTexture_1")
 }, {
-"duration": 1.05,
-"texture": SubResource("Impact2")
+"duration": 2.3,
+"texture": SubResource("AtlasTexture_2")
 }, {
-"duration": 0.9,
-"texture": SubResource("Impact3")
+"duration": 2.3,
+"texture": SubResource("AtlasTexture_3")
+}, {
+"duration": 2.3,
+"texture": SubResource("AtlasTexture_4")
 }],
 "loop": 0,
 "name": &"impact",
-"speed": 30.0
+"speed": 100.0
 }]

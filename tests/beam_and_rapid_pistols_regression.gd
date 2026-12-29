@@ -18,7 +18,7 @@ func _run() -> void:
 	_check(BEAM.tier == 3 and BEAM.drop_rank == 3 and not BEAM.automatic, "The beam pistol is semiautomatic Tier 3")
 	_check(RAPID.tier == 2 and RAPID.drop_rank == 2 and RAPID.automatic, "The rapid pistol is automatic Tier 2")
 	_check(RAPID.projectile_texture != STANDARD.projectile_texture and RAPID.impact_frames != STANDARD.impact_frames, "The rapid pistol has its own bullet and impact assets")
-	_check(RAPID.impact_frames.get_frame_count(&"impact") == 4 and not RAPID.impact_frames.get_animation_loop(&"impact"), "The rapid pistol has a four-frame contact effect")
+	_check(RAPID.impact_frames.get_frame_count(&"impact") == 5 and not RAPID.impact_frames.get_animation_loop(&"impact"), "The rapid pistol has a five-frame contact effect")
 	await _test_beam_hit()
 	await _test_beam_wall()
 	await _test_beam_range()
