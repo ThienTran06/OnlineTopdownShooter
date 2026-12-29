@@ -567,7 +567,7 @@ func commit() -> void:
 		config.set_value("hud",id,applied.alpha[id])
 		config.set_value("hide_hud",id,applied.hide[id])
 	config.set_value("input","keys",applied.keys)
-	config.set_value("display","language",applied.language)
+	config.set_value("display","locale",applied.language)
 	config.set_value("display","quiet",applied.quiet)
 	config.set_value("display","fullscreen",applied.fullscreen)
 	for k in Crosshair.DEFAULTS:

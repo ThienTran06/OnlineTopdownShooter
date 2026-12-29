@@ -167,13 +167,14 @@ const errors = {
   'Reload the page to update the game.':'Tải lại trang để cập nhật game.',
   'Invalid roster.':'Danh sách người chơi không hợp lệ.',
 };
-let current = localStorage.getItem('outpost-lang') === 'vi' ? 'vi' : 'en';
+const STORAGE_KEY = 'outpost-locale';
+let current = localStorage.getItem(STORAGE_KEY) === 'vi' ? 'vi' : 'en';
 export function language(){return current;}
 export function tr(key){return current==='en' ? dictionary[key] ?? key : errors[key] ?? key;}
 export function changeLanguage(code){
   if(!['en','vi'].includes(code))return;
   current=code;
-  localStorage.setItem('outpost-lang',code);
+  localStorage.setItem(STORAGE_KEY,code);
   document.documentElement.lang=code;
   window.dispatchEvent(new Event('outpost-language'));
 }

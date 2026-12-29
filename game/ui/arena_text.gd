@@ -517,8 +517,8 @@ const GUNS := {
 	]
 }
 
-static var current := "vi"
-static var default_locale := "vi" if OS.is_debug_build() else "en"
+static var current := "en"
+static var default_locale := "en"
 
 var _from_web: JavaScriptObject
 
@@ -531,7 +531,7 @@ func _enter_tree() -> void:
 	var config := ConfigFile.new()
 	var choice := default_locale
 	if config.load("user://settings.cfg") == OK:
-		choice = str(config.get_value("display", "language", default_locale))
+		choice = str(config.get_value("display", "locale", default_locale))
 	if OS.has_feature("web"):
 		var page = JavaScriptBridge.get_interface("window").OutpostPage
 		if page != null and str(page.language) in ["en","vi"]:
