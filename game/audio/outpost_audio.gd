@@ -5,6 +5,12 @@ extends RefCounted
 const SFX_DIR := "res://assets/Chosen assets from raw assets and gen assets/Audio/sfx/"
 const BUS_FX := &"OutpostFX"
 const BUS_UI := &"OutpostUI"
+const BUS_MUSIC := &"OutpostMusic"
+const MUSIC_DIR := "res://assets/Chosen assets from raw assets and gen assets/Audio/music/"
+const MUSIC := {
+	&"intro": "music_intro_map.ogg",
+	&"match": "music_gungeon_anthem_loop.ogg",
+}
 const MAX_WORLD_VOICES := 22
 const HITMARKER_COOLDOWN_MS := 45
 const IMPACT_COOLDOWN_MS := 55
@@ -92,6 +98,7 @@ const FOOTSTEP_MAP := {
 
 static var _cache: Dictionary = {}
 static var _loop_cache: Dictionary = {}
+static var _music_cache: Dictionary = {}
 static var _active_voices := 0
 static var _last_impact_ms := 0
 static var _last_bounce_ms := 0
@@ -111,7 +118,7 @@ static func _ensure_ready() -> void:
 	if not _rng_ready:
 		_rng.randomize()
 		_rng_ready = true
-	for bus in [&"OutpostFX", &"OutpostUI"]:
+	for bus in [&"OutpostFX", &"OutpostUI", &"OutpostMusic"]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
@@ -570,6 +577,50 @@ static func start_ambience(owner_node: Node, key: StringName = &"ambience_battle
 	player.process_mode = Node.PROCESS_MODE_PAUSABLE
 	owner_node.add_child(player)
 	player.play()
+	return player
+
+
+static func music_stream(key: StringName) -> AudioStream:
+	if _music_cache.has(key):
+		return _music_cache[key]
+	if not MUSIC.has(key):
+		return null
+	var path: String = MUSIC_DIR + MUSIC[key]
+	if not ResourceLoader.exists(path):
+		return null
+	var stream := load(path) as AudioStreamOggVorbis
+	if stream != null:
+		stream.loop = true
+	_music_cache[key] = stream
+	return stream
+
+
+static func play_music(owner_node: Node, key: StringName, db := -9.0, fade := 1.0) -> AudioStreamPlayer:
+	if not _enabled() or owner_node == null or not owner_node.is_inside_tree():
+		return null
+	var current := owner_node.get_node_or_null("Music") as AudioStreamPlayer
+	if current != null:
+		if current.get_meta(&"music_key", &"") == key:
+			return current
+		current.name = &"MusicOld"
+		var out := current.create_tween()
+		out.tween_property(current, "volume_db", -40.0, fade)
+		out.tween_callback(current.queue_free)
+	var stream := music_stream(key)
+	if stream == null:
+		return null
+	_ensure_ready()
+	var player := AudioStreamPlayer.new()
+	player.name = &"Music"
+	player.stream = stream
+	player.bus = BUS_MUSIC
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.volume_db = -40.0 if fade > 0.0 else db
+	player.set_meta(&"music_key", key)
+	owner_node.add_child(player)
+	player.play()
+	if fade > 0.0:
+		player.create_tween().tween_property(player, "volume_db", db, fade)
 	return player
 
 

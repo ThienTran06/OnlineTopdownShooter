@@ -1,0 +1,15 @@
+Charge star sprite strip from Enter the Gungeon (Dodge Roll).
+
+Source: enterthegungeon.wiki.gg Weapon Visual Effects GIF
+Vfx_collection_002_charge_shot_charge_vfx.gif (15x15, 5 frames, 80 ms each, 400 ms loop).
+Shapes are unchanged; the three green/yellow colours were remapped to the violet family
+of the drawn sparks this replaces:
+  #93ed67 -> #a354f2 (163, 84, 242)
+  #faf873 -> #d5a4ff (213, 164, 255)
+  #fefdd2 -> #f1dfff (241, 223, 255)
+The 5 frames were glued left-to-right into a 75x15 strip.
+
+Used by game/weapons/effects/charge_sparks.gd (node ChargeSparks, child of the charge
+preview orb): game/weapons/effects/charge_vfx_frames.tres cuts 5 AtlasTexture regions,
+animation "charge", loop on, 80 ms per frame.
+Educational project use only.

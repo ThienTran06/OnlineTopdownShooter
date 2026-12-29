@@ -5,6 +5,8 @@ const Ice := preload("res://game/weapons/effects/ice_wall.gd")
 const Field := preload("res://game/weapons/effects/grenade_field.gd")
 const Flash := preload("res://game/weapons/effects/frag_flash.gd")
 const Grave := preload("res://game/playtest/grave_marker.gd")
+const DustFrames := preload("res://game/weapons/effects/dust_spawn_frames.tres")
+const ElectricFrames := preload("res://game/weapons/effects/electric_explosion_frames.tres")
 var game: DemoMatch
 var catalog: Array[ItemDefinition]
 var frames: Array[SpriteFrames] = []
@@ -24,6 +26,8 @@ func setup(world: DemoMatch, items: Array[ItemDefinition]) -> void:
 			if item.impact_frames: frames.append(item.impact_frames)
 		if item is SpellCardDefinition and item.effect_frames:
 			frames.append(item.effect_frames)
+	frames.append(DustFrames)
+	frames.append(ElectricFrames)
 
 
 func capture() -> Array:
@@ -106,8 +110,8 @@ func _create(row: Array) -> Node2D:
 		"impact":
 			var sprite := AnimatedSprite2D.new()
 			sprite.sprite_frames = frames[row[3]]
-			sprite.animation = row[4]
 			sprite.z_index = row[6]
+			sprite.play(row[4])
 			node = sprite
 		"grenade":
 			var sprite := Sprite2D.new()

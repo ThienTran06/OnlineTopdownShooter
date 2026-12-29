@@ -1,0 +1,51 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cq8m2k9vf1abc"]
+
+[ext_resource type="Texture2D" path="res://assets/Chosen assets from raw assets and gen assets/Chosen effects for guns, spell cards, grenade, etc/Charge (ETG)/charge_vfx_etg.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="Frame_0"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_1"]
+atlas = ExtResource("atlas")
+region = Rect2(15, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_2"]
+atlas = ExtResource("atlas")
+region = Rect2(30, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_3"]
+atlas = ExtResource("atlas")
+region = Rect2(45, 0, 15, 15)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_4"]
+atlas = ExtResource("atlas")
+region = Rect2(60, 0, 15, 15)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("Frame_0")
+}, {
+"duration": 8.0,
+"texture": SubResource("Frame_1")
+}, {
+"duration": 8.0,
+"texture": SubResource("Frame_2")
+}, {
+"duration": 8.0,
+"texture": SubResource("Frame_3")
+}, {
+"duration": 8.0,
+"texture": SubResource("Frame_4")
+}],
+"loop": 1,
+"name": &"charge",
+"speed": 100.0
+}]

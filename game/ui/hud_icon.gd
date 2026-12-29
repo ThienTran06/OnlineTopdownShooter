@@ -2,6 +2,8 @@
 extends Control
 
 const SlotArt := preload("res://game/ui/empty_slot_art.gd")
+const ETG_RETICLE := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_crosshair_002.png")
+const ETG_CHEST := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/chest_brown.png")
 const EDGE := Color("#041022ef")
 const RIFLE := 10
 
@@ -25,6 +27,10 @@ var direction := Vector2.RIGHT:
 var cached := false
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func cache_state() -> int:
 	return icon
 
@@ -44,10 +50,7 @@ func _draw() -> void:
 	draw_set_transform((size - Vector2(30, 24) * factor) / 2.0, 0.0, Vector2.ONE * factor)
 	match icon:
 		9:
-			draw_arc(Vector2(15, 12), 9.2, 0, TAU, 32, ink, 2.2, true)
-			draw_circle(Vector2(15, 12), 3, ink, true, -1.0, true)
-			for dir in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
-				draw_line(Vector2(15, 12) + dir * 7, Vector2(15, 12) + dir * 12, ink, 2.0, true)
+			draw_texture_rect(ETG_RETICLE, Rect2(3, 0, 24, 24), false, ink)
 		4:
 			var flag := PackedVector2Array([Vector2(6, 3), Vector2(15, 3), Vector2(18, 5), Vector2(25, 5),
 				Vector2(25, 15), Vector2(17, 15), Vector2(14, 13), Vector2(6, 13), Vector2(6, 3)])
@@ -63,11 +66,7 @@ func _draw() -> void:
 			draw_rect(Rect2(9, 7, 12, 6), ink)
 			draw_line(Vector2(16, 8), Vector2(28, 5), ink, 2.0, true)
 		7:
-			draw_rect(Rect2(4, 6, 22, 13), ink, false, 1.7)
-			draw_line(Vector2(4, 10), Vector2(26, 10), ink, 1.7, true)
-			draw_line(Vector2(11, 8), Vector2(11, 13), ink, 1.7, true)
-			draw_line(Vector2(19, 8), Vector2(19, 13), ink, 1.7, true)
-
+			draw_texture_rect(ETG_CHEST, Rect2(2.5, 2.0, 25.0, 20.0), false)
 		8:
 			var middle := Vector2(15, 12)
 			if direction.is_zero_approx():

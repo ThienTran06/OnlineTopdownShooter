@@ -1,0 +1,13 @@
+Background music tracks from Enter the Gungeon (Dodge Roll).
+
+Source: ExtractedETG\Audio\ of the Enter the Gungeon Android asset export
+(C:\Users\dangt\Downloads\DungeonGunner_ETG\Assets\ExtractedETG\Audio), the only two audio
+files shipped with that export. Files were renamed only; bytes unchanged.
+
+  music_intro_map.ogg             <- "ETG INTRO MAP MUSIC NEW1.ogg"     (44.1 kHz stereo, 100.5 s)
+  music_gungeon_anthem_loop.ogg   <- "GUNGEON ANTHEM LOOP TIGHT1.ogg"   (44.1 kHz stereo, 150.6 s)
+
+Played by game/audio/outpost_audio.gd (OutpostAudio.play_music, OutpostMusic bus, looped):
+  intro - countdown before a round and the results screen
+  match - the round itself
+Educational project use only.

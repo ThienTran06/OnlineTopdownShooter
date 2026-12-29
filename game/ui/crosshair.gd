@@ -9,6 +9,23 @@ const STYLES := [
 	"Tâm chiến thuật",
 	"Chấm gọn",
 	"Dấu X",
+	"ETG Ô ngắm",
+	"ETG Vòng ngắm",
+	"ETG Dấu cộng",
+	"ETG Chấm",
+	"ETG Vòng tám cạnh",
+	"ETG Đạn",
+]
+
+# Enter the Gungeon's own 13 px aiming reticles, selectable after the drawn styles.
+const ETG_BASE := 6
+const ETG_RETICLES := [
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_box_001.png"),
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_crosshair_002.png"),
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_plus_001.png"),
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_dot_001.png"),
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_hole_001.png"),
+	preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/reticle_bullet_001.png"),
 ]
 
 const COLORS: Array[Dictionary] = [
@@ -69,6 +86,9 @@ static func draw_reticle(canvas: CanvasItem, center: Vector2, cfg: Dictionary, s
 	var spread := maxf(0.0, spread_px) if bool(cfg.get("dynamic", true)) else 0.0
 	var c := center.round() if w <= 2.0 else center
 
+	if st >= ETG_BASE:
+		_draw_etg(canvas, center.round(), st - ETG_BASE, col, s, spread)
+		return
 	match st:
 		0:
 			_draw_cross(canvas, c, 5.0 * s + spread, 9.0 * s, w, col, use_outline, false)
@@ -117,6 +137,16 @@ static func draw_reticle(canvas: CanvasItem, center: Vector2, cfg: Dictionary, s
 				canvas.draw_line(a, b, col, w, true)
 
 
+static func _draw_etg(canvas: CanvasItem, c: Vector2, index: int, col: Color, s: float, spread: float) -> void:
+	var tex: Texture2D = ETG_RETICLES[index]
+	# 2.0 matches the footprint of the drawn styles; the reticle opens up with gun spread.
+	var px := (2.0 + spread * 0.05) * s
+	var side := Vector2(tex.get_size()) * px
+	# White marks with a baked dark outline: the picked colour tints the marks, thickness and
+	# outline settings do not apply to the bitmap.
+	canvas.draw_texture_rect(tex, Rect2(c - side * 0.5, side), false, col)
+
+
 static func _draw_cross(canvas: CanvasItem, c: Vector2, gap: float, seg_len: float, w: float, col: Color, use_outline: bool, dot: bool) -> void:
 	for dir: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 		var a := c + dir * gap
@@ -137,6 +167,7 @@ static func _draw_dot(canvas: CanvasItem, c: Vector2, radius: float, col: Color,
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if preview_mode:
 		clip_contents = true
 		set_process(false)

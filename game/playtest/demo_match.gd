@@ -5,6 +5,8 @@ signal match_event(event: Dictionary)
 
 const LootTable := preload("res://game/weapons/pickups/loot_table.gd")
 const LootMode := LootTable.Mode
+const DustFrames := preload("res://game/weapons/effects/dust_spawn_frames.tres")
+const ElectricFrames := preload("res://game/weapons/effects/electric_explosion_frames.tres")
 enum State { COUNTDOWN, PLAYING, RESULTS }
 const FLAG_REACH := 188.0
 const CAPTURE_SECONDS := 5.0
@@ -113,6 +115,7 @@ func result_rows() -> Array:
 
 func _ready() -> void:
 	_names.randomize()
+	OutpostAudio.play_music(self, &"intro")
 	if not replica:
 		world_drops.child_entered_tree.connect(_on_drop_added)
 	blood_limits = BloodOoze.damage_range(loot_table.items)
@@ -221,6 +224,7 @@ func start_round() -> void:
 	if state != State.COUNTDOWN:
 		return
 	state = State.PLAYING
+	OutpostAudio.play_music(self, &"match", -10.0)
 	for pawn in combat.pawns:
 		_spawn(pawn, 0.0)
 	_pawn_ready = true
@@ -409,6 +413,19 @@ func _spawn(pawn: DemoPawn, protection: float) -> void:
 	pawn.spawn_at(point, respawn_guns[index], protection)
 	pawn.base_team = _team_area_at(point)
 	_last_ground[pawn] = point
+	spawn_fx(DustFrames, &"puff", point + Vector2(0, 20), 3.5, 1)
+
+
+func spawn_fx(frames: SpriteFrames, animation: StringName, point: Vector2, size: float, layer: int) -> void:
+	var fx := AnimatedSprite2D.new()
+	fx.sprite_frames = frames
+	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fx.scale = Vector2.ONE * size
+	fx.z_index = layer
+	add_child(fx)
+	fx.global_position = point
+	fx.play(animation)
+	fx.animation_finished.connect(fx.queue_free)
 
 
 func _spawn_is_clear(pawn: DemoPawn, point: Vector2) -> bool:
@@ -512,6 +529,7 @@ func boss_defeated(unit: Node2D, killer: DemoPawn = null) -> void:
 				var reward := loot_table.select_item(rank, loot_rng)
 				var drop := ItemDrop.spawn(world_drops, point, reward, 1, null, boss_drop_seconds)
 				drop.set_meta(&"boss_reward", true)
+		spawn_fx(ElectricFrames, &"electric", unit.global_position, 3.0, 8)
 		boss = null
 		_report(&"boss_down", killer)
 
@@ -753,6 +771,7 @@ func _update_center_phase() -> void:
 
 func _finish_round() -> void:
 	state = State.RESULTS
+	OutpostAudio.play_music(self, &"intro")
 	winner = -1 if scores[0] == scores[1] else (0 if scores[0] > scores[1] else 1)
 	_reset_capture(0)
 	_reset_capture(1)

@@ -1,10 +1,9 @@
 class_name BloodOoze
 extends Node2D
 
-const EffectView := preload("res://game/weapons/effects/effect_view.gd")
+const FRAMES := preload("res://game/weapons/effects/blood_impact_frames.tres")
 
-const FLIGHT := 0.16
-const REST := 0.3
+const LIFETIME := 0.8
 var victim: DemoPawn
 var direction := Vector2.RIGHT
 var ends := PackedVector2Array()
@@ -30,30 +29,19 @@ func trigger(origin: Vector2, incoming: Vector2, count: int) -> void:
 	global_position = origin
 	if not incoming.is_zero_approx():
 		direction = incoming.normalized()
+	rotation = direction.angle()
 	for i in count:
 		var fan := 2.25 if i % 4 == 0 else 1.15
 		ends.append(direction.rotated(randf_range(-fan, fan)) * randf_range(48, 126))
-	queue_redraw()
+	var art := AnimatedSprite2D.new()
+	art.sprite_frames = FRAMES
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.scale = Vector2.ONE * clampf(1.8 + 0.05 * float(count), 1.8, 2.6)
+	add_child(art)
+	art.play(&"splat")
 
 
 func _process(delta: float) -> void:
 	age += delta
-	if age >= FLIGHT + REST:
+	if age >= LIFETIME:
 		queue_free()
-	elif age < FLIGHT or z_index != 1:
-		if age >= FLIGHT:
-			# Always paint the last settled frame, also when the camera returns.
-			z_index = 1
-		elif not EffectView.intersects(self, 180.0):
-			return
-		queue_redraw()
-
-
-func _draw() -> void:
-	var t := minf(1, age / FLIGHT)
-	for i in ends.size():
-		var p := ends[i] * (1 - (1-t)*(1-t)) + Vector2.UP * sin(PI*t) * (12 + 5*(i%3))
-		var size := 7 if i % 3 == 0 else 5
-		var cell := Rect2(p.snapped(Vector2(3,3)), Vector2(size, size))
-		draw_rect(cell.grow(1.5), Color("#610e24"))
-		draw_rect(cell, Color("#ff3947") if t < 1.0 else Color("#be1433"))

@@ -9,3 +9,13 @@ em), so at equal point sizes it renders at roughly half the height; it was dropp
 pixelmix.ttf and is no longer shipped.
 
 BeVietnamPro stays as the fallback for glyphs pixelmix lacks (Vietnamese diacritics, and – • … ×).
+ETG aiming reticles (reticle_box_001.png, reticle_bullet_001.png, reticle_crosshair_002.png,
+reticle_dot_001.png, reticle_hole_001.png, reticle_plus_001.png; 13x13 each):
+  copied unchanged from ExtractedETG\Art\ui\reticles\ of the Android export (same names).
+  Selectable as crosshair styles 6-11 in game/ui/crosshair.gd (colours tint the white marks;
+  the dark outline is part of the bitmap). reticle_crosshair_002 also marks the active
+  objective in game/ui/hud_icon.gd.
+
+chest_brown.png (25x20):
+  the ETG brown skull chest cut from ExtractedETG\Sprites\items\chests\chest_collection data\atlas0.png
+  at (300, 408)-(325, 428). Used for the loot-crate HUD icon in game/ui/hud_icon.gd.

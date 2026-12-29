@@ -1,0 +1,11 @@
+Electric explosion sprite strip from Enter the Gungeon (Dodge Roll).
+
+Source: enterthegungeon.wiki.gg Weapon Visual Effects GIF Electric_explosion_VFX.gif
+(74x73, 11 frames, 90 ms each + 100 ms last). Frames 0 (solid white disc) and 1 (solid
+black disc) were dropped; frames 2..10 were glued left-to-right into a 666x73 strip,
+pixels unchanged.
+
+Used by game/playtest/demo_match.gd at boss defeat: game/weapons/effects/
+electric_explosion_frames.tres cuts 9 AtlasTexture regions, animation "electric",
+loop off, 90 ms per frame (100 ms last) = 0.82 s.
+Educational project use only.

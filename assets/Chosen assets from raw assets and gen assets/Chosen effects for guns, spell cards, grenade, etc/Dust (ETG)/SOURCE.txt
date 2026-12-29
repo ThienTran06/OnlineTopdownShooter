@@ -1,0 +1,10 @@
+Dust ring sprite strip from Enter the Gungeon (Dodge Roll).
+
+Source: enterthegungeon.wiki.gg Weapon Visual Effects GIF Defaultsmalldust_impact.gif
+(13x13, 5 frames, 100 ms each, 500 ms once). Frames unchanged, glued left-to-right
+into a 65x13 strip.
+
+Used by game/playtest/demo_match.gd: a puff at the spawn point whenever a pawn spawns or
+respawns. game/weapons/effects/dust_spawn_frames.tres cuts 5 AtlasTexture regions,
+animation "puff", loop off, 100 ms per frame.
+Educational project use only.

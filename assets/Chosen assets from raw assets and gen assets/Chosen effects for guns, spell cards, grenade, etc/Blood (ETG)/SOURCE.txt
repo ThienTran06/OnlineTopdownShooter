@@ -1,0 +1,10 @@
+Blood impact sprite strip from Enter the Gungeon (Dodge Roll).
+
+Source: enterthegungeon.wiki.gg Weapon Visual Effects GIF
+Vfx_collection_002_blood_impact_vfx.gif (41x37, 11 frames, 70 ms each, 770 ms once).
+Frames unchanged, glued left-to-right into a 451x37 strip.
+
+Used by game/weapons/effects/blood_ooze.gd (BloodOoze, the pawn hit spray):
+game/weapons/effects/blood_impact_frames.tres cuts 11 AtlasTexture regions,
+animation "splat", loop off, 70 ms per frame.
+Educational project use only.
