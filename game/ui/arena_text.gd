@@ -523,7 +523,6 @@ static var default_locale := "en"
 const FONT_FALLBACK := "res://assets/Chosen assets from raw assets and gen assets/UI/BeVietnamPro/BeVietnamPro-Medium.ttf"
 const PIXEL_FONTS := [
 	"res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf",
-	"res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf",
 ]
 
 var _from_web: JavaScriptObject

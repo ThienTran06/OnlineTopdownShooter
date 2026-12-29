@@ -96,7 +96,7 @@ func _draw() -> void:
 	var dragging := is_open and box.item_at(_grabbed) != null
 	var outside := dragging and _cursor.distance_to(center) > DROP_EDGE
 	var step := TAU / box.slots.size()
-	var font := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf")
+	var font := preload("res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf")
 	draw_circle(center, INNER - 3.0, Color(Style.INK, 0.96 * background_alpha), true, -1.0, true)
 	for index in box.slots.size():
 		var angle := -PI / 2.0 + index * step

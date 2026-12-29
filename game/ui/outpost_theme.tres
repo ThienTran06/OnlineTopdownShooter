@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://rtjih3graid8"]
 
-[ext_resource type="FontFile" path="res://assets/Chosen assets from raw assets and gen assets/UI/ETG/ShootPeopUltra.ttf" id="font"]
+[ext_resource type="FontFile" path="res://assets/Chosen assets from raw assets and gen assets/UI/ETG/pixelmix.ttf" id="font"]
 
 [sub_resource type="StyleBoxFlat" id="Accent"]
 content_margin_left = 8.0

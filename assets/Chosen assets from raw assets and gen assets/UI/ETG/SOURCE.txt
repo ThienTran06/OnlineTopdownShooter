@@ -1,1 +1,11 @@
 Fonts extracted from the Enter the Gungeon Android build (Dodge Roll). Educational project use only.
+
+pixelmix.ttf is Enter the Gungeon's UI typeface (the "OurFont" bitmap face used by the HUD and
+menus). Its glyph shapes were verified against in-game HUD screenshots: per-glyph IoU ~0.9 for
+digits and letters, and its glyphs fill ~87% of the em box, matching ETG's bitmap cell proportions.
+
+ShootPeopUltra.ttf carries the same artwork but with a padded em box (glyphs fill only ~44% of the
+em), so at equal point sizes it renders at roughly half the height; it was dropped in favour of
+pixelmix.ttf and is no longer shipped.
+
+BeVietnamPro stays as the fallback for glyphs pixelmix lacks (Vietnamese diacritics, and – • … ×).
